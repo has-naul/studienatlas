@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Production build output (built automatically in GitHub Actions)
+dist/
+
+# Environment variables (never commit secrets)
+.env
+.env.local
+.env.*.local
+
+# TypeScript incremental build info
+tsconfig.tsbuildinfo
+
+# OS / Editor files
+.DS_Store
+*.log

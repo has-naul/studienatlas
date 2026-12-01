@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    @apply bg-[#FBF9FF] text-[#17162E] dark:bg-[#0B0D14] dark:text-[#F8FAFC] transition-colors duration-150;
+    background-image: radial-gradient(rgba(111, 92, 235, 0.14) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .dark body {
+    background-image: radial-gradient(rgba(184, 176, 255, 0.08) 1px, transparent 1px);
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Always-visible, easy-to-grab horizontal table sliders (top & bottom) */
+.table-slider {
+  scrollbar-width: auto;
+  scrollbar-color: #6F5CEB #EAE6FA;
+}
+.table-slider::-webkit-scrollbar {
+  height: 11px;
+}
+.table-slider::-webkit-scrollbar-track {
+  background: #EAE6FA;
+  border-radius: 999px;
+}
+.table-slider::-webkit-scrollbar-thumb {
+  background: #6F5CEB;
+  border-radius: 999px;
+  border: 2px solid #EAE6FA;
+}
+.table-slider::-webkit-scrollbar-thumb:hover {
+  background: #5341D8;
+}
+
+.dark .table-slider {
+  scrollbar-color: #9A8FFF #1B2030;
+}
+.dark .table-slider::-webkit-scrollbar-track {
+  background: #1B2030;
+}
+.dark .table-slider::-webkit-scrollbar-thumb {
+  background: #9A8FFF;
+  border: 2px solid #1B2030;
+}
+.dark .table-slider::-webkit-scrollbar-thumb:hover {
+  background: #FFD426;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .print-break-inside-avoid {
+    break-inside: avoid;
+  }
+}
