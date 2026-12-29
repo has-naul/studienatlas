@@ -1,245 +1,538 @@
 #!/usr/bin/env node
-// Builds data/programs.json. The format is described in docs/data-format.md.
+// Builds data/programs.json from two checks. The format is described in docs/data-format.md.
 //
-//   node scripts/convert-data.mjs --check <first-check.json> [--old data/studienatlas_masters.json]
-//     [--second <second-check.json>] [--categories <file>] [--conflicts <file>] [--out data/programs.json]
+//   node scripts/convert-data.mjs --data <folder> [--old data/studienatlas_masters.json]
+//     [--out data/programs.json] [--report <file>]
 //
-// --second      same layout as the first check
-// --categories  [{ "id": 1, "category": "...", "extra_categories": [], "group": "core" }]
-// --conflicts   [{ "id": 1, "conflicts": [{ "field", "options", "note" }] }]; replaces the
-//               conflicts found automatically for that program ([] = all settled)
+// Files in the folder:
+//   2026-12-29/programs.json                                 first check, with the old data filled in
+//   2026-12-29-second-check/evidence-second-check.jsonl      second check
+//   2026-12-29-second-check/resolutions.jsonl                third reading where the two disagreed
+//   2026-12-29-second-check/contrib_res.jsonl                the same for semester contributions
+//   2026-12-29-second-check/categories.jsonl, categories-second-opinion.jsonl
+//
+// --report writes counts, conflicts and all changes against the old data.
+// Decisions made by hand are in convert-decisions.mjs.
 
 import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import {
+  CLOSING_TIMES, CONTRIBUTION_NOTES, FEE_NOTES, INTAKES, LIMITED, NEWER_CONTRIBUTION, REWORDED,
+  SPLIT_BY_DEGREE, SRH_PROGRAMS, START_TERMS, UNSETTLED,
+} from './convert-decisions.mjs';
 
 const { values: args } = parseArgs({
   options: {
-    check: { type: 'string' },
+    data: { type: 'string' },
     old: { type: 'string', default: 'data/studienatlas_masters.json' },
-    second: { type: 'string' },
-    categories: { type: 'string' },
-    conflicts: { type: 'string' },
     out: { type: 'string', default: 'data/programs.json' },
+    report: { type: 'string' },
   },
 });
-if (!args.check) throw new Error('Give the first check with --check <file>');
+if (!args.data) throw new Error('Give the folder with the checks: --data <folder>');
 
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
+const readLines = (name) =>
+  readFileSync(join(args.data, '2026-12-29-second-check', name), 'utf8')
+    .split('\n').filter((line) => line.trim()).map((line) => JSON.parse(line));
 const byId = (rows) => new Map(rows.map((row) => [row.id, row]));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const sentences = (...parts) => parts.filter(Boolean).join(' ') || null;
+
+const firstCheck = readJson(join(args.data, '2026-12-29', 'programs.json'));
+const secondById = byId(readLines('evidence-second-check.jsonl'));
+const oldById = byId(readJson(args.old).programs);
+const categories = byId(readLines('categories.jsonl'));
+const secondOpinions = byId(readLines('categories-second-opinion.jsonl'));
+const resolutions = new Map(readLines('resolutions.jsonl').map((r) => [`${r.id} ${r.field}`, r]));
+const contributions = new Map(readLines('contrib_res.jsonl').flatMap((r) => r.ids.map((id) => [id, r])));
+
+const limits = new Map(Object.entries(LIMITED).flatMap(([limit, keys]) => keys.map((key) => [key, limit])));
+const unused = new Set([...limits.keys(), ...resolutions.keys()]);
 
 // ---------------------------------------------------------------------------
-// Facts that the check states only in free text. Reviewed by hand on 2026-12-29.
+// Start terms
 
-// Deadlines that do not apply to everyone in their group. Key: id, intake, group, closing day
-// (and opening day where two records close on the same day).
-const LIMITED = {
-  german_degree: [
-    '6274 winter eu 08-01', '6274 summer eu 02-01', '3903 winter eu 09-15', '3799 winter eu 05-15',
-    '3799 summer eu 11-15', '10332 winter eu 09-15', '9626 winter all 06-15 06-01', '11277 winter eu 08-01',
-    '9043 summer eu 02-26', '9043 winter eu 08-21', '9042 summer eu 02-26', '9042 winter eu 08-21',
-    '9046 summer eu 02-26', '9046 winter eu 08-21', '10334 winter all 07-15', '3614 winter all 07-15',
-    '3614 summer all 01-15', '11087 winter all 07-15', '9061 winter eu 09-15', '4427 winter eu 07-15',
-    '4427 summer eu 01-15', '4429 winter eu 07-15', '4429 summer eu 01-15', '5625 summer all 02-15',
-    '5625 winter all 08-15', '5616 summer all 02-15', '5616 winter all 08-15', '8353 winter all 07-15',
-    '8353 summer all 01-15', '4162 winter all 08-31', '11031 winter eu 05-15', '11031 winter eu 07-15',
-  ],
-  no_visa_needed: ['8406 winter all 05-15', '8406 winter all 09-30'],
-  scholarship: ['7169 winter non_eu 01-15', '7169 winter eu 02-15', '11188 winter all 01-07'],
-  early_bird: ['7169 winter all 12-01'],
-  // German residence permit; already studying in Germany; advanced entry; one track; one-off date
-  other: [
-    '4632 winter all 09-15', '4632 summer all 03-31', '7670 winter eu 07-15', '11006 summer non_eu 11-01',
-    '11006 summer eu 01-15', '10470 summer all 01-15', '3799 summer eu 12-15',
-  ],
-};
-const limits = new Map(
-  Object.entries(LIMITED).flatMap(([limit, keys]) => keys.map((key) => [key, limit])),
-);
-const usedLimits = new Set();
-
-// Closing times other than 23:59 in Germany. Etc/GMT-2 is the IANA name for UTC+2.
-const CLOSING_TIMES = {
-  '10527 winter all 01-05': { closes_time: '15:00', time_zone: 'Etc/GMT-2' },
-  '11188 winter all 01-07': { closes_time: '18:00' },
-};
-
-const TUM_FEES_PAGE = 'https://www.tum.de/en/studies/fees/tuition';
-
-// ---------------------------------------------------------------------------
-// Small helpers
-
-const fact = (value, confidence, source_url = null) =>
-  value === null || value === undefined
-    ? { value: null, confidence: 'not_confirmed', source_url: null }
-    : { value, confidence, source_url };
-
-/** "WS 2027/28" -> "2027-winter", "SS 2027" -> "2027-summer", "Fall 2027" -> "2027-winter" */
+/** "WS 2027/28", "September 2027", "Fall 2027" -> "2027-winter"; "SoSe 2027" -> "2027-summer" */
 function startTerm(text, intake = null) {
-  const match = /^(WS|SS|Fall|Autumn)?\s*(\d{4})/.exec(text ?? '');
-  if (!match) {
-    if (text && intake) throw new Error(`Unknown start term: ${text}`);
-    return null;
-  }
-  const season = match[1] ? (match[1] === 'SS' ? 'summer' : 'winter') : intake;
+  if (!text) return null;
+  const match = /^([A-Za-z]+)?\s*(20\d\d)/.exec(text);
+  const season = !match ? null
+    : !match[1] ? intake
+      : /^(WS|WiSe|Winter|Fall|Autumn|August|September|October)$/i.test(match[1]) ? 'winter'
+        : /^(SS|SoSe|Summer|Spring|March|April)$/i.test(match[1]) ? 'summer' : null;
+  if (!season && intake) throw new Error(`Unknown start term: ${text}`);
   return season && `${match[2]}-${season}`;
+}
+
+/** Place of a closing day in its application season: early rounds in the year before come first. */
+const season = (intake, md) => (Number(md.slice(0, 2)) - (intake === 'winter' ? 10 : 5) + 12) % 12;
+const bySeason = (a, b) =>
+  season(a.intake, a.closes_md) - season(b.intake, b.closes_md) || a.closes_md.localeCompare(b.closes_md);
+
+// ---------------------------------------------------------------------------
+// Deadlines. Worked out for each intake once for non-EU and once for EU applicants;
+// records that turn out the same for both become one record for "all".
+
+const INTAKE_NAMES = ['winter', 'summer'];
+const GROUPS = ['non_eu', 'eu'];
+const yearIssues = [];
+
+function deadlineRecord(id, intake, group, values) {
+  const { closes_md, closes_date = null } = values;
+  const start_term = closes_date
+    ? START_TERMS[`${id} ${intake} ${closes_date}`] ?? values.start_term ?? null : null;
+  return {
+    intake,
+    group,
+    limited_to: values.limited_to ?? null,
+    opens_md: values.opens_md ?? null,
+    opens_date: null,
+    closes_md,
+    closes_date,
+    basis: closes_date ? 'stated' : 'expected',
+    start_term,
+    ...CLOSING_TIMES[`${id} ${intake} ${closes_md}`],
+    note: values.note || null,
+    source_url: values.source_url ?? null,
+    confidence: values.confidence,
+  };
+}
+
+function limitOf(id, d) {
+  const key = `${id} ${d.intake} ${d.group} ${d.closes_md}`;
+  const found = [`${key} ${d.opens_md}`, key].find((k) => limits.has(k));
+  unused.delete(found);
+  return limits.get(found) ?? null;
+}
+
+/** Both checks give the same closing days: match the records and compare the rest. */
+function agreedDeadlines(id, intake, group, first, second, conflicts) {
+  const free = [...second];
+  const take = (test) => {
+    const i = free.findIndex(test);
+    return i < 0 ? null : free.splice(i, 1)[0];
+  };
+  // The closest matches first, so that two routes with the same closing day are not mixed up.
+  const partner = new Map();
+  for (const fields of [['closes_date', 'opens_md'], ['opens_md'], ['closes_date'], []]) {
+    for (const a of first.filter((d) => !partner.has(d))) {
+      const b = take((x) => ['closes_md', ...fields].every((field) => x[field] === a[field]));
+      if (b) partner.set(a, b);
+    }
+  }
+  return first.map((a) => {
+    const b = partner.get(a);
+    const values = { ...a, limited_to: limitOf(id, a), start_term: startTerm(a.start_term, intake), confidence: 'checked_twice' };
+    if (!b) return deadlineRecord(id, intake, group, values); // two routes that close on the same day
+    values.note ??= b.note;
+    values.opens_md ??= b.opens_md;
+    const bTerm = startTerm(b.start_term, intake);
+    if (a.closes_date && b.closes_date && a.closes_date !== b.closes_date) {
+      // One check read a page of the past cycle, the other the new one.
+      const newer = a.closes_date > b.closes_date ? { ...a, start_term: values.start_term } : { ...b, start_term: bTerm };
+      Object.assign(values, {
+        closes_date: newer.closes_date, start_term: newer.start_term, note: newer.note,
+        source_url: newer.source_url, confidence: 'checked_once',
+      });
+      yearIssues.push({ id, intake, group, options: [a.closes_date, b.closes_date], used: newer.closes_date });
+    } else {
+      values.closes_date ??= b.closes_date;
+      values.start_term ??= bTerm;
+    }
+    if (a.opens_md && b.opens_md && a.opens_md !== b.opens_md) {
+      values.opens_md = null;
+      conflicts.push({
+        field: `deadlines.${intake}.${group}.opens`,
+        options: [a, b].map((d) => ({ value: d.opens_md, source_url: d.source_url })),
+        note: `Two checks give different opening days. Both say it closes on ${a.closes_md}.`,
+      });
+    }
+    return deadlineRecord(id, intake, group, values);
+  });
+}
+
+/** A third reading settled it: its records replace all others. */
+function settledDeadlines(id, intake, group, resolution, first, second) {
+  return resolution.value.map((r) => {
+    const matches = [...second, ...first].filter((d) => d.closes_md === r.closes_md
+      && !(r.closes_date && d.closes_date && r.closes_date !== d.closes_date));
+    return deadlineRecord(id, intake, group, {
+      ...r,
+      start_term: startTerm(matches.find((d) => d.start_term)?.start_term, intake),
+      confidence: matches.length ? 'checked_twice' : 'checked_once',
+    });
+  });
+}
+
+/** Official pages contradict each other: show the earliest date and leave the choice to a person. */
+function unsettledDeadlines(id, intake, group, resolution, first, second, conflicts) {
+  const { field } = resolution;
+  const choice = UNSETTLED[`${id} ${field}`] ?? {};
+  const option = (list) => ({
+    value: [...new Set(list.map((d) => d.closes_date ?? d.closes_md))], source_url: list[0]?.source_url ?? null,
+  });
+  const options = [option(first), option(second)];
+  if (choice.closes_md) options.push({ value: [choice.closes_md], source_url: resolution.source_url });
+  conflicts.push({ field, options, note: resolution.reason });
+
+  const all = [...first, ...second];
+  const isOpen = (d) => !choice.limits?.[d.closes_md];
+  const earliest = choice.closes_md
+    ? { closes_md: choice.closes_md, source_url: resolution.source_url }
+    : all.filter(isOpen).sort(bySeason)[0];
+  return [
+    deadlineRecord(id, intake, group, {
+      ...earliest,
+      start_term: startTerm(earliest.start_term, intake),
+      limited_to: choice.limited_to,
+      note: choice.note ?? 'Official pages disagree',
+      confidence: 'checked_once',
+    }),
+    ...Object.entries(choice.limits ?? {}).map(([day, limited_to]) => deadlineRecord(id, intake, group, {
+      ...all.find((d) => d.closes_md === day), start_term: null, limited_to, confidence: 'checked_once',
+    })),
+  ];
+}
+
+function mergeDeadlines(id, first, second, conflicts) {
+  const result = [];
+  for (const intake of INTAKE_NAMES) {
+    const found = {};
+    const issues = { non_eu: [], eu: [] };
+    for (const group of GROUPS) {
+      const view = (list) => list.filter((d) => d.intake === intake && ['all', group].includes(d.group));
+      const [a, b] = [view(first), view(second)];
+      const key = `${id} deadlines.${intake}.${group}`;
+      const resolution = resolutions.get(key);
+      unused.delete(key);
+      const days = (list) => [...new Set(list.map((d) => d.closes_md))].sort();
+      if (!resolution) {
+        if (!same(days(a), days(b))) throw new Error(`${key}: the checks differ and nothing settles it`);
+        found[group] = agreedDeadlines(id, intake, group, a, b, issues[group]);
+      } else if (resolution.needs_person || resolution.verdict === 'unclear') {
+        found[group] = unsettledDeadlines(id, intake, group, resolution, a, b, issues[group]);
+      } else {
+        found[group] = settledDeadlines(id, intake, group, resolution, a, b);
+      }
+    }
+    // A settled answer for one group may name a limited date that holds for everyone.
+    for (const [group, other] of [GROUPS, [...GROUPS].reverse()]) {
+      const resolution = resolutions.get(`${id} deadlines.${intake}.${group}`);
+      for (const [i, r] of (resolution?.value ?? []).entries()) {
+        if (r.group !== 'all' || !['german_degree', 'other'].includes(r.limited_to)) continue;
+        const known = found[other].some((d) => d.closes_md === r.closes_md && d.limited_to === r.limited_to);
+        if (!known) found[other].push({ ...found[group][i], group: other });
+      }
+    }
+    if (SPLIT_BY_DEGREE.includes(id)) {
+      found.eu.push(...found.non_eu.filter((d) => !d.limited_to).map((d) => ({ ...d, group: 'eu' })));
+      issues.eu.push(...issues.non_eu.map((c) => ({ ...c, field: c.field.replace('non_eu', 'eu') })));
+    }
+    result.push(...joinGroups(found.non_eu, found.eu, (d) => ({ ...d, group: 'all' })).sort(bySeason));
+    conflicts.push(...joinGroups(issues.non_eu, issues.eu, (c) => ({ ...c, field: c.field.replace(/non_eu|eu/, 'all') })));
+  }
+  return result;
+}
+
+function joinGroups(nonEu, eu, forAll) {
+  const rest = [...eu];
+  const joined = nonEu.map((x) => {
+    const i = rest.findIndex((y) => same(forAll(x), forAll(y)));
+    if (i < 0) return x;
+    rest.splice(i, 1);
+    return forAll(x);
+  });
+  return [...joined, ...rest];
+}
+
+// ---------------------------------------------------------------------------
+// Facts and fees
+
+const fact = (value, confidence, source_url = null, note = null) => {
+  const known = value !== null && value !== undefined;
+  return {
+    value: known ? value : null,
+    confidence: known ? confidence : 'not_confirmed',
+    source_url: known ? source_url : null,
+    ...(note && { note }),
+  };
+};
+
+/** If a check opened only one page, that page is the source of every value. */
+const onlySource = (check) => (check.sources.length === 1 ? check.sources[0] : null);
+
+/**
+ * One value from two checks. `a` and `b` are what the checks read (null = nothing), `old` is the old value.
+ * Returns { value, confidence, source_url, conflict }.
+ */
+function mergeValue(id, field, first, second, a, b, old = null, isSame = same) {
+  const key = `${id} ${field}`;
+  const resolution = resolutions.get(key);
+  unused.delete(key);
+  const options = [{ value: a, source_url: onlySource(first) }, { value: b, source_url: onlySource(second) }];
+  if (resolution) {
+    if (resolution.needs_person || resolution.verdict === 'unclear') {
+      return { value: null, conflict: { field, options, note: resolution.reason } };
+    }
+    const { value, source_url } = resolution;
+    return { value, source_url, confidence: [a, b].some((v) => same(v, value)) ? 'checked_twice' : 'checked_once' };
+  }
+  if (a === null && b === null) return { value: old, confidence: 'not_confirmed', source_url: null };
+  if (b === null) return { value: a, confidence: 'checked_once', source_url: options[0].source_url };
+  if (a === null) return { value: b, confidence: 'checked_once', source_url: options[1].source_url };
+  if (isSame(a, b)) {
+    return { value: a, confidence: 'checked_twice', source_url: options[0].source_url ?? options[1].source_url };
+  }
+  return { value: null, conflict: { field, options, note: null } };
 }
 
 function fee(group, amount_eur, confidence, extra = {}) {
   const record = {
-    group, amount_eur, valid_from: null, valid_to: null, note: null, source_url: null,
-    confidence: amount_eur === null ? 'not_confirmed' : confidence,
+    group, amount_eur: amount_eur ?? null, valid_from: null, valid_to: null, note: null, source_url: null,
+    confidence: amount_eur === null || amount_eur === undefined ? 'not_confirmed' : confidence,
     ...extra,
   };
   // "Free" is only written when an official page says so.
   if (record.amount_eur === 0 && record.confidence === 'not_confirmed') {
     record.amount_eur = null;
-    record.note = [record.note, 'The old data said 0 EUR; no official page confirms it yet.']
-      .filter(Boolean).join(' ');
+    record.note = sentences(record.note, 'The old data said 0 EUR; no official page confirms it yet.');
   }
   return record;
 }
 
-// ---------------------------------------------------------------------------
-// One check + the old data -> one program
+const BEFORE = { valid_to: '2027-summer' };
+const AFTER = { valid_from: '2027-winter' };
 
-function convertDeadline(id, d) {
-  const key = `${id} ${d.intake} ${d.group} ${d.closes_md}`;
-  const limitKey = [`${key} ${d.opens_md}`, key].find((k) => limits.has(k));
-  if (limitKey) usedLimits.add(limitKey);
-  return {
-    intake: d.intake,
-    group: d.group,
-    limited_to: limits.get(limitKey) ?? null,
-    opens_md: d.opens_md ?? null,
-    opens_date: d.opens_date ?? null,
-    closes_md: d.closes_md,
-    closes_date: d.closes_date ?? null,
-    basis: d.closes_date ? 'stated' : 'expected',
-    start_term: startTerm(d.start_term, d.intake),
-    ...CLOSING_TIMES[key],
-    note: d.note ?? null,
-    source_url: d.source_url ?? null,
-    confidence: 'checked_once',
+function mergeTuition(first, second, old, conflicts) {
+  const { id } = first;
+  const official = first.field_status.tuition_non_eu_per_semester === 'official';
+  const read = (field, a) => {
+    const merged = mergeValue(id, field, first, second, a ?? null, second[field], null);
+    if (merged.conflict) conflicts.push(merged.conflict);
+    const page = merged.value === a ? first.tuition_source : second.tuition_source;
+    return { ...merged, source_url: resolutions.get(`${id} ${field}`)?.source_url ?? page ?? second.tuition_source };
   };
-}
+  const nonEu = read('tuition_non_eu_per_semester', official ? first.tuition_non_eu_per_semester : null);
+  const eu = read('tuition_eu_per_semester', first.tuition_eu_per_semester);
+  const record = (group, x, extra) =>
+    fee(group, x.value, x.confidence, { source_url: x.value === null ? null : x.source_url, ...extra });
 
-function convertTuition(p, old, confidence) {
-  const nonEu = p.tuition_non_eu_per_semester ?? null;
-  const eu = p.tuition_eu_per_semester ?? null;
-  const note = p.tuition_note ?? null;
-  const source_url = p.tuition_source ?? null;
-  const euRecord = fee('eu', eu, 'checked_once', { source_url: eu === null ? null : source_url });
-  const before = { valid_to: '2027-summer' };
-  const after = { valid_from: '2027-winter' };
-
-  // TUM: the new fee was matched to each program by its current rate.
-  const tumNew = p.tuition_non_eu_per_semester_from_ws_2027_28;
-  if (tumNew) {
+  // TUM: new students pay more from winter 2027/28. The program pages now show the new amount.
+  const tum = /^WS 2027\/28: (\d+) EUR/.exec(second.tuition_applies_from ?? '');
+  if (tum) {
     return [
-      fee('non_eu', nonEu, confidence, { ...before, source_url }),
-      fee('non_eu', tumNew, 'checked_once', {
-        ...after,
-        note: 'TUM charges 4,600 or 6,800 EUR from winter 2027/28. The amount for this program was matched from its current fee.',
-        source_url: TUM_FEES_PAGE,
-      }),
-      euRecord,
+      record('non_eu', nonEu, BEFORE),
+      fee('non_eu', Number(tum[1]), 'checked_once', { ...AFTER, source_url: second.tuition_source }),
+      record('eu', eu),
     ];
   }
-  // TUM Information Systems: the page already shows only the new fee.
-  if (p.id === 10359 && nonEu === 6800) {
+  // TUM Earth Oriented Space Science: the first check saw the old fee, the second the new one.
+  if (id === 3777) {
+    return [
+      fee('non_eu', first.tuition_non_eu_per_semester, 'checked_twice', { ...BEFORE, source_url: first.tuition_source }),
+      record('non_eu', nonEu, AFTER),
+      record('eu', eu),
+    ];
+  }
+  // TUM Information Systems: both checks saw only the new fee.
+  if (id === 10359) {
     return [
       fee('non_eu', old.tuition_semester, 'not_confirmed', {
-        ...before, note: 'From the old data. The program page shows only the fee from winter 2027/28.',
+        ...BEFORE, note: 'From the old data. The program page shows only the fee from winter 2027/28.',
       }),
-      fee('non_eu', nonEu, confidence, { ...after, source_url }),
-      euRecord,
+      record('non_eu', nonEu, AFTER),
+      record('eu', eu),
+    ];
+  }
+  // TUM Information Engineering: see t14.json.
+  if (id === 9595) {
+    return [
+      fee('non_eu', null, 'not_confirmed', {
+        note: 'No TUM page states an amount, now or from winter 2027/28. The program page lists only the 97 EUR semester fee. Ask TUM before you apply.',
+        source_url: 'https://www.tum.de/en/studies/degree-programs/detail/information-engineering-master-of-science-msc',
+      }),
+      record('eu', eu),
     ];
   }
   // Lübeck Artificial Intelligence: a fee is planned from winter 2027/28, for everyone.
-  if (p.id === 9003 && nonEu === 2500 && eu === 2500) {
+  if (id === 9003) {
     return [
-      fee('all', 0, confidence, { ...before, note: 'Only the semester contribution is due.', source_url }),
-      fee('all', nonEu, confidence, {
-        ...after, note: 'Planned: up to 2,500 EUR, including the semester contribution.', source_url,
+      fee('all', 0, 'checked_twice', { ...BEFORE, note: 'Only the semester contribution is due.', source_url: nonEu.source_url }),
+      fee('all', 2500, 'checked_twice', {
+        ...AFTER, note: 'Planned, not final: up to 2,500 EUR, including the semester contribution.', source_url: nonEu.source_url,
       }),
     ];
   }
-  return [
-    fee('non_eu', nonEu, confidence, {
-      valid_from: startTerm(note), note, source_url: confidence === 'not_confirmed' ? null : source_url,
-    }),
-    euRecord,
-  ];
+  if (SRH_PROGRAMS.includes(id)) {
+    const present = { ...BEFORE, note: 'Only with admission by 10 January 2027. After that a new fee applies, which is not published yet.' };
+    const coming = { ...AFTER, note: 'A new fee applies to admission from 11 January 2027. The amount is not published yet.' };
+    return [
+      record('non_eu', nonEu, present), fee('non_eu', null, 'not_confirmed', coming),
+      record('eu', eu, present), fee('eu', null, 'not_confirmed', coming),
+    ];
+  }
+  // Furtwangen: a new fee for everyone who starts from 2027.
+  if (id === 9890) {
+    const extra = { valid_from: '2027-summer', note: 'For semesters 1 and 2. The thesis semester costs 2,000 EUR.' };
+    return [record('non_eu', nonEu, extra), record('eu', eu, extra)];
+  }
+  if (nonEu.value === null) return [fee('non_eu', old.tuition_semester, 'not_confirmed'), record('eu', eu)];
+  const note = first.tuition_note;
+  return [record('non_eu', nonEu, { valid_from: startTerm(note), note }), record('eu', eu)];
 }
 
-function convertProgram(p, old) {
-  // If the check opened only one page, that page is the source of every value.
-  const onlySource = p.sources.length === 1 ? p.sources[0] : null;
-  const status = (field) => (p.field_status[field] === 'official' ? 'checked_once' : 'not_confirmed');
-  const rated = (field) =>
-    fact(p[field], status(field), status(field) === 'checked_once' ? onlySource : null);
-  const checked = (value) => fact(value, 'checked_once', onlySource);
-  const carried = (value) => fact(value, 'not_confirmed');
-  const sourceOf = (field) => ({ source_url: status(field) === 'checked_once' ? onlySource : null });
+const termName = (term) => {
+  const [year, intake] = [Number(term.slice(0, 4)), term.slice(5)];
+  return intake === 'winter' ? `winter ${year}/${String(year + 1).slice(2)}` : `summer ${year}`;
+};
 
-  const oldIntakes = [
-    ...(old.intakeMonths.some((m) => m >= 9) ? ['winter'] : []),
-    ...(old.intakeMonths.some((m) => m < 9) ? ['summer'] : []),
-  ];
+function mergeContribution(first, second, conflicts) {
+  const { id } = first;
+  const field = 'semester_contribution_eur';
+  const a = first.field_status[field] === 'official' ? first[field] : null;
+  const b = second[field];
+  const settled = contributions.get(id);
+  const merged = mergeValue(id, field, first, second, a, b);
+  const extraNote = CONTRIBUTION_NOTES[id];
+  if (settled && !NEWER_CONTRIBUTION[id]) {
+    const term = /^20\d\d-/.test(settled.term) ? settled.term : null;
+    const confidence = [a, b].includes(settled.amount_eur) ? 'checked_twice' : 'checked_once';
+    return [fee('all', settled.amount_eur, confidence, {
+      valid_from: term, note: sentences(term && `Amount for ${termName(term)}.`, extraNote), source_url: settled.source_url,
+    })];
+  }
+  if (merged.conflict) conflicts.push(merged.conflict);
+  const term = NEWER_CONTRIBUTION[id] ?? null;
+  if (merged.value !== null || merged.conflict) {
+    return [fee('all', merged.value, merged.confidence, {
+      valid_from: term, note: sentences(term && `Amount for ${termName(term)}.`, extraNote), source_url: merged.source_url ?? null,
+    })];
+  }
+  // Only the old data has something. It is often a sentence, for example "~355 EUR/semester (incl. ticket)".
+  const text = first[field];
+  const amount = typeof text === 'string' ? /^~?(\d+(?:\.\d+)?) EUR\/semester/.exec(text)?.[1] : text;
+  return [fee('all', amount === undefined || amount === null ? null : Number(amount), 'not_confirmed', {
+    note: typeof text === 'string' ? `Old data: ${text}` : null,
+  })];
+}
+
+// ---------------------------------------------------------------------------
+// One program
+
+const sameWords = (a, b) => {
+  const words = (text) => text.split(/,| and /).map((w) => w.trim().toLowerCase()).sort();
+  return same(words(a), words(b));
+};
+const winterFirst = (list) => list && [...list].sort().reverse();
+
+function buildProgram(first, second, old) {
+  const { id } = first;
+  const conflicts = [];
+  const official = (field) => (first.field_status[field] === 'official' ? first[field] : null);
+
+  const settle = (field, a, b, oldValue, isSame) => {
+    const merged = mergeValue(id, field, first, second, a, b, oldValue, isSame);
+    if (merged.conflict) conflicts.push(merged.conflict);
+    const reworded = REWORDED[`${id} ${field}`];
+    return reworded
+      ? fact(reworded.value, 'checked_twice', merged.source_url, reworded.note)
+      : fact(merged.value, merged.confidence, merged.source_url);
+  };
+  // The first check's file already holds the old value where the check found nothing.
+  const rated = (field, secondField = field) => settle(secondField, official(field), second[secondField], first[field]);
+  const read = (field, isSame) => settle(field, first[field], second[field], null, isSame);
+  // Free text is never worded the same twice: keep the first, and never call it a conflict.
+  const text = (field) => (first[field]
+    ? fact(first[field], 'checked_once', onlySource(first)) : fact(second[field], 'checked_once', onlySource(second)));
+  const carried = (value) => fact(value, 'not_confirmed');
+
+  const oldIntakes = INTAKE_NAMES.filter((name) => old.intakeMonths.some((m) => (m >= 9) === (name === 'winter')));
+  const intakes = INTAKES[id]
+    ? fact(INTAKES[id].value, INTAKES[id].confidence, null, INTAKES[id].note)
+    : settle('intakes', winterFirst(first.intakes), winterFirst(second.intakes), oldIntakes.length ? oldIntakes : null);
+
+  const deadlines = mergeDeadlines(id, first.deadlines, second.deadlines, conflicts);
+  const tuition = mergeTuition(first, second, old, conflicts);
+  const semester_contribution = mergeContribution(first, second, conflicts);
+  const applicationFee = rated('application_fee_eur');
+
+  const chosen = categories.get(id);
+  const opinion = secondOpinions.get(id);
+  const kept = {
+    languages: first.languages && second.languages && !sameWords(first.languages, second.languages)
+      ? text('languages') : read('languages', sameWords),
+    english_level: read('english_level'),
+    ielts: rated('english_ielts', 'ielts'),
+    german_level: read('german_required'),
+    min_gpa: rated('min_gpa_german'),
+    gre: rated('gre'),
+    restricted: rated('restricted'),
+    vpd: rated('vpd_required'),
+    duration_semesters: rated('duration_semesters'),
+    ects: rated('ects'),
+  };
+  unused.delete(`${id} still_offered`);
 
   return {
-    id: p.id,
-    name: p.name,
-    track: p.track ?? null,
-    university: p.university,
-    cities: [p.city],
-    degree: p.degree,
-    url: p.url,
-    portal_url: p.portal_url ?? null,
-    still_offered: p.still_offered,
-    category: null,
-    extra_categories: [],
-    group: null,
-    last_checked: p.checked_on,
+    id,
+    name: first.name,
+    track: first.track ?? null,
+    university: first.university,
+    cities: [first.city],
+    degree: first.degree,
+    url: first.url,
+    portal_url: first.portal_url ?? null,
+    still_offered: first.still_offered,
+    category: chosen.category,
+    extra_categories: chosen.extra_categories,
+    group: chosen.group,
+    ...(chosen.proposal && {
+      review: {
+        proposal: chosen.proposal,
+        second_opinion: opinion?.proposal ?? null,
+        reason: chosen.reason,
+        cs_share: chosen.cs_share,
+        source_url: chosen.source_url,
+      },
+    }),
+    last_checked: first.checked_on,
 
-    deadlines: p.deadlines.map((d) => convertDeadline(p.id, d)),
-    tuition: convertTuition(p, old, status('tuition_non_eu_per_semester')),
-    semester_contribution: [
-      fee('all', p.semester_contribution_eur, status('semester_contribution_eur'),
-        sourceOf('semester_contribution_eur')),
-    ],
-    // The check looked at the fee for non-EU applicants only.
+    deadlines,
+    tuition,
+    semester_contribution,
+    // The checks looked at the fee for non-EU applicants only.
     application_fee: [
-      fee('non_eu', p.application_fee_eur, status('application_fee_eur'), sourceOf('application_fee_eur')),
+      fee('non_eu', applicationFee.value, applicationFee.confidence, {
+        note: FEE_NOTES[`${id} application_fee`] ?? null, source_url: applicationFee.source_url,
+      }),
       fee('eu', null, 'not_confirmed'),
     ],
 
-    intakes: p.intakes
-      ? checked([...p.intakes].sort().reverse())
-      : carried(oldIntakes.length ? oldIntakes : null),
-    duration_semesters: rated('duration_semesters'),
-    ects: rated('ects'),
-    languages: checked(p.languages),
-    english_level: checked(p.english_level),
-    ielts: rated('english_ielts'),
-    german_level: checked(p.german_required),
-    min_gpa: rated('min_gpa_german'),
-    gpa_note: checked(p.gpa_note),
+    intakes,
+    duration_semesters: kept.duration_semesters,
+    ects: kept.ects,
+    languages: kept.languages,
+    english_level: kept.english_level,
+    ielts: kept.ielts,
+    german_level: kept.german_level,
+    min_gpa: kept.min_gpa,
+    gpa_note: text('gpa_note'),
     subject_credits: carried(old.subject_ects),
-    gre: rated('gre'),
-    restricted: rated('restricted'),
+    gre: kept.gre,
+    restricted: kept.restricted,
     interview: carried(old.exam_interview),
 
     route: carried(old.application_route),
-    route_note: checked(p.application_route_note),
-    vpd: rated('vpd_required'),
+    route_note: text('application_route_note'),
+    vpd: kept.vpd,
     route_eu: fact(null),
     vpd_eu: fact(null),
 
-    sources: p.sources,
-    notes: p.notes ?? null,
-    conflicts: [],
+    sources: [...new Set([...first.sources, ...second.sources])],
+    notes: sentences(first.notes, second.notes),
+    conflicts,
     old_data: {
       portal_name: old.portal_name ?? null,
       daad_url: old.daad_url ?? null,
@@ -256,112 +549,23 @@ function convertProgram(p, old) {
       restriction_details: old.restriction_detail ?? null,
       interview_details: old.exam_interview_detail ?? null,
       tuition_label: old.tuition_label ?? null,
-      deadline: p.old_deadline_unconfirmed ?? null,
+      deadline: deadlines.length ? null : first.old_deadline_unconfirmed ?? null,
     },
   };
 }
 
 // ---------------------------------------------------------------------------
-// Two checks -> one program. Agreement raises confidence; disagreement keeps the
-// first value and adds a conflict. A value found by only one check stays checked_once.
-
-const isChecked = (record) => record.confidence !== 'not_confirmed';
-// Free text is never worded the same twice, so a different wording is not a conflict.
-const TEXT_FACTS = ['languages', 'gpa_note', 'route_note'];
-
-function mergeRecords(first, second, field, describe, conflicts) {
-  const merged = [];
-  const groups = Map.groupBy([...first.map((r) => [r, 0]), ...second.map((r) => [r, 1])],
-    ([r]) => field(r));
-  for (const [name, rows] of groups) {
-    const a = rows.filter(([, side]) => side === 0).map(([r]) => r);
-    const b = rows.filter(([, side]) => side === 1).map(([r]) => r);
-    const aChecked = a.filter(isChecked);
-    const bChecked = b.filter(isChecked);
-    if (!aChecked.length) {
-      merged.push(...(bChecked.length ? bChecked : a.length ? a : b));
-      continue;
-    }
-    const bValues = bChecked.map(describe);
-    const aValues = aChecked.map(describe);
-    merged.push(...a.map((r) =>
-      isChecked(r) && bValues.some((v) => same(v, describe(r))) ? { ...r, confidence: 'checked_twice' } : r));
-    const differs = bValues.some((v) => !aValues.some((w) => same(v, w)))
-      || aValues.some((v) => !bValues.some((w) => same(v, w)));
-    if (bChecked.length && differs) {
-      const option = (list) => ({ value: list.map(describe), source_url: list[0].source_url });
-      conflicts.push({ field: name, options: [option(aChecked), option(bChecked)], note: null });
-    }
-  }
-  return merged;
-}
-
-function mergePrograms(a, b) {
-  const conflicts = [];
-  const out = { ...a, last_checked: a.last_checked > b.last_checked ? a.last_checked : b.last_checked };
-  for (const [field, x] of Object.entries(a)) {
-    const y = b[field];
-    if (!x || typeof x !== 'object' || !('confidence' in x) || !isChecked(y)) continue;
-    if (!isChecked(x)) out[field] = y;
-    else if (same(x.value, y.value)) out[field] = { ...x, confidence: 'checked_twice' };
-    else if (!TEXT_FACTS.includes(field)) {
-      const option = ({ value, source_url }) => ({ value, source_url });
-      conflicts.push({ field, options: [option(x), option(y)], note: null });
-    }
-  }
-  if (a.still_offered !== b.still_offered) {
-    conflicts.push({
-      field: 'still_offered',
-      options: [a, b].map((p) => ({ value: p.still_offered, source_url: p.url })),
-      note: null,
-    });
-  }
-  out.deadlines = mergeRecords(a.deadlines, b.deadlines,
-    (d) => `deadlines.${d.intake}.${d.group}`, (d) => d.closes_md, conflicts);
-  for (const name of ['tuition', 'semester_contribution', 'application_fee']) {
-    out[name] = mergeRecords(a[name], b[name],
-      (f) => `${name}.${f.group}`, (f) => [f.amount_eur, f.valid_from, f.valid_to], conflicts);
-  }
-  out.sources = [...new Set([...a.sources, ...b.sources])];
-  out.notes = [...new Set([a.notes, b.notes].filter(Boolean))].join(' ') || null;
-  out.conflicts = conflicts;
-  return out;
-}
-
-// ---------------------------------------------------------------------------
 // Build, check and write
 
-const check = readJson(args.check);
-const second = args.second ? readJson(args.second) : null;
-const oldById = byId(readJson(args.old).programs);
-const secondById = byId(second?.programs ?? []);
-const categories = byId(args.categories ? readJson(args.categories) : []);
-const conflicts = byId(args.conflicts ? readJson(args.conflicts) : []);
-
-const programs = check.programs.map((p) => {
-  const old = oldById.get(p.id);
-  if (!old) throw new Error(`Program ${p.id} is not in the old data`);
-  let program = convertProgram(p, old);
-  if (secondById.has(p.id)) program = mergePrograms(program, convertProgram(secondById.get(p.id), old));
-  const chosen = categories.get(p.id);
-  if (chosen) {
-    program.category = chosen.category ?? null;
-    program.extra_categories = chosen.extra_categories ?? [];
-    program.group = chosen.group ?? null;
-  }
-  if (conflicts.has(p.id)) program.conflicts = conflicts.get(p.id).conflicts;
-  return program;
-});
-
-const ids = new Set(programs.map((p) => p.id));
-if (ids.size !== programs.length) throw new Error('A program id appears twice');
-for (const [name, rows] of Object.entries({ old: oldById, second: secondById, categories, conflicts })) {
-  if (name === 'old' && ids.size !== rows.size) throw new Error('A program from the old data is missing');
-  for (const id of rows.keys()) if (!ids.has(id)) throw new Error(`Unknown id ${id} in ${name}`);
+const ids = new Set(firstCheck.programs.map((p) => p.id));
+if (ids.size !== firstCheck.programs.length) throw new Error('A program id appears twice');
+for (const [name, rows] of Object.entries({ old: oldById, second: secondById, categories })) {
+  if (ids.size !== rows.size || [...ids].some((id) => !rows.has(id))) throw new Error(`Other programs in: ${name}`);
 }
-for (const key of limits.keys()) {
-  if (!usedLimits.has(key)) console.warn(`Check the LIMITED list: no deadline matches "${key}"`);
-}
+for (const id of secondOpinions.keys()) if (!ids.has(id)) throw new Error(`Unknown id ${id} in second opinions`);
+
+const programs = firstCheck.programs.map((p) => buildProgram(p, secondById.get(p.id), oldById.get(p.id)));
+for (const key of unused) console.warn(`Not used, please check: "${key}"`);
 
 /** Indented JSON, with each small record on one line so that changes are easy to review. */
 function format(value, indent = '') {
@@ -379,12 +583,91 @@ function format(value, indent = '') {
 
 const file = {
   format_version: 1,
-  checked_on: [check.checked_on, second?.checked_on].filter(Boolean).sort().at(-1),
-  source_commit: check.source_commit,
+  checked_on: firstCheck.checked_on,
+  source_commit: firstCheck.source_commit,
   programs,
 };
 writeFileSync(args.out, `${format(file)}\n`);
-
 const count = (list) => programs.reduce((sum, p) => sum + list(p).length, 0);
 console.log(`${args.out}: ${programs.length} programs, ${count((p) => p.deadlines)} deadlines, `
   + `${count((p) => p.tuition)} tuition records, ${count((p) => p.conflicts)} conflicts`);
+
+if (args.report) writeFileSync(args.report, `${JSON.stringify(buildReport(), null, 1)}\n`);
+
+// ---------------------------------------------------------------------------
+// Report for the person who reviews the draft
+
+function buildReport() {
+  const counts = {};
+  const add = (field, confidence) => {
+    counts[field] ??= { checked_twice: 0, checked_once: 0, not_confirmed: 0 };
+    counts[field][confidence] += 1;
+  };
+  const changes = [];
+  const today = file.checked_on;
+  const nextClosing = (d) => {
+    if (d.closes_date >= today) return d.closes_date;
+    const thisYear = `${today.slice(0, 4)}-${d.closes_md}`;
+    return thisYear >= today ? thisYear : `${Number(today.slice(0, 4)) + 1}-${d.closes_md}`;
+  };
+
+  for (const p of programs) {
+    const old = oldById.get(p.id);
+    const row = (field, from, to, record, extra = {}) => changes.push({
+      id: p.id, program: p.name, university: p.university, field, old: from, new: to,
+      confidence: record.confidence, source_url: record.source_url, ...extra,
+    });
+    for (const [field, value] of Object.entries(p)) {
+      if (value && typeof value === 'object' && 'confidence' in value) add(field, value.confidence);
+    }
+    for (const field of ['deadlines', 'tuition', 'semester_contribution', 'application_fee']) {
+      for (const record of p[field]) {
+        add(field === 'deadlines' ? field : `${field}.${record.group}`, record.confidence);
+      }
+    }
+
+    const oldIntakes = INTAKE_NAMES.filter((name) => old.intakeMonths.some((m) => (m >= 9) === (name === 'winter')));
+    const facts = [
+      ['ielts', old.ielts], ['ects', old.ects], ['duration_semesters', old.duration], ['gre', old.gre],
+      ['vpd', old.vpd_required], ['restricted', old.restricted], ['min_gpa', old.min_gpa],
+      ['intakes', oldIntakes.length ? oldIntakes : null],
+    ];
+    for (const [field, from] of facts) if (!same(from ?? null, p[field].value)) row(field, from ?? null, p[field].value, p[field]);
+
+    const [applicationFee] = p.application_fee;
+    if (old.fee !== applicationFee.amount_eur) row('application_fee.non_eu', old.fee, applicationFee.amount_eur, applicationFee);
+    for (const f of p.tuition.filter((x) => x.group !== 'eu' && x.amount_eur !== old.tuition_semester)) {
+      row('tuition_per_semester.non_eu', old.tuition_semester, f.amount_eur, f, { valid_from: f.valid_from, valid_to: f.valid_to });
+    }
+    const [contribution] = p.semester_contribution;
+    const oldAmount = /\d[\d,]*(?:\.\d+)?/.exec(old.semester_contribution ?? '')?.[0].replace(',', '');
+    if ((oldAmount ? Number(oldAmount) : null) !== contribution.amount_eur) {
+      row('semester_contribution', old.semester_contribution, contribution.amount_eur, contribution);
+    }
+
+    // The old data has one date for everyone; the new data has dates for each intake and group.
+    for (const group of GROUPS) {
+      const usable = p.deadlines.filter((d) => ['all', group].includes(d.group)
+        && (!d.limited_to || (group === 'eu' && d.limited_to === 'no_visa_needed')));
+      const next = usable.map((d) => [nextClosing(d), d]).sort(([a], [b]) => a.localeCompare(b))[0];
+      if (old.deadline === (next?.[0] ?? null)) continue;
+      row(`next_deadline.${group}`, old.deadline, next?.[0] ?? null,
+        next?.[1] ?? { confidence: 'not_confirmed', source_url: null }, {
+          intake: next?.[1].intake ?? null,
+          basis: next ? (next[1].closes_date === next[0] ? 'stated' : 'expected') : null,
+          old_day_is_still_a_deadline: usable.some((d) => d.closes_md === old.deadline?.slice(5)),
+        });
+    }
+  }
+  const changesPerField = {};
+  for (const { field } of changes) changesPerField[field] = (changesPerField[field] ?? 0) + 1;
+  return {
+    built_from: 'data/programs.json', checked_on: today, programs: programs.length,
+    units: 'tuition and contribution: EUR per semester (old: tuition_semester); application fee: EUR once',
+    counts_per_confidence: counts,
+    changes_per_field: changesPerField,
+    conflicts: programs.flatMap((p) => p.conflicts.map((c) => ({ id: p.id, program: p.name, university: p.university, ...c }))),
+    different_years: yearIssues,
+    changes,
+  };
+}

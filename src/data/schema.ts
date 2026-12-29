@@ -1,8 +1,8 @@
 // The shape of data/programs.json. Plain-English guide: docs/data-format.md
 
 /**
- * checked_twice: two independent checks of official pages agree.
- * checked_once:  read once on an official page.
+ * checked_twice: two independent checks of official pages agree, or a third reading confirmed one of them.
+ * checked_once:  read once on an official page, or official pages disagree and this is the earlier date.
  * not_confirmed: unknown, or carried over from the old data. Never show it as a fact.
  */
 export type Confidence = 'checked_twice' | 'checked_once' | 'not_confirmed';
@@ -26,6 +26,8 @@ export interface Fact<T> {
   confidence: Confidence;
   /** The page the value was read on. Null: not recorded per value, see Program.sources. */
   source_url: string | null;
+  /** A condition that the value alone does not show. */
+  note?: string;
 }
 
 /** A deadline closes at this time unless the record says otherwise. */
@@ -55,7 +57,10 @@ export interface Deadline {
   closes_date: IsoDate | null;
   /** "stated": the page gives the year. "expected": only a yearly day and month is known. */
   basis: 'stated' | 'expected';
-  /** The start term that closes_date belongs to, if known. */
+  /**
+   * The start term that closes_date belongs to, if the page names it. Always null without closes_date.
+   * Use startTermOf() in terms.ts to get a start term for every deadline.
+   */
   start_term: StartTerm | null;
   /** "HH:MM", only when it differs from DEFAULT_CLOSING_TIME. */
   closes_time?: string;
@@ -104,12 +109,25 @@ export type Category =
 
 export type ProgramGroup = 'core' | 'related' | 'review';
 
-/** Two checks disagree and a person has to decide. */
+/** Two checks or two official pages disagree and a person has to decide. */
 export interface Conflict {
-  /** Field name, for example "ects", "deadlines.winter.non_eu" or "tuition.non_eu". */
+  /** For example "gre", "deadlines.winter.non_eu" (closing) or "deadlines.winter.all.opens" (opening). */
   field: string;
   options: { value: unknown; source_url: string | null }[];
   note: string | null;
+}
+
+export type ReviewProposal = 'keep' | 'relabel' | 'remove';
+
+/** Programs that may not fit the app. A person decides; until then nothing is removed. */
+export interface Review {
+  proposal: ReviewProposal;
+  /** Null: no second opinion was asked for. */
+  second_opinion: ReviewProposal | null;
+  reason: string;
+  /** How much of the program is computing, as worded by the review. */
+  cs_share: string | null;
+  source_url: string | null;
 }
 
 /** Texts from the old app. No recent check confirms any of them. */
@@ -144,10 +162,12 @@ export interface Program {
   url: string;
   portal_url: string | null;
   still_offered: boolean;
-  /** Null until categories are assigned. */
+  /** Null: no category fits, see review. */
   category: Category | null;
   extra_categories: Category[];
   group: ProgramGroup | null;
+  /** Only on programs that a person still has to decide on. */
+  review?: Review;
   last_checked: IsoDate;
 
   /** Empty = the university publishes no date. */
