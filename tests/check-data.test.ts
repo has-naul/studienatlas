@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CHOICES, checkData } from '../scripts/check-data.mjs';
+import { CHOICES, checkData, checkSize } from '../scripts/check-data.mjs';
 import type {
   ApplicantGroup, ApplicationRoute, Category, CefrLevel, Confidence, Deadline, DeadlineLimit, Fact, Fee,
   Intake, OldData, Program, ProgramGroup, ProgramsFile, Review, ReviewProposal,
@@ -114,7 +114,7 @@ describe('data check', () => {
     ['a negative fee', broken({ tuition: [fee({ amount_eur: -1 })] }), 'tuition #1.amount_eur is -1 EUR, outside'],
     ['an absurd tuition', broken({ tuition: [fee({ amount_eur: 150_000 })] }), 'tuition #1.amount_eur is 150000 EUR, outside'],
     ['an absurd application fee', broken({ application_fee: [fee({ amount_eur: 7500 })] }), 'application_fee #1.amount_eur is 7500'],
-    ['an IELTS score above 9', broken({ ielts: fact(65) }), 'ielts.value is 65, outside the possible range 0 to 9'],
+    ['an IELTS score above 9', broken({ ielts: fact(65) }), 'ielts.value is 65, outside the possible range 4 to 9'],
     ['a GPA below 1.0', broken({ min_gpa: fact(0.9) }), 'min_gpa.value is 0.9, outside the possible range 1 to 4'],
     ['a GPA above 4.0', broken({ min_gpa: fact(4.1) }), 'min_gpa.value is 4.1, outside the possible range 1 to 4'],
   ])('stops on %s', (_, bad, expected) => {
@@ -191,6 +191,36 @@ describe('data check', () => {
   });
 });
 
+describe('lost, repeated and impossible data', () => {
+  it.each([
+    ['a far closing year', { closes_md: '07-15', closes_date: '2072-07-15', opens_date: null }, 'more than two years away'],
+    ['a start term that does not fit', { start_term: '2031-winter' }, 'does not fit the closing date'],
+  ])('refuses %s', (_, over, message) => {
+    expect(errors(brokenDeadline(over)).join()).toContain(message);
+  });
+
+  it('refuses a repeated deadline, overlapping fees and a check date in the future', () => {
+    expect(errors(program({ deadlines: [deadline(), deadline()] })).join()).toContain('same deadline');
+    expect(errors(program({ tuition: [fee({ amount_eur: 0 }), fee({ group: 'eu', amount_eur: 500 })] })).join()).toContain('same students');
+    expect(errors(program({ last_checked: '2099-01-01' })).join()).toContain('in the future');
+  });
+
+  it('accepts two fees one after the other', () => {
+    expect(errors(program({ tuition: [fee({ valid_to: '2027-summer' }), fee({ valid_from: '2027-winter' })] }))).toEqual([]);
+  });
+
+  it('warns when two programs share a page and a city', () => {
+    expect(warnings(program(), program({ id: 2, name: 'Test Science (MSc)' })).join()).toContain('is it the same program?');
+  });
+
+  it('refuses a file that lost programs or deadlines', () => {
+    const many = (over: Partial<Program>) => file(...Array.from({ length: 260 }, () => program(over)));
+    expect(checkSize(many({}))).toEqual([]);
+    expect(checkSize(many({ deadlines: [] })).join()).toContain('data may be lost');
+    expect(checkSize(file(program())).join()).toContain('only 1 programs');
+  });
+});
+
 describe('release', () => {
   it('ends with exit code 1 for a broken file and 0 for a correct one', () => {
     const dir = mkdtempSync(join(tmpdir(), 'check-data-'));
@@ -200,8 +230,10 @@ describe('release', () => {
       return spawnSync(process.execPath, ['scripts/check-data.mjs', path], { encoding: 'utf8' });
     };
     try {
-      expect(run(JSON.stringify(file(program()))).status).toBe(0);
-      const bad = run(JSON.stringify(file(broken({ ects: fact('120') }))));
+      const others = Array.from({ length: 260 }, (_, i) => program({ id: i + 2, name: `Course${i}`, url: `${PAGE}/${i}` }));
+      expect(run(JSON.stringify(file(program(), ...others))).status).toBe(0);
+      expect(run(JSON.stringify(file(program()))).stderr).toContain('only 1 programs');
+      const bad = run(JSON.stringify(file(broken({ ects: fact('120') }), ...others)));
       expect(bad.status).toBe(1);
       expect(bad.stderr).toBe('ERROR    Program 1 (Test Science): ects.value should be a number, but is the text "120"\n');
       expect(run('{ not json').status).toBe(1);

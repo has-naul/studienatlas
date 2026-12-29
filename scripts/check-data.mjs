@@ -42,6 +42,9 @@ const MAX_TUITION = 25_000; // per semester
 const MAX_CONTRIBUTION = 1_000; // per semester
 const MAX_APPLICATION_FEE = 500;
 const OLD_CHECK_DAYS = 200;
+// A release with far fewer programs or deadlines than now means that data was lost.
+const MIN_PROGRAMS = 250;
+const MIN_SHARE_WITH_DEADLINE = 0.8;
 
 // ---------------------------------------------------------------------------
 // Checks for one value. Each gets the value and `report(where, problem)`.
@@ -264,10 +267,10 @@ const program = record({
 
   intakes: fact(listOf(oneOf(CHOICES.intake), { notEmpty: true })),
   duration_semesters: fact(number(1, 12)),
-  ects: fact(number(1, 300)),
+  ects: fact(number(30, 300)),
   languages: fact(text),
   english_level: fact(oneOf(CHOICES.cefr)),
-  ielts: fact(number(0, 9)),
+  ielts: fact(number(4, 9)),
   german_level: fact(oneOf([...CHOICES.cefr, 'none'])),
   min_gpa: fact(gpa),
   gpa_note: fact(text),
@@ -326,8 +329,48 @@ function programWarnings(p, today, warn) {
   if (isDate(p.last_checked)) {
     const days = Math.round((Date.parse(today) - Date.parse(p.last_checked)) / 86_400_000);
     if (days > OLD_CHECK_DAYS) warn('.last_checked', `was last checked ${days} days ago, on ${p.last_checked}`);
-    if (days < 0) warn('.last_checked', `${p.last_checked} is in the future`);
   }
+}
+
+/** Dates and repeats that need today's date or the whole program. */
+function programErrors(p, today, report) {
+  if (isDate(p.last_checked) && p.last_checked > today) report('.last_checked', `${p.last_checked} is in the future`);
+  const thisYear = Number(today.slice(0, 4));
+  const seen = new Set();
+  list(p.deadlines).filter(isRecord).forEach((d, i) => {
+    const at = `.deadlines #${i + 1}`;
+    for (const side of ['opens_date', 'closes_date']) {
+      const year = isDate(d[side]) ? Number(d[side].slice(0, 4)) : thisYear;
+      if (Math.abs(year - thisYear) > 2) report(`${at}.${side}`, `${d[side]} is more than two years away; is the year right?`);
+    }
+    if (isDate(d.closes_date) && /^20\d\d-/.test(d.start_term ?? '')) {
+      const gap = Number(d.start_term.slice(0, 4)) - Number(d.closes_date.slice(0, 4));
+      if (gap < 0 || gap > 1) report(`${at}.start_term`, `${d.start_term} does not fit the closing date ${d.closes_date}`);
+    }
+    const key = JSON.stringify([d.intake, d.group, d.limited_to, d.opens_md, d.closes_md]);
+    if (seen.has(key)) report(at, 'is the same deadline as an earlier one');
+    seen.add(key);
+  });
+  for (const field of ['tuition', 'semester_contribution', 'application_fee']) {
+    const fees = list(p[field]).filter(isRecord);
+    fees.forEach((f, i) => fees.slice(0, i).forEach((g) => {
+      const sameGroup = f.group === g.group || f.group === 'all' || g.group === 'all';
+      const apart = (x, y) => x.valid_to && y.valid_from && x.valid_to < y.valid_from;
+      if (sameGroup && !apart(f, g) && !apart(g, f)) report(`.${field} #${i + 1}`, 'covers the same students and time as an earlier fee');
+    }));
+  }
+}
+
+/** For the real file only: is a large part of the data gone? */
+export function checkSize(file) {
+  const programs = list(file?.programs);
+  const errors = [];
+  if (programs.length < MIN_PROGRAMS) errors.push(`File: only ${programs.length} programs; at least ${MIN_PROGRAMS} are expected`);
+  const dated = programs.filter((p) => list(p?.deadlines).length).length;
+  if (programs.length && dated / programs.length < MIN_SHARE_WITH_DEADLINE) {
+    errors.push(`File: only ${dated} of ${programs.length} programs have a deadline; data may be lost`);
+  }
+  return errors;
 }
 
 /** Checks the parsed file. `today` is "YYYY-MM-DD". Returns two lists of plain-English lines. */
@@ -345,11 +388,18 @@ export function checkData(file, today) {
 
   const seenIds = new Map();
   const seenPrograms = new Map();
+  const seenPlaces = new Map();
   list(file.programs).forEach((p, i) => {
     const who = isRecord(p) ? `Program ${p.id ?? `at position ${i + 1}`} (${p.name ?? 'no name'})` : `Program at position ${i + 1}`;
     const report = reporter(who);
     program(p, report);
     if (!isRecord(p)) return;
+    programErrors(p, today, report);
+    if (typeof p.url === 'string') {
+      const place = JSON.stringify([p.url, p.cities, String(p.name).split(/[ (,]/)[0]]);
+      if (seenPlaces.has(place)) report('.url', `is also used by program ${seenPlaces.get(place)}, in the same city; is it the same program?`, 'warning');
+      else seenPlaces.set(place, p.id);
+    }
     programWarnings(p, today, (where, problem) => report(where, problem, 'warning'));
 
     if (p.id !== undefined) {
@@ -376,6 +426,8 @@ function main(path) {
   }
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(new Date());
   const { errors, warnings } = checkData(file, today);
+  errors.push(...checkSize(file));
+  if (isDate(file?.checked_on) && file.checked_on > today) errors.push(`File: checked_on ${file.checked_on} is in the future`);
   for (const line of warnings) console.log(`WARNING  ${line}`);
   for (const line of errors) console.error(`ERROR    ${line}`);
   console.log(`${path}: ${list(file?.programs).length} programs, ${errors.length} errors, ${warnings.length} warnings. `
