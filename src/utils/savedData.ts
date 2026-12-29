@@ -1,5 +1,6 @@
 import type { ToggleableColumnId } from '../features/explorer/ProgramTable';
 import type { StudentProfile } from '../types';
+import { currentId } from './currentId';
 
 // Everything the site saves in this browser. All reads and writes go through this file.
 // It must not import the program data: the error screen needs it when that data fails.
@@ -65,10 +66,10 @@ const isObject = (x: unknown): x is Record<string, unknown> =>
 
 /** Program ids are text, but may have been saved as numbers. */
 function cleanId(x: unknown): string | null {
-  if (typeof x === 'number') return Number.isSafeInteger(x) ? String(x) : null;
+  if (typeof x === 'number') return Number.isSafeInteger(x) ? currentId(String(x)) : null;
   if (typeof x !== 'string') return null;
   const id = x.trim();
-  return id && id.length <= MAX_ID_LENGTH ? id : null;
+  return id && id.length <= MAX_ID_LENGTH ? currentId(id) : null;
 }
 
 export function cleanShortlist(x: unknown): Cleaned<string[]> {
@@ -87,7 +88,13 @@ export function cleanNotes(x: unknown): Cleaned<Notes> {
     if (id === null || (typeof text !== 'string' && typeof text !== 'number')) return [];
     return [[id, String(text)]];
   }).slice(0, MAX_ENTRIES);
-  return { value: Object.fromEntries(good), skipped: all.length - good.length };
+  const value: Notes = {};
+  for (const [id, text] of good) {
+    // Notes on two entries that became one are both kept.
+    const first = Object.hasOwn(value, id) ? value[id] : '';
+    value[id] = first.trim() && text.trim() && first !== text ? `${first}\n\n${text}` : first.trim() ? first : text;
+  }
+  return { value, skipped: all.length - good.length };
 }
 
 export function cleanProfile(x: unknown): Cleaned<Partial<StudentProfile>> {

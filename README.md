@@ -1,6 +1,6 @@
 # Studienatlas — German CS & Tech Master’s Finder
 
-Interactive explorer for **283 English-taught German Computer Science & Tech Master’s programmes** across **109 German universities**. Compare deadlines, application portals, VPD & NC status, minimum GPA & subject ECTS requirements, entrance exams/interviews, tuition/fees, application fees, and 2027 QS/THE rankings side by side.
+Interactive explorer for **274 English-taught German Computer Science & Tech Master’s programmes** across **108 German universities**. Compare deadlines, application portals, VPD & NC status, minimum GPA & subject ECTS requirements, entrance exams/interviews, tuition/fees, application fees, and 2027 QS/THE rankings side by side.
 
 ## Local Development
 

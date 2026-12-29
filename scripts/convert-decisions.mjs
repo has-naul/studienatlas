@@ -170,3 +170,9 @@ export const ONE_TIME = {
   '5351 summer 2027-01-31': '01-15', '6304 summer 2027-01-31': '01-15', '4258 summer 2027-01-22': '01-15',
   '8951 winter 2027-10-08': null, '8951 summer 2027-04-02': null, '7852 summer 2026-12-15': null,
 };
+
+/** One program at two sites that was listed twice: the entry that goes, and the one that stays. Approved by Hasnaul on 29 December 2026. */
+export const MERGED = { 9954: '9953' };
+
+/** Borderline programs that stay as related. Approved by Hasnaul on 29 December 2026. */
+export const KEPT_AS_RELATED = ['7944', '8406', '8911', '11051', '3613', '4415', '11087', '4162', '11284', '5206', '8336'];

@@ -71,7 +71,7 @@ Exception: some early-bird and scholarship rounds for winter close in October or
 - `route` and `vpd` describe non-EU applicants. `route_eu` and `vpd_eu` are still unknown everywhere: show "Needs checking".
 - `german_level` is `none` only when an official page says no German is needed.
 - `category` is `null` when none fits. `group` is `core`, `related` or `review`.
-- `review` is only on programs that may not fit the app. It holds the `proposal` (`keep`, `relabel` or `remove`), the `second_opinion` if there is one, the `reason`, the share of computing (`cs_share`) and the page. Nothing is removed until a person decides.
+- `review` is only on programs that may not fit the app. It holds the `proposal` (`keep`, `relabel` or `remove`), the `second_opinion` if there is one, the `reason`, the share of computing (`cs_share`) and the page. Nothing is removed until a person decides. `data/removed-programs.json` lists removed programs with the reason, and `data/merged-programs.json` leads the number of a merged entry to the one that stayed.
 - `conflicts` lists what a person still has to decide, with all options. Until then a closing date is the earliest one, and every other value is `null`. Names such as `deadlines.winter.all.opens` are about the opening day only.
 
 ## Example

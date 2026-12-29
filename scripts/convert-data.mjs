@@ -20,7 +20,7 @@ import { parseArgs } from 'node:util';
 import {
   CLOSING_TIMES, CONTRIBUTION_NOTES, FEE_NOTES, INTAKES, LIMITED, NEWER_CONTRIBUTION, REWORDED,
   SPLIT_BY_DEGREE, SRH_PROGRAMS, START_TERMS, UNSETTLED,
-  COMING_CONTRIBUTION, EARLIER_EU, EARLIER_FOR_ALL, LMU_PROGRAMS, ONE_TIME, ONE_TIME_OPENING, REMOVED, SRH_MAYBE, TUITION_NOTES,
+  COMING_CONTRIBUTION, EARLIER_EU, EARLIER_FOR_ALL, KEPT_AS_RELATED, LMU_PROGRAMS, MERGED, ONE_TIME, ONE_TIME_OPENING, REMOVED, SRH_MAYBE, TUITION_NOTES,
 } from './convert-decisions.mjs';
 
 const { values: args } = parseArgs({
@@ -548,7 +548,7 @@ function buildProgram(first, second, old) {
     still_offered: first.still_offered,
     category: chosen.category,
     extra_categories: chosen.extra_categories,
-    group: chosen.group,
+    group: KEPT_AS_RELATED.includes(String(id)) ? 'related' : chosen.group,
     ...(chosen.proposal && {
       review: {
         proposal: chosen.proposal,
@@ -626,7 +626,14 @@ for (const [name, rows] of Object.entries({ old: oldById, second: secondById, ca
 for (const id of secondOpinions.keys()) if (!ids.has(id)) throw new Error(`Unknown id ${id} in second opinions`);
 
 const allPrograms = firstCheck.programs.map((p) => buildProgram(p, secondById.get(p.id), oldById.get(p.id)));
-const programs = allPrograms.filter((p) => !REMOVED.includes(String(p.id)));
+for (const [from, to] of Object.entries(MERGED)) {
+  const [gone, kept] = [from, to].map((id) => allPrograms.find((p) => String(p.id) === id));
+  // Two entries may only become one if they say the same about everything but the city.
+  const facts = ({ id: _, cities: _c, notes: _n, old_data: { daad_url: _d, ...old }, ...rest }) => JSON.stringify([rest, old]);
+  if (facts(gone) !== facts(kept)) throw new Error(`${from} and ${to} differ in more than the city`);
+  kept.cities = [...new Set([...kept.cities, ...gone.cities])];
+}
+const programs = allPrograms.filter((p) => !REMOVED.includes(String(p.id)) && !Object.hasOwn(MERGED, p.id));
 const removed = allPrograms.filter((p) => REMOVED.includes(String(p.id)))
   .map(({ id, name, university, review }) => ({ id, name, university, reason: review.reason }));
 for (const key of unused) console.warn(`Not used, please check: "${key}"`);
@@ -654,6 +661,8 @@ const file = {
 writeFileSync(args.out, `${format(file)}\n`);
 // So that a student who saved one of them can be told why it is gone.
 writeFileSync(join(dirname(args.out), 'removed-programs.json'), `${JSON.stringify(removed, null, 2)}\n`);
+// So that saved shortlists, notes and links with the old number keep working.
+writeFileSync(join(dirname(args.out), 'merged-programs.json'), `${JSON.stringify(MERGED, null, 2)}\n`);
 const count = (list) => programs.reduce((sum, p) => sum + list(p).length, 0);
 console.log(`${args.out}: ${programs.length} programs, ${count((p) => p.deadlines)} deadlines, `
   + `${count((p) => p.tuition)} tuition records, ${count((p) => p.conflicts)} conflicts`);

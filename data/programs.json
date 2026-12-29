@@ -891,7 +891,7 @@
    "still_offered": true,
    "category": null,
    "extra_categories": [],
-   "group": "review",
+   "group": "related",
    "review": {
     "proposal": "remove",
     "second_opinion": "keep",
@@ -1521,7 +1521,7 @@
    "still_offered": true,
    "category": null,
    "extra_categories": [],
-   "group": "review",
+   "group": "related",
    "review": {
     "proposal": "remove",
     "second_opinion": "keep",
@@ -3062,7 +3062,7 @@
    "still_offered": true,
    "category": null,
    "extra_categories": [],
-   "group": "review",
+   "group": "related",
    "review": {
     "proposal": "remove",
     "second_opinion": "keep",
@@ -3354,7 +3354,7 @@
    "still_offered": true,
    "category": null,
    "extra_categories": [],
-   "group": "review",
+   "group": "related",
    "review": {
     "proposal": "remove",
     "second_opinion": "keep",
@@ -3458,7 +3458,7 @@
    "still_offered": true,
    "category": null,
    "extra_categories": [],
-   "group": "review",
+   "group": "related",
    "review": {
     "proposal": "remove",
     "second_opinion": "keep",
@@ -5971,7 +5971,7 @@
    "name": "Computer Science (MSc)",
    "track": null,
    "university": "Hochschule Fresenius - University of Applied Sciences",
-   "cities": ["Berlin"],
+   "cities": ["Berlin", "Köln"],
    "degree": "Master of Science",
    "url": "https://www.hs-fresenius.de/master/computer-science/",
    "portal_url": "https://www.hs-fresenius.com/application/?crmid=aBbTjOcDaAaAaAaA",
@@ -6022,78 +6022,6 @@
    "old_data": {
     "portal_name": "Hochschule Fresenius Application Portal",
     "daad_url": "https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/9953/",
-    "contact_email": "study@hs-fresenius.de",
-    "qs_rank": null,
-    "the_rank": null,
-    "academic_requirements": "Applicants must hold a completed Bachelor's degree with at least 180 ECTS credit points, including at least 60 ECTS in computer science, software engineering, information technology, or related disciplines (such as mathematics, programming, design, and software architecture). English proficiency at CEFR level B2 is required. The programme has no Numerus Clausus (No-NC) and no fixed minimum GPA cutoff, though an admissions interview is conducted.",
-    "english_details": "B2 required: IELTS Academic 6.0 or TOEFL iBT 70",
-    "gpa_type": "No fixed min",
-    "gpa_flexibility": null,
-    "min_gpa_direct": null,
-    "gpa_details": "No fixed minimum GPA; admission requires a qualifying degree (180 ECTS, 60 ECTS CS-related), interview, and B2 English",
-    "vpd_details": null,
-    "restriction_details": "No-NC (Private university; open admission subject to 180 ECTS / 60 CS ECTS & B2 English)",
-    "interview_details": "Personal admission interview (~15 min with study advisor after credential check)",
-    "tuition_label": null,
-    "deadline": null
-   }
-  },
-  {
-   "id": 9954,
-   "name": "Computer Science (MSc)",
-   "track": null,
-   "university": "Hochschule Fresenius - University of Applied Sciences",
-   "cities": ["Köln"],
-   "degree": "Master of Science",
-   "url": "https://www.hs-fresenius.de/master/computer-science/",
-   "portal_url": "https://www.hs-fresenius.com/application/?crmid=aBbTjOcDaAaAaAaA",
-   "still_offered": true,
-   "category": "Computer Science",
-   "extra_categories": [],
-   "group": "core",
-   "last_checked": "2026-12-29",
-   "deadlines": [],
-   "tuition": [
-    {"group": "non_eu", "amount_eur": 5700, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.hs-fresenius.com/study-programs/computer-science-master", "confidence": "checked_twice"},
-    {"group": "eu", "amount_eur": 5280, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.hs-fresenius.com/study-programs/computer-science-master", "confidence": "checked_twice"}
-   ],
-   "semester_contribution": [
-    {"group": "all", "amount_eur": null, "valid_from": null, "valid_to": null, "note": "Old data: Included in tuition (non-EU 5,700 EUR/sem, EU 5,280 EUR/sem; one-time registration fee 695 EUR)", "source_url": null, "confidence": "not_confirmed"}
-   ],
-   "application_fee": [
-    {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "checked_once"},
-    {"group": "eu", "amount_eur": null, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "not_confirmed"}
-   ],
-   "intakes": {"value": ["winter","summer"], "confidence": "checked_twice", "source_url": null},
-   "duration_semesters": {"value": 4, "confidence": "checked_twice", "source_url": null},
-   "ects": {"value": 120, "confidence": "checked_twice", "source_url": null},
-   "languages": {"value": "English", "confidence": "checked_twice", "source_url": null},
-   "english_level": {"value": "B2", "confidence": "checked_twice", "source_url": null},
-   "ielts": {"value": 6, "confidence": "checked_once", "source_url": null},
-   "german_level": {"value": null, "confidence": "not_confirmed", "source_url": null},
-   "min_gpa": {"value": null, "confidence": "not_confirmed", "source_url": null},
-   "gpa_note": {"value": null, "confidence": "not_confirmed", "source_url": null},
-   "subject_credits": {"value": "Bachelor's degree (min. 180 ECTS) with at least 60 ECTS in computer science, software engineering, IT, or related subjects (incl. math, programming, design, software architecture).", "confidence": "not_confirmed", "source_url": null},
-   "gre": {"value": "Not required", "confidence": "not_confirmed", "source_url": null},
-   "restricted": {"value": "No-NC", "confidence": "not_confirmed", "source_url": null},
-   "interview": {"value": "Interview", "confidence": "not_confirmed", "source_url": null},
-   "route": {"value": "Uni portal without VPD", "confidence": "not_confirmed", "source_url": null},
-   "route_note": {"value": "Direct online application; rolling, possible all year; one-time registration fee EUR 695", "confidence": "checked_once", "source_url": null},
-   "vpd": {"value": "No", "confidence": "not_confirmed", "source_url": null},
-   "route_eu": {"value": null, "confidence": "not_confirmed", "source_url": null},
-   "vpd_eu": {"value": null, "confidence": "not_confirmed", "source_url": null},
-   "sources": [
-    "https://www.hs-fresenius.de/master/computer-science/",
-    "https://www.hs-fresenius.com/study-programs/computer-science-master",
-    "https://www.hs-fresenius.com/application-process",
-    "https://www.hs-fresenius.com/faq",
-    "https://www.hs-fresenius.com/wp-content/uploads/2026/12/Guidelines-English-Language-Proficiency.pdf"
-   ],
-   "notes": "No fixed deadline ('possible all year round'). Campus: Cologne (also Berlin). EUR 880/month plus EUR 70/month for non-EU. Starts winter and summer. German page banner: apply by 30 September for WS 2026/27. Offered in Cologne and Berlin. No application deadline (all year round); deadlines empty on purpose. EUR 880/month, non-EU +70/month (950), x6 here. One-off registration fee EUR 695 on programme page (general FAQ says 595). Non-EU applicants pay EUR 3,000 security deposit, credited to final semester. A banner in a Sept 2026 copy said apply by 30 September for WS 2026/27.",
-   "conflicts": [],
-   "old_data": {
-    "portal_name": "Hochschule Fresenius Application Portal",
-    "daad_url": "https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/9954/",
     "contact_email": "study@hs-fresenius.de",
     "qs_rank": null,
     "the_rank": null,
@@ -7913,7 +7841,7 @@
    "still_offered": true,
    "category": null,
    "extra_categories": [],
-   "group": "review",
+   "group": "related",
    "review": {
     "proposal": "remove",
     "second_opinion": "keep",
@@ -8807,7 +8735,7 @@
    "still_offered": true,
    "category": null,
    "extra_categories": [],
-   "group": "review",
+   "group": "related",
    "review": {
     "proposal": "remove",
     "second_opinion": "keep",
@@ -15384,7 +15312,7 @@
    "still_offered": true,
    "category": null,
    "extra_categories": [],
-   "group": "review",
+   "group": "related",
    "review": {
     "proposal": "remove",
     "second_opinion": "keep",
@@ -17311,7 +17239,7 @@
    "still_offered": true,
    "category": null,
    "extra_categories": [],
-   "group": "review",
+   "group": "related",
    "review": {
     "proposal": "remove",
     "second_opinion": "keep",
@@ -19036,7 +18964,7 @@
    "still_offered": true,
    "category": null,
    "extra_categories": [],
-   "group": "review",
+   "group": "related",
    "review": {
     "proposal": "remove",
     "second_opinion": "keep",
@@ -21382,7 +21310,7 @@
    "still_offered": true,
    "category": null,
    "extra_categories": [],
-   "group": "review",
+   "group": "related",
    "review": {
     "proposal": "remove",
     "second_opinion": "keep",

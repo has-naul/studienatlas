@@ -1,8 +1,10 @@
+import { currentId } from './currentId';
+
 const PARAM = 'program';
 
 /** The program named in the page address, or null. */
 export const linkedProgramId = () =>
-  new URLSearchParams(window.location.search).get(PARAM)?.trim() || null;
+  currentId(new URLSearchParams(window.location.search).get(PARAM)?.trim() ?? '') || null;
 
 /** The current address with another program in it, or none. The filters stay. */
 export function addressWith(id: string | null): URL {
