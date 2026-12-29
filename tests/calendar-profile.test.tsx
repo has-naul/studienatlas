@@ -56,24 +56,24 @@ describe('profile', () => {
     const bar = within(screen.getByRole('region', { name: 'My eligibility profile' }));
     expect(document.querySelector('thead')!.textContent).not.toContain('Match');
     await user.selectOptions(bar.getByLabelText('Your IELTS score (optional)'), '6.5');
-    expect(bar.getByText(/229 match/).textContent).toBe('229 match · 4 check / 283');
+    expect(bar.getByText(/0 match/).textContent).toBe('0 match · 221 check / 283');
     expect(document.querySelector('thead')!.textContent).toContain('Match');
-    expect(within(rowOf(AALEN_MARKETING.name)).getByText('Matches profile')).toBeTruthy();
+    expect(within(rowOf(AALEN_MARKETING.name)).getByText('Check')).toBeTruthy();
     expect(stored('profile').ielts).toBe('6.5');
     expect(count()).toBe(283);
 
     await user.click(bar.getByLabelText('Hide mismatches'));
-    expect(count()).toBe(233);
+    expect(count()).toBe(221);
     await user.click(bar.getByRole('button', { name: 'Clear profile' }));
     expect(count()).toBe(283);
     expect(stored('profile')).toMatchObject({ ielts: '', eligibleOnly: false });
   });
 
   it.each([
-    ['German GPA (optional)', '2.5', '183 match · 78 check / 283'],
-    ['GRE score (optional)', 'no', '236 match · 47 check / 283'],
-    ['Max annual tuition / fees (optional)', '3000', '210 match · 16 check / 283'],
-    ['Target intake (optional)', 'summer', '172 match / 283'],
+    ['German GPA (optional)', '2.5', '0 match · 247 check / 283'],
+    ['GRE score (optional)', 'no', '0 match · 269 check / 283'],
+    ['Max annual tuition / fees (optional)', '3000', '0 match · 213 check / 283'],
+    ['Target intake (optional)', 'summer', '0 match · 77 check / 283'],
   ])('%s', async (label, value, expected) => {
     const { user } = openApp();
     await user.selectOptions(screen.getByLabelText(label), value);
@@ -81,8 +81,8 @@ describe('profile', () => {
   });
 
   it.each([
-    ['Prefer No-NC (optional)', '208 match / 283'],
-    ['Prefer No VPD (optional)', '221 match · 40 check / 283'],
+    ['Prefer No-NC (optional)', '0 match · 198 check / 283'],
+    ['Prefer No VPD (optional)', '0 match · 247 check / 283'],
   ])('%s', async (label, expected) => {
     const { user } = openApp();
     await user.click(screen.getByLabelText(label));
@@ -97,25 +97,26 @@ describe('profile', () => {
     const drawer = screen.getByRole('dialog');
     expect(drawer.textContent)
       .toContain('Profile check: Does not match one or more profile criteria');
-    expect(drawer.textContent).toContain('Needs German GPA ≤ 2.5 (yours: 3.0)');
+    expect(drawer.textContent).toContain('German grade: not met. Yours: 3.0. Program: 2.5 or better.');
   });
 
   it('sorts by match', async () => {
     const { user } = openApp();
-    await user.selectOptions(screen.getByLabelText('Target intake (optional)'), 'summer');
+    await user.selectOptions(screen.getByLabelText('German GPA (optional)'), '1.5');
+    await user.selectOptions(screen.getByLabelText('Your IELTS score (optional)'), '7.5');
+    await user.selectOptions(screen.getByLabelText('GRE score (optional)'), 'yes');
     await user.click(within(document.querySelector('thead')!).getByRole('button', { name: 'Match' }));
     expect(rows().every((r) => r.textContent!.includes('Matches profile'))).toBe(true);
   });
 
-  // Existing fault, fixed in T6: replaced and closed programs are shown as matches.
-  it('calls a replaced program and a closed program a match', async () => {
+  it('calls a replaced program and a closed program closed, not a match', async () => {
     store('shortlist', [RETIRED.id, CLOSED.id]);
     const { user } = openApp('/#shortlist');
     await user.selectOptions(screen.getByLabelText('GRE score (optional)'), 'yes');
     const replaced = rowOf(`${RETIRED.name} (check with the university for updates)`);
     expect(replaced.textContent).toContain('Program replaced');
-    expect(within(replaced).getByText('Matches profile')).toBeTruthy();
+    expect(within(replaced).getByText('Closed')).toBeTruthy();
     expect(rowOf(CLOSED.name).textContent).toContain('Closed for summer 2027');
-    expect(within(rowOf(CLOSED.name)).getByText('Matches profile')).toBeTruthy();
+    expect(within(rowOf(CLOSED.name)).getByText('Closed')).toBeTruthy();
   });
 });

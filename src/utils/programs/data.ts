@@ -57,6 +57,7 @@ export function forStudent(record: ProgramRecord, situation: Situation, now: Dat
     cities: record.cities,
     degree: record.degree,
     intakeMonths: (record.intakes.value ?? []).map((intake) => INTAKE_MONTHS[intake]),
+    intake: situation.intake,
     duration: record.duration_semesters.value,
     ects: record.ects.value,
 
