@@ -3,10 +3,11 @@
 
 import { createHash } from 'node:crypto';
 
-export const RULES = 1;
+export const RULES = 2;
 /** Below this many characters a page is taken as empty (for example built in the browser by a script). */
 export const THIN = 100;
 const MAX_LINE = 400;
+/** Lines after these are stored as fingerprints only. */
 const MAX_KEY_LINES = 300;
 
 export const sha256 = (data) => createHash('sha256').update(data).digest('hex');
@@ -74,14 +75,22 @@ const SKIP_NAMES = new RegExp([
   '[-_](?:nav|navbar|navigation|menu|submenu|breadcrumbs?|footer|news|newsletter|aktuelles)$',
   '^(?:site-header|topbar|skip-?links?|socials?|social-(?:media|links|share)|share|share-.*|sharing)$',
 ].join('|'));
+const MENU_NAMES = /^(?:nav|navbar|navigation|menu|submenu)(?:[-_]|$)|[-_](?:nav|navbar|navigation|menu|submenu)$/;
 const NOT_A_BOX = /^(?:has|with|no|without|is|hide|show|js|layout)[-_]/;
+/** With this many characters the main part is used alone. */
+const ENOUGH = 200;
+const MAX_BOXES = 20;
 
-function isSkipped(tag, attrs, inContent) {
-  if (SKIP.has(tag) || SKIP_ROLES.has(attrs.role)) return true;
-  if (tag === 'header') return !inContent;
-  if (!BOXES.has(tag)) return false;
-  return `${attrs.class ?? ''} ${attrs.id ?? ''}`.slice(0, 1000).toLowerCase().split(/\s+/)
-    .some((name) => name && !NOT_A_BOX.test(name) && SKIP_NAMES.test(name));
+const isSkipped = (tag, attrs, inContent) => SKIP.has(tag) || SKIP_ROLES.has(attrs.role) || (tag === 'header' && !inContent);
+
+/** The class names or id that speak against a box; empty when there are none. */
+const badNames = (tag, attrs) => (!BOXES.has(tag) ? [] : `${attrs.class ?? ''} ${attrs.id ?? ''}`.slice(0, 1000).toLowerCase()
+  .split(/\s+/).filter((name) => name && !NOT_A_BOX.test(name) && SKIP_NAMES.test(name)));
+
+/** A box in the main part is judged by its content, because a class name alone can be wrong. */
+function looksLeftOut(box) {
+  if (box.heading) return false;
+  return !box.isMenu || !(box.key || (box.plain > box.linked && box.plain >= 40));
 }
 
 /** Reads the attributes from `at` to the closing ">". Every step moves forward, so bad HTML cannot make it slow. */
@@ -96,7 +105,7 @@ function readTag(html, at) {
     const m = /[\s"'/=]/.test(c) ? null : one.exec(html);
     if (!m) { i += 1; continue; }
     const name = m[1].toLowerCase();
-    if (['class', 'id', 'role', 'http-equiv', 'content'].includes(name)) attrs[name] ??= m[2] ?? m[3] ?? m[4] ?? '';
+    if (['class', 'id', 'role', 'http-equiv', 'content', 'href'].includes(name)) attrs[name] ??= m[2] ?? m[3] ?? m[4] ?? '';
     i = one.lastIndex;
   }
   return { attrs, end: html.length };
@@ -106,6 +115,7 @@ function walk(html, strict) {
   const main = [];
   const rest = [];
   let line = '';
+  let plainLine = ''; // the same without the text of links
   let lineInMain = false;
   let title = '';
   let heading = '';
@@ -114,16 +124,48 @@ function walk(html, strict) {
   let skip = null; // { tag, depth } of the element being left out
   let region = null; // the same for <main> or a side box, whose text always counts
   let articles = 0;
+  let inLink = false;
+  const tables = []; // open tables, innermost last
+  const open = {}; // open elements that can be a box, by tag
+  const boxes = []; // open boxes of the main part with a suspicious name, innermost last
+  const closed = [];
 
   const flush = () => {
-    if (line.trim()) (lineInMain ? main : rest).push(line);
+    if (line.trim()) {
+      const box = boxes.at(-1);
+      if (box && !box.key) box.key = isKey(tidy(entities(plainLine)));
+      (lineInMain ? main : rest).push({ text: line, table: tables.at(-1), box });
+    }
     line = '';
+    plainLine = '';
   };
   const text = (value) => {
     if (skip || !value) return;
     if (!line) lineInMain = region !== null;
     line += value;
+    if (!inLink) plainLine += value;
+    if (boxes.length) {
+      const { length } = value.trim();
+      boxes.at(-1)[inLink ? 'linked' : 'plain'] += length;
+      boxes.at(-1).size += length;
+    }
     if (inHeading) heading += value;
+  };
+  const closeBoxes = (from) => {
+    flush();
+    while (boxes.length > from) {
+      const box = boxes.pop();
+      box.out = looksLeftOut(box);
+      closed.push(box);
+      const parent = boxes.at(-1);
+      if (!parent) continue;
+      parent.size += box.size;
+      if (box.out) continue;
+      parent.linked += box.linked;
+      parent.plain += box.plain;
+      parent.key ||= box.key;
+      parent.heading ||= box.heading;
+    }
   };
 
   let i = 0;
@@ -158,7 +200,14 @@ function walk(html, strict) {
         continue;
       }
       if (!INLINE.has(tag)) { if (CELL.has(tag)) text(' '); else flush(); }
-      if (region && tag === region.tag && --region.depth === 0) region = null;
+      if (tag === 'a') inLink = false;
+      if (tag === 'table') tables.pop();
+      if (open[tag]) {
+        open[tag] -= 1;
+        const at = boxes.findLastIndex((box) => box.tag === tag);
+        if (at >= 0 && boxes[at].level > open[tag]) closeBoxes(at);
+      }
+      if (region && tag === region.tag && --region.depth === 0) { closeBoxes(0); region = null; }
       if (tag === 'article' && articles) articles -= 1;
       if (tag === 'h1') inHeading = false;
       continue;
@@ -194,15 +243,41 @@ function walk(html, strict) {
       skip = { tag, depth: 1 };
       continue;
     }
+    if (BOXES.has(tag)) open[tag] = (open[tag] ?? 0) + 1;
+    const names = strict && !isMain ? badNames(tag, attrs) : [];
+    if (names.length && !region?.isMain) {
+      open[tag] -= 1;
+      skip = { tag, depth: 1 };
+      continue;
+    }
+    if (names.length && boxes.length < MAX_BOXES) {
+      boxes.push({
+        tag, level: open[tag], parent: boxes.at(-1), isMenu: names.every((name) => MENU_NAMES.test(name)),
+        linked: 0, plain: 0, size: 0, key: false, heading: false, out: false,
+      });
+    }
+    if (tag === 'a') inLink = attrs.href !== undefined;
+    if (tag === 'table') tables.push({});
     if (region) { if (tag === region.tag) region.depth += 1; }
-    else if (isMain || tag === 'aside') region = { tag, depth: 1 };
+    else if (isMain || tag === 'aside') region = { tag, depth: 1, isMain };
     if (tag === 'article') articles += 1;
-    if (tag === 'h1') inHeading = !heading;
+    if (tag === 'h1') {
+      inHeading = !heading;
+      if (boxes.length) boxes.at(-1).heading = true;
+    }
   }
-  flush();
-  const size = (lines) => lines.reduce((sum, l) => sum + l.length, 0);
+  closeBoxes(0);
+  const size = (lines) => lines.reduce((sum, l) => sum + l.text.length, 0);
+  // A box that holds the main text is kept, whatever its name is. Outer boxes were closed after the inner ones.
+  const isIn = () => {
+    closed.toReversed().forEach((box) => { box.gone = box.out || Boolean(box.parent?.gone); });
+    return main.filter((l) => !l.box?.gone);
+  };
+  const sure = size(isIn());
+  for (const box of closed) if (sure < ENOUGH || box.size > sure) box.out = false;
+  const kept = isIn();
   return {
-    lines: size(main) >= 200 ? main : [...rest, ...main],
+    lines: size(kept) >= ENOUGH ? kept : [...rest, ...kept],
     title: tidy(entities(title)),
     heading: tidy(entities(heading.slice(0, 300))),
     refresh,
@@ -223,7 +298,13 @@ const HAS_WORD = new RegExp([
   'application (?:period|window|phase|dates?)', 'apply (?:by|until|from|between)', 'gebühr', 'semesterbeitrag',
   'semester (?:fee|contribution)', 'tuition', '(?<!\\p{L})fees?(?!\\p{L})', 'kostenlos', 'free of charge',
 ].join('|'), 'iu');
-export const hasDateOrFee = (line) => HAS_DATE.test(line) || HAS_FEE.test(line);
+const EURO = '(?:€|(?<!\\p{L})eur(?:os?)?(?!\\p{L}))';
+const HAS_EURO = new RegExp(EURO, 'iu');
+// The currency stands in a heading and the amount below it: "Fee (EUR) > Non-EU 1500".
+const HAS_FEE_BELOW = new RegExp(`${EURO}[^>]{0,150} > .{0,500}\\d`, 'iu');
+const EURO_HEADING = new RegExp(`[(\\[/] ?${EURO}|(?<!\\p{L})in ${EURO}`, 'iu');
+const isEuroHeading = (line) => HAS_EURO.test(line) && (!/\d/.test(line) || EURO_HEADING.test(line));
+export const hasDateOrFee = (line) => HAS_DATE.test(line) || HAS_FEE.test(line) || HAS_FEE_BELOW.test(line);
 const isKey = (line) => hasDateOrFee(line) || HAS_WORD.test(line);
 
 // Parts that change by themselves: "Stand: 12.10.2026", "Last updated on ...", "Heute ist ...", "12 days left".
@@ -235,6 +316,9 @@ const VOLATILE = new RegExp([
   '(?<!\\p{L})noch \\d{1,4} (?:tage?|stunden?)(?!\\p{L})',
   '(?:©|copyright) ?(?:\\d{4}(?: ?- ?\\d{4})?)?',
 ].join('|'), 'giu');
+
+/** Short stand-in for a line. The first digit is its rank: 1 with a date or fee, 2 without. */
+const fingerprint = (line) => `${hasDateOrFee(line) ? 1 : 2}${sha256(line).slice(0, 12)}`;
 
 /** Long paragraphs become sentences, so a report shows the sentence that changed. "15. Juli" stays together. */
 function cut(line) {
@@ -252,46 +336,57 @@ function cut(line) {
  */
 export function readHtml(html) {
   let page = walk(html, true);
-  const clean = (list) => list.map((l) => tidy(tidy(entities(l)).replace(VOLATILE, ''))).filter((l) => /[\p{L}\p{N}]/u.test(l));
+  const clean = (list) => list.map((l) => ({ ...l, text: tidy(tidy(entities(l.text)).replace(VOLATILE, '')) }))
+    .filter((l) => /[\p{L}\p{N}]/u.test(l.text));
+  const join = (list) => list.map((l) => l.text).join('\n');
   let lines = clean(page.lines);
-  let chars = lines.join('\n').length;
+  let chars = join(lines).length;
   if (chars < THIN) {
     // Perhaps the main text was left out because of a class name: better compare too much than nothing.
     const everything = walk(html, false);
     const all = clean(everything.lines);
-    if (all.join('\n').length > 3 * THIN) {
+    if (join(all).length > 3 * THIN) {
       page = everything;
       lines = all;
-      chars = lines.join('\n').length;
+      chars = join(lines).length;
     }
   }
-  const parts = lines.flatMap(cut);
+  const parts = lines.flatMap((l) => cut(l.text).map((text) => ({ text, table: l.table })));
   const keys = [];
-  parts.forEach((part, i) => {
-    if (keys.length >= MAX_KEY_LINES || !isKey(part)) return;
-    const before = parts[i - 1];
-    keys.push(part.length < 40 && before && before.length < 60 ? `${before} > ${part}` : part);
+  parts.forEach(({ text: part, table }, i) => {
+    const before = parts[i - 1]?.text;
+    const heading = table?.heading ?? (before && isEuroHeading(before) ? before : undefined);
+    if (table && isEuroHeading(part)) table.heading ??= part;
+    if (heading && /\d/.test(part) && !hasDateOrFee(part)) keys.push(`${heading.length <= 150 ? heading : '(EUR)'} > ${part}`);
+    else if (isKey(part)) keys.push(part.length < 40 && before && before.length < 60 ? `${before} > ${part}` : part);
   });
+  const text = join(lines);
+  const more = keys.slice(MAX_KEY_LINES).map(fingerprint);
   return {
     title: page.title,
     heading: page.heading,
     refresh: page.refresh,
-    text: lines.join('\n'),
-    content: { kind: 'html', hash: sha256(lines.join('\n')), chars, lines: keys },
+    text,
+    content: { kind: 'html', hash: sha256(text), chars, lines: keys.slice(0, MAX_KEY_LINES), ...(more.length && { more }) },
   };
 }
 
-/** What changed between two contents. Rank 1: a line with a date or fee. Rank 2: a deadline word, or a file. Rank 3: other. */
+/**
+ * What changed between two contents. Rank 1: a line with a date or fee. Rank 2: a deadline word, or a file. Rank 3: other.
+ * `hidden` counts changed lines of a long page of which only the fingerprint is stored.
+ */
 export function compare(before, after) {
+  const all = (c) => [...c.lines.map((l) => [fingerprint(l), l]), ...(c.more ?? []).map((id) => [id])];
   const minus = (a, b) => {
     const count = new Map();
-    for (const l of b) count.set(l, (count.get(l) ?? 0) + 1);
-    return a.filter((l) => { const n = count.get(l) ?? 0; count.set(l, n - 1); return n <= 0; });
+    for (const [id] of b) count.set(id, (count.get(id) ?? 0) + 1);
+    return a.filter(([id]) => { const n = count.get(id) ?? 0; count.set(id, n - 1); return n <= 0; });
   };
-  const first = (list) => [...list.filter(hasDateOrFee), ...list.filter((l) => !hasDateOrFee(l))];
-  const removed = first(minus(before.lines, after.lines));
-  const added = first(minus(after.lines, before.lines));
-  const all = [...removed, ...added];
-  const rank = all.some(hasDateOrFee) ? 1 : all.length || after.kind !== 'html' || before.kind !== 'html' ? 2 : 3;
-  return { rank, removed, added };
+  const gone = minus(all(before), all(after));
+  const come = minus(all(after), all(before));
+  const changed = [...gone, ...come];
+  const shown = (list) => list.filter(([, l]) => l !== undefined).sort(([a], [b]) => Number(a[0]) - Number(b[0])).map(([, l]) => l);
+  const rank = changed.some(([id]) => id[0] === '1') ? 1
+    : changed.length || after.kind !== 'html' || before.kind !== 'html' ? 2 : 3;
+  return { rank, removed: shown(gone), added: shown(come), hidden: changed.filter(([, l]) => l === undefined).length };
 }

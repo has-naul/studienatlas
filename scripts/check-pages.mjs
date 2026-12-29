@@ -22,6 +22,8 @@ const HOSTS_AT_ONCE = 6;
 const MAX_HTML = 5_000_000;
 const MAX_FILE = 25_000_000;
 const MAX_REDIRECTS = 8;
+/** A server that asks for a longer pause is not asked again in this run. */
+const MAX_PAUSE = 60_000;
 /** A page must fail for this many days (two weekly runs) before it is reported as unreachable. */
 const FAIL_DAYS = 6;
 
@@ -155,11 +157,18 @@ async function readBody(response, limit) {
   return { bytes: new Uint8Array(Buffer.concat(chunks).subarray(0, limit)), cutOff: size > limit };
 }
 
+/** "Retry-After" in milliseconds: a number of seconds or a date. 0 when it is missing or makes no sense. */
+export function readRetryAfter(value, now = Date.now()) {
+  const text = (value ?? '').trim();
+  const wait = /^\d+$/.test(text) ? Number(text) * 1000 : Date.parse(text) - now;
+  return wait > 0 ? wait : 0;
+}
+
 export function createFetcher({ delay = 1500, timeout = 20_000, retryWait = 5000 } = {}) {
   const hosts = new Map();
   const hostOf = (url) => {
     const { host } = new URL(url);
-    if (!hosts.has(host)) hosts.set(host, { queue: Promise.resolve(), delay, timeouts: 0 });
+    if (!hosts.has(host)) hosts.set(host, { queue: Promise.resolve(), delay, timeouts: 0, notBefore: 0 });
     return hosts.get(host);
   };
 
@@ -168,6 +177,9 @@ export function createFetcher({ delay = 1500, timeout = 20_000, retryWait = 5000
     const host = hostOf(url);
     const run = host.queue.then(async () => {
       if (host.timeouts >= 3) return { error: 'the server did not answer three times in a row' };
+      const pause = host.notBefore - Date.now();
+      if (pause > MAX_PAUSE) return { later: `the server asks to wait ${Math.ceil(pause / 60_000)} minutes` };
+      if (pause > 0) await sleep(pause);
       try {
         const response = await fetch(url, { headers: HEADERS, redirect: 'manual', signal: AbortSignal.timeout(timeout) });
         const type = response.headers.get('content-type') ?? '';
@@ -175,10 +187,9 @@ export function createFetcher({ delay = 1500, timeout = 20_000, retryWait = 5000
         const body = wanted ? await readBody(response, limitOf(type)) : { bytes: new Uint8Array(), cutOff: false };
         if (!wanted) await response.body?.cancel();
         host.timeouts = 0;
-        return {
-          status: response.status, type, ...body,
-          location: response.headers.get('location'), retryAfter: response.headers.get('retry-after'),
-        };
+        const asked = response.status === 429 || response.status >= 500 ? readRetryAfter(response.headers.get('retry-after')) : 0;
+        if (asked) host.notBefore = Date.now() + asked;
+        return { status: response.status, type, ...body, location: response.headers.get('location'), asked };
       } catch (error) {
         const late = error.name === 'TimeoutError';
         host.timeouts = late ? host.timeouts + 1 : 0;
@@ -194,11 +205,12 @@ export function createFetcher({ delay = 1500, timeout = 20_000, retryWait = 5000
   async function getPatiently(url, limitOf) {
     for (let attempt = 1; ; attempt += 1) {
       const answer = await get(url, limitOf);
+      if (answer.later) return answer;
+      if (answer.asked > MAX_PAUSE) return { later: `the server asks to wait ${Math.ceil(answer.asked / 60_000)} minutes` };
       const passing = answer.error || answer.status >= 500;
       if (attempt >= (answer.status === 429 ? 2 : 3) || !(passing || answer.status === 429)) return answer;
       if (hostOf(url).timeouts >= 3) return answer;
-      const asked = Number(answer.retryAfter) * 1000;
-      await sleep(asked > 0 ? Math.min(asked, 60_000) : retryWait * attempt);
+      if (!answer.asked) await sleep(retryWait * attempt); // otherwise get() waits as long as the server asks
     }
   }
 
@@ -210,6 +222,7 @@ export function createFetcher({ delay = 1500, timeout = 20_000, retryWait = 5000
         let at = `${origin}/robots.txt`;
         for (let hop = 0; hop <= 5; hop += 1) {
           const answer = await getPatiently(at, () => 500_000);
+          if (answer.later) return { later: answer.later };
           if (answer.error) return { error: answer.error };
           if (answer.status >= 500 || answer.status === 429) return { error: `robots.txt answers ${answer.status}` };
           const next = answer.status >= 300 && answer.status < 400 && target(answer.location, at);
@@ -235,16 +248,18 @@ export function createFetcher({ delay = 1500, timeout = 20_000, retryWait = 5000
     return /^https?:$/.test(url.protocol) ? url.href : null;
   }
 
-  /** Result: { status: ok | gone | blocked | unreachable, reason, target, move, permanent, content } */
+  /** Result: { status: ok | gone | blocked | unreachable | postponed, reason, target, move, permanent, content } */
   return async function checkPage(start) {
     let url = start;
     let permanent = true;
     for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
       const rules = await robotsFor(url);
+      if (rules.later) return { status: 'postponed', reason: rules.later };
       if (rules.error) return { status: 'unreachable', reason: rules.error };
       if (!rules.allowed(url)) return { status: 'blocked', reason: 'robots.txt does not allow automatic visits' };
 
       const answer = await getPatiently(url, (type) => (/html|^text\/|^$/i.test(type) ? MAX_HTML : MAX_FILE));
+      if (answer.later) return { status: 'postponed', reason: answer.later };
       if (answer.error) return { status: 'unreachable', reason: answer.error };
       const code = answer.status;
       const via = url === start ? '' : ' after a redirect';
@@ -301,6 +316,7 @@ export function createFetcher({ delay = 1500, timeout = 20_000, retryWait = 5000
 
 // ---------- Comparing with the stored state ----------
 
+const isThin = (content) => content?.kind === 'html' && content.chars < THIN;
 const days = (from, to) => (Date.parse(to) - Date.parse(from)) / 86_400_000;
 
 /**
@@ -317,7 +333,7 @@ export function updateEntry(old, result, { reviewed, today }) {
     if (entry.state) entry.ack = entry.state.key;
     delete entry.seen; delete entry.since; delete entry.state;
   }
-  if (result.status === 'skipped') return entry;
+  if (result.status === 'skipped' || result.status === 'postponed') return entry;
   if (result.status === 'unreachable') {
     entry.fail_since ??= today;
     if (days(entry.fail_since, today) < FAIL_DAYS) return entry; // may be over next week; keep what was open
@@ -341,9 +357,8 @@ export function updateEntry(old, result, { reviewed, today }) {
 
   const { content } = result;
   if (!content || result.move === 'home' || content.kind === 'large') return entry;
-  const thin = (c) => c.kind === 'html' && c.chars < THIN;
   if (!entry.base) entry.base = content;
-  else if (content.hash === entry.base.hash || (thin(content) && thin(entry.base))) { delete entry.seen; delete entry.since; }
+  else if (content.hash === entry.base.hash || (isThin(content) && isThin(entry.base) && compare(entry.base, content).rank === 3)) { delete entry.seen; delete entry.since; }
   else {
     if (entry.seen?.hash !== content.hash) entry.since = today;
     entry.seen = content;
@@ -369,11 +384,22 @@ export function findingsOf(page, entry, old, reviewed) {
     const diff = compare(entry.base, entry.seen);
     findings.push({
       url, programs, kind: 'changed', since: entry.since, ...diff, file: entry.seen.kind !== 'html',
-      emptied: entry.seen.kind === 'html' && entry.seen.chars < THIN,
+      emptied: isThin(entry.seen) && !isThin(entry.base),
       news: true, fresh: reviewed || old?.seen?.hash !== entry.seen.hash,
     });
   }
   return findings;
+}
+
+/** Why nothing, or not everything, is known about changes on a page. Blocked and unreachable pages are findings instead. */
+function whyUnchecked({ status, reason, content }, entry) {
+  if (status === 'skipped') return 'not reached in the time of this run';
+  if (status === 'postponed') return reason;
+  if (status === 'unreachable' && entry.state?.kind !== 'unreachable') return `failed for the first time: ${reason}`;
+  if (content?.kind === 'large') return `larger than ${MAX_FILE / 1e6} MB, not compared`;
+  if (content?.cut) return `larger than ${MAX_HTML / 1e6} MB, only the first part was compared`;
+  if (isThin(content)) return 'too short to judge, its text is probably built in the browser';
+  return null;
 }
 
 /** Checks every page and returns { snapshot, report }. `previous` is the old snapshot or null. */
@@ -400,14 +426,16 @@ export async function checkAll(programs, previous, { reviewed, today, maxMinutes
   }));
 
   const count = (status) => [...results.values()].filter((r) => r.status === status).length;
-  if (pages.length >= 10 && count('unreachable') + count('skipped') > pages.length / 2) {
-    throw new Error(`${count('unreachable')} of ${pages.length} pages could not be reached and ${count('skipped')} were not `
+  const untried = count('skipped') + count('postponed');
+  if (pages.length >= 10 && count('unreachable') + untried > pages.length / 2) {
+    throw new Error(`${count('unreachable')} of ${pages.length} pages could not be reached and ${untried} were not `
       + 'tried: this looks like a problem here, not at the universities. Nothing was stored.');
   }
 
   const newRules = previous !== null && previous.rules !== RULES;
   const snapshot = { version: 1, rules: RULES, checked_on: today, pages: {} };
   const findings = [];
+  const unchecked = [];
   for (const page of pages) {
     const stored = previous?.pages[page.url] ?? null;
     const result = results.get(page.url);
@@ -416,22 +444,24 @@ export async function checkAll(programs, previous, { reviewed, today, maxMinutes
     const entry = updateEntry(old, result, { reviewed, today });
     snapshot.pages[page.url] = entry;
     findings.push(...findingsOf(page, entry, old, reviewed));
+    const reason = whyUnchecked(result, entry);
+    if (reason) unchecked.push({ url: page.url, programs: page.programs, reason });
   }
   const all = [...results.values()];
   return {
     snapshot,
     report: {
-      checked_on: today, compared_with: previous?.checked_on ?? null, new_rules: newRules, findings,
+      checked_on: today, compared_with: previous?.checked_on ?? null, new_rules: newRules, findings, unchecked,
       counts: {
         pages: pages.length, ok: count('ok'), gone: count('gone'), blocked: count('blocked'),
-        unreachable: count('unreachable'), skipped: count('skipped'),
+        unreachable: count('unreachable'), skipped: count('skipped'), postponed: count('postponed'),
         new: pages.filter((p) => !previous?.pages[p.url]).length,
         waiting: pages.filter((p) => results.get(p.url).status === 'unreachable'
           && days(snapshot.pages[p.url].fail_since, today) < FAIL_DAYS).length,
         accepted: Object.values(snapshot.pages).filter(isAcceptedMove).length,
         files: all.filter((r) => ['pdf', 'file'].includes(r.content?.kind)).length,
         large: all.filter((r) => r.content?.kind === 'large' || r.content?.cut).length,
-        empty: all.filter((r) => r.content?.kind === 'html' && r.content.chars < THIN).length,
+        empty: all.filter((r) => isThin(r.content)).length,
       },
     },
   };
@@ -470,7 +500,7 @@ async function main() {
   if (values['out-snapshot']) writeFileSync(values['out-snapshot'], JSON.stringify(snapshot));
   if (values.report) writeFileSync(values.report, JSON.stringify(report, null, 1));
   const by = (...kinds) => report.findings.filter((f) => kinds.includes(f.kind)).length;
-  console.log(`${report.counts.pages} pages checked: ${by('gone')} gone, ${by('moved', 'home')} moved, ${by('changed')} changed, `
+  console.log(`${report.counts.pages} pages on the list, ${report.unchecked.length} of them not or not fully checked: ${by('gone')} gone, ${by('moved', 'home')} moved, ${by('changed')} changed, `
     + `${by('blocked')} blocked, ${by('unreachable')} unreachable for two weeks, ${report.counts.new} new.`);
 }
 

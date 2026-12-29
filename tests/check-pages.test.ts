@@ -5,8 +5,8 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { collectPages, moveKind, readRobots } from '../scripts/check-pages.mjs';
-import { plain, publish, quote, renderIssue } from '../scripts/page-issue.mjs';
+import { checkAll, collectPages, moveKind, readRetryAfter, readRobots, updateEntry } from '../scripts/check-pages.mjs';
+import { forLog, plain, publish, quote, renderIssue } from '../scripts/page-issue.mjs';
 import { compare, decode, readHtml } from '../scripts/page-text.mjs';
 
 // A made-up university on 127.0.0.1. `week` decides what its pages say.
@@ -202,6 +202,61 @@ describe('reading pages', () => {
     expect(readHtml(`<div id="social-sciences">${FILLER}<p>Deadline 1 May</p></div>`).content.lines).toEqual(['Deadline 1 May']);
   });
 
+  describe('boxes with a misleading class name inside <main>', () => {
+    const text = (box: string, around = FILLER) => readHtml(`<main>${around}${box}</main>`).text;
+    const menu = '<ul><li><a href="/a">Home</a></li><li><a href="/b">Apply by 3 May</a></li><li>Programme</li></ul>';
+
+    it.each([
+      ['a short deadline', '<div class="nav-content"><p>Deadline: 15 July</p></div>', '15 July'],
+      ['a deadline with entities', '<div class="nav-content"><p>15&nbsp;July</p></div>', '15 July'],
+      ['text without a date', '<div id="tab-menu"><p>Applications for the winter semester are closed now.</p></div>', 'closed now'],
+      ['a deadline beside many links', `<div class="nav-content">${menu.repeat(5)}<div><p>Deadline: 15 July</p></div></div>`, '15 July'],
+      ['nested boxes', '<div class="nav"><div class="nav-content"><div>x</div><p>Deadline: 15 July</p></div></div>', '15 July'],
+      ['a forgotten end tag', '<div class="nav-content"><div><p>Deadline: 15 July</p></div>', '15 July'],
+      ['an article with the title', '<div class="news-single"><h1>Master</h1><p>Deadline: 15 July</p></div>', '15 July'],
+      ['most of the text', `<div class="aktuelles">${FILLER.repeat(2)}<p>Deadline: 15 July</p></div>`, '15 July'],
+      ['most of the text, two boxes deep', `<div class="news"><div class="news-body">${FILLER.repeat(2)}<p>15 July</p></div></div>`, '15 July'],
+    ])('keeps %s', (_, box, wanted) => expect(text(box)).toContain(wanted));
+
+    it('keeps the only text there is', () => {
+      expect(text(`<div class="cookie-wrapper">${FILLER}<p>Deadline: 15 July</p></div>`, '')).toContain('15 July');
+    });
+
+    it.each([
+      ['a menu', `<div class="nav-content">${menu}</div>`],
+      ['a menu in a list', '<ul class="submenu"><li><a href="/b">Apply by 3 May</a></li></ul>'],
+      ['a real nav', '<nav><p>Apply by 3 May</p></nav>'],
+      ['a menu inside kept text', `<div class="nav-content"><p>Deadline: 15 July</p><div class="submenu">${menu}</div></div>`],
+      ['a news box', '<div class="news"><p>Talk on 3 May</p></div>'],
+      ['a cookie box', '<div class="cookie-banner"><p>Stored until 3 May</p></div>'],
+    ])('leaves out %s', (_, box) => expect(text(`${box}<p>After</p>`)).toMatch(/end\.\n(?:Deadline: 15 July\n)?After$/));
+
+    it('does not let a side menu replace the text of a page without <main>', () => {
+      const { text: all } = readHtml(`<div>${FILLER}<p>Deadline: 15 July</p></div><aside><div class="submenu">${menu.repeat(10)}</div></aside>`);
+      expect(all).toContain('15 July');
+      expect(all).not.toContain('3 May');
+    });
+  });
+
+  it('sees an amount whose currency stands only in the heading', () => {
+    const of = (body: string) => readHtml(`<main>${FILLER}${body}</main>`).content;
+    const table = (n: number) => of(`<table><tr><th>Group</th><th>Fee 2026/27 (EUR)</th></tr><tr><td>EU</td><td>0</td></tr><tr><td>Non-EU</td><td>${n}</td></tr></table>`);
+    expect(compare(table(1500), table(3000))).toMatchObject({
+      rank: 1, removed: ['Group Fee 2026/27 (EUR) > Non-EU 1500'], added: ['Group Fee 2026/27 (EUR) > Non-EU 3000'],
+    });
+    const list = (n: number) => of(`<dl><dt>Amount in EUR</dt><dd>${n}</dd></dl>`);
+    expect(compare(list(1500), list(3000)).rank).toBe(1);
+  });
+
+  it('sees changes after the first 300 lines, and no false ones', () => {
+    const of = (last: string, extra = '') => readHtml(`<main>${extra}${Array.from({ length: 400 }, (_, i) =>
+      `<p>Programme number ${i} of this university: apply by 1 May</p>`).join('')}<p>${last}</p></main>`).content;
+    expect(of('x').lines).toHaveLength(300);
+    expect(compare(of('Last: 15 July'), of('Last: 31 May'))).toEqual({ rank: 1, removed: [], added: [], hidden: 2 });
+    expect(compare(of('Last: 15 July'), of('Last: 15 July', '<p>New: 2 May</p>')))
+      .toEqual({ rank: 1, removed: [], added: ['New: 2 May'], hidden: 0 });
+  });
+
   it('reads encodings', () => {
     const bytes = (text: string, code: BufferEncoding) => new Uint8Array(Buffer.from(text, code));
     expect(decode(bytes('Gebühr', 'utf8'))).toBe('Gebühr');
@@ -211,6 +266,9 @@ describe('reading pages', () => {
 
   it('stays fast on broken HTML', () => {
     const start = performance.now();
+    for (const part of ['<div class="nav">', '<div class="nav">€ > ', '<div class="nav"><ul class="menu"></div>', '<table>(EUR) 1 > ']) {
+      readHtml(`<main>${part.repeat(50_000)}`);
+    }
     for (const part of ['<a b="', '<div ', '<', "<a '", '<!-', '<title>', '&', '1. ', '<a ' + ' '.repeat(50)]) readHtml(part.repeat(100_000));
     expect(performance.now() - start).toBeLessThan(5000);
   });
@@ -220,6 +278,75 @@ describe('reading pages', () => {
     expect(compare(of('<p>Deadline 1 May</p>'), of('<p>Deadline 2 May</p>')).rank).toBe(1);
     expect(compare(of(''), of('<p>The deadline is over</p>')).rank).toBe(2);
     expect(compare(of('<p>Hello</p>'), of('<p>Hi</p>')).rank).toBe(3);
+  });
+});
+
+describe('pages that were not checked', () => {
+  const options = { reviewed: true, delay: 0, retryWait: 0 };
+  const serve = async (answer: (path: string, res: ServerResponse) => void, use: (url: string, seen: string[]) => Promise<void>) => {
+    const seen: string[] = [];
+    const own = createServer((req, res) => {
+      if (req.url === '/robots.txt') { html(res, '', 'text/plain', 404); return; }
+      seen.push(req.url ?? '');
+      answer(req.url ?? '', res);
+    });
+    try { await use(await listen(own), seen); } finally { own.closeAllConnections(); own.close(); }
+  };
+  const at = (url: string) => program(1, '', { url });
+
+  it('reads Retry-After', () => {
+    const now = Date.parse('2027-01-04T10:00:00Z');
+    expect(readRetryAfter('120', now)).toBe(120_000);
+    expect(readRetryAfter('Mon, 04 Jan 2027 10:05:00 GMT', now)).toBe(300_000);
+    for (const bad of [null, '', 'soon', '-5', '0', 'Mon, 04 Jan 2027 09:00:00 GMT']) expect(readRetryAfter(bad, now)).toBe(0);
+  });
+
+  it.each([429, 503])('does not ask again when the server wants a long pause (%i)', async (status) => {
+    await serve((_, res) => { res.writeHead(status, { 'retry-after': '3600' }); res.end(); }, async (url, seen) => {
+      const { report } = await checkAll([at(`${url}/a`), at(`${url}/b`)], null, { ...options, today: '2027-01-04' });
+      expect(seen).toEqual(['/a']);
+      expect(report.findings).toEqual([]);
+      expect(report.unchecked.map((u: { reason: string }) => u.reason)).toEqual(Array(2).fill('the server asks to wait 60 minutes'));
+    });
+  });
+
+  it('waits as long as asked when the pause is short', async () => {
+    const times: number[] = [];
+    await serve((_, res) => {
+      times.push(performance.now());
+      if (times.length > 1) { html(res, page('')); return; }
+      res.writeHead(429, { 'retry-after': '1' });
+      res.end();
+    }, async (url) => {
+      const { report } = await checkAll([at(`${url}/a`)], null, { ...options, today: '2027-01-04' });
+      expect(times[1] - times[0]).toBeGreaterThan(950);
+      expect(report.unchecked).toEqual([]);
+    });
+  });
+
+  it('lists long and short pages every week', async () => {
+    const big = page('<p>word word word</p>'.repeat(300_000));
+    await serve((path, res) => html(res, path === '/big' ? big : '<p>Loading</p>'), async (url) => {
+      const programs = [at(`${url}/big`), at(`${url}/short`)];
+      const { snapshot } = await checkAll(programs, null, { ...options, today: '2027-01-04' });
+      const { report } = await checkAll(programs, snapshot, { ...options, today: '2027-01-11' });
+      expect(report.findings).toEqual([]);
+      expect(report.unchecked.map((u: { reason: string }) => u.reason)).toEqual([
+        'larger than 5 MB, only the first part was compared', 'too short to judge, its text is probably built in the browser',
+      ]);
+      const { body, needed } = renderIssue(report);
+      expect(needed).toBe(false);
+      expect(body).toContain('**2 pages were not or not fully checked**');
+      expect(body).toContain('## Not checked (2)');
+      expect(body).toContain(`${url}/short>: too short to judge`);
+    });
+  });
+
+  it('still reports a changed deadline on a very short page', () => {
+    const of = (body: string) => readHtml(`<main>${body}</main>`).content;
+    const week2 = (from: string, to: string) => updateEntry({ base: of(from) }, { status: 'ok', content: of(to) }, { reviewed: false, today: '2027-01-11' });
+    expect(week2('<p>Deadline 15 July</p>', '<p>Deadline 31 May</p>').seen).toBeDefined();
+    expect(week2('<p>Loading</p>', '<p>Please wait</p>').seen).toBeUndefined();
   });
 });
 
@@ -282,6 +409,25 @@ describe('the issue', () => {
     const lost = fake([{ number: 4, body: 'old' }]);
     await publish(lost.call, report([], { compared_with: null }));
     expect(lost.calls).toEqual(['GET /issues', 'POST /issues/4/comments', 'PATCH /issues/4']);
+  });
+
+  it('never says that no date or fee changed', () => {
+    const { body } = renderIssue(report([finding({ kind: 'changed', rank: 3, removed: [], added: [] })]));
+    expect(body).toContain('It can miss one');
+    expect(body).not.toMatch(/no line with/i);
+    expect(renderIssue(report([finding({ kind: 'changed', rank: 1, removed: [], added: [], hidden: 2 })])).body)
+      .toContain('cannot be shown here: 2.');
+  });
+
+  it('prints nothing that GitHub Actions reads as a command', async () => {
+    const path = join(dir, 'commands.json');
+    writeFileSync(path, JSON.stringify(report([finding({
+      kind: 'changed', rank: 1, removed: ['##[command]rm 1 May'], added: ['::set-output name=a::1 May', '###[error]x'],
+    })])));
+    const { out } = await run('page-issue', ['--report', path, '--dry-run']);
+    expect(out).toContain('## [command]rm 1 May');
+    expect(out).not.toContain('##[');
+    expect(forLog('a\n::error::b\r  ::warning::c\n:::d')).toBe('a\n: :error::b\r  : :warning::c\n: ::d');
   });
 
   it('makes foreign text harmless and stays below the size limit', () => {
