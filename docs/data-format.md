@@ -29,6 +29,16 @@ There is one record for each date. An empty list means the university publishes 
 - The note "Official pages disagree" marks the earlier of two dates. The details are in `conflicts`.
 - `limited_to` marks dates that only some students can use, such as `german_degree`, `scholarship` or `early_bird`. **Never use these as a student's next deadline**; list them in the details with their note. One exception: `no_visa_needed` counts for EU students.
 
+### What the app shows
+
+`src/rules/` turns these records into what a student sees. Every screen uses it, and no other code compares dates with the clock. `deadlines.ts` picks the next deadline and its label, `fees.ts` the fee, `germanTime.ts` the time in Germany and `text.ts` the words.
+
+- The **coming start** is the first winter (1 October) or summer (1 April) start that has not begun.
+- **Closed** means that the next closing date is for a later start than the coming one. On 29 December 2026, a summer deadline of 30 November is closed for summer 2027. A winter deadline of 15 July is not closed, because it is for winter 2027/28.
+- If the round for the later start has already opened, the label is "Open now", with that start beside it.
+- With both intakes chosen, a program is closed only if no intake with dates is left.
+- A closed deadline on which official pages disagree also names the other day while that day is still ahead.
+
 ### Start term
 
 A fee depends on the start term, and most pages do not name one for a deadline. `startTermOf` uses the page's `start_term` if there is one. Otherwise:
