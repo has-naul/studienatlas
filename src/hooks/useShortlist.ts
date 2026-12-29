@@ -1,13 +1,24 @@
 import { useMemo, useState } from 'react';
+import { recordById } from '../utils/programs';
 import { useSavedState } from './useSavedData';
 
 /** Shortlisted programs, the notes on them, and the selection for comparison. */
 export function useShortlist(showToast: (msg: string) => void) {
   const [shortlistIds, setShortlistIds] = useSavedState<string[]>('shortlist', []);
   const [notes, setNotes] = useSavedState<Record<string, string>>('notes', {});
-  const [compareIds, setCompareIds] = useState<Set<string>>(new Set());
+  const [chosenIds, setCompareIds] = useState<Set<string>>(new Set());
 
   const shortlistSet = useMemo(() => new Set(shortlistIds), [shortlistIds]);
+  // A restore or a deletion can take programs out of the shortlist.
+  const compareIds = useMemo(
+    () => new Set([...chosenIds].filter((id) => shortlistSet.has(id))),
+    [chosenIds, shortlistSet]
+  );
+  // Programs that left the data stay saved, in case they come back, but are not counted or shown.
+  const shownCount = useMemo(
+    () => shortlistIds.filter((id) => recordById.has(id)).length,
+    [shortlistIds]
+  );
 
   const toggleShortlist = (id: string) => {
     setShortlistIds((prev) => {
@@ -40,11 +51,10 @@ export function useShortlist(showToast: (msg: string) => void) {
 
   return {
     shortlistIds,
-    setShortlistIds,
+    shownCount,
     shortlistSet,
     toggleShortlist,
     notes,
-    setNotes,
     setNote,
     compareIds,
     toggleCompare,

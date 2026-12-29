@@ -43,8 +43,9 @@ const MAX_CONTRIBUTION = 1_000; // per semester
 const MAX_APPLICATION_FEE = 500;
 const OLD_CHECK_DAYS = 200;
 // A release with far fewer programs or deadlines than now means that data was lost.
-const MIN_PROGRAMS = 250;
-const MIN_SHARE_WITH_DEADLINE = 0.8;
+const MIN_PROGRAMS = 265;
+const MIN_SHARE_KNOWN = 0.8;
+const MIN_LIMITED_DEADLINES = 80;
 
 // ---------------------------------------------------------------------------
 // Checks for one value. Each gets the value and `report(where, problem)`.
@@ -347,12 +348,19 @@ function programErrors(p, today, report) {
       const gap = Number(d.start_term.slice(0, 4)) - Number(d.closes_date.slice(0, 4));
       if (gap < 0 || gap > 1) report(`${at}.start_term`, `${d.start_term} does not fit the closing date ${d.closes_date}`);
     }
+    if (isDate(d.closes_date) && Date.parse(today) - Date.parse(d.closes_date) > 400 * 86_400_000) {
+      report(`${at}.closes_date`, `${d.closes_date} is more than a year ago; the program must be checked again`);
+    }
     const key = JSON.stringify([d.intake, d.group, d.limited_to, d.opens_md, d.closes_md]);
     if (seen.has(key)) report(at, 'is the same deadline as an earlier one');
     seen.add(key);
   });
   for (const field of ['tuition', 'semester_contribution', 'application_fee']) {
     const fees = list(p[field]).filter(isRecord);
+    fees.forEach((f, i) => {
+      if (f.valid_from && f.valid_to && f.valid_from > f.valid_to) report(`.${field} #${i + 1}`, `starts in ${f.valid_from}, after it ends in ${f.valid_to}`);
+      if (f.amount_eur === 0 && f.confidence === 'not_confirmed') report(`.${field} #${i + 1}`, 'says 0 EUR, but no official page confirms it; an unknown fee must be null');
+    });
     fees.forEach((f, i) => fees.slice(0, i).forEach((g) => {
       const sameGroup = f.group === g.group || f.group === 'all' || g.group === 'all';
       const apart = (x, y) => x.valid_to && y.valid_from && x.valid_to < y.valid_from;
@@ -366,9 +374,25 @@ export function checkSize(file) {
   const programs = list(file?.programs);
   const errors = [];
   if (programs.length < MIN_PROGRAMS) errors.push(`File: only ${programs.length} programs; at least ${MIN_PROGRAMS} are expected`);
-  const dated = programs.filter((p) => list(p?.deadlines).length).length;
-  if (programs.length && dated / programs.length < MIN_SHARE_WITH_DEADLINE) {
-    errors.push(`File: only ${dated} of ${programs.length} programs have a deadline; data may be lost`);
+  if (!programs.length) return errors;
+  const hasFee = (p, field) => list(p?.[field]).some((f) => typeof f?.amount_eur === 'number');
+  const expected = {
+    'a deadline for non-EU students': (p) => list(p?.deadlines).some((d) => d?.group !== 'eu'),
+    'a deadline for EU students': (p) => list(p?.deadlines).some((d) => d?.group !== 'non_eu'),
+    'a known tuition': (p) => hasFee(p, 'tuition'),
+    'a known semester contribution': (p) => hasFee(p, 'semester_contribution'),
+    'a known length': (p) => p?.duration_semesters?.value != null,
+    'known intakes': (p) => p?.intakes?.value != null,
+  };
+  for (const [what, test] of Object.entries(expected)) {
+    const found = programs.filter(test).length;
+    if (found / programs.length < MIN_SHARE_KNOWN) {
+      errors.push(`File: only ${found} of ${programs.length} programs have ${what}; data may be lost`);
+    }
+  }
+  const limited = programs.flatMap((p) => list(p?.deadlines)).filter((d) => d?.limited_to).length;
+  if (limited < MIN_LIMITED_DEADLINES) {
+    errors.push(`File: only ${limited} deadlines are marked as limited to some students; the marks may be lost`);
   }
   return errors;
 }

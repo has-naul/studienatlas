@@ -22,7 +22,7 @@ export const LIMITED = {
   other: [
     '4632 winter all 09-15', '4632 summer all 03-31', '11006 summer non_eu 11-01', '11006 summer eu 01-15',
     '10470 summer all 01-15', '3799 summer eu 12-15', '4634 summer all 01-15', '9001 winter all 07-15',
-    '9001 summer all 01-15', '9673 summer eu 12-15',
+    '9001 summer all 01-15', '9673 summer eu 12-15', '11240 summer all 03-19',
   ],
 };
 
@@ -97,6 +97,7 @@ export const FEE_NOTES = {
 export const NEWER_CONTRIBUTION = { 5351: '2027-summer', 6304: '2027-summer' };
 
 export const CONTRIBUTION_NOTES = {
+  8406: 'About 300 EUR on the program page. A presentation of the program names 376.80 to 381.80 EUR.',
   7856: 'Added up from the basic fee and the semester ticket.',
   3667: 'Added up from the basic fee and the semester ticket.',
   6924: 'New students pay 10 EUR more once.',
@@ -110,15 +111,19 @@ export const CONTRIBUTION_NOTES = {
 export const SRH_PROGRAMS = [3981, 4886, 9077, 9691];
 
 /**
- * EU dates where another official page gives an earlier day. The earlier day is shown, so that
+ * Dates (for EU citizens, or for everyone in EARLIER_FOR_ALL) where another official page gives an earlier day. The earlier day is shown, so that
  * nobody misses a deadline, and both days are listed as a conflict for a person to settle.
- * Key: id, intake. Value: [day shown, later day, why].
+ * Key: id, intake. Value: [day shown, later day, why, page with the earlier day if recorded].
  */
 const RPTU = 'The general RPTU page gives the earlier day for foreign certificates.';
 const RWTH = "RWTH's page for applicants with a German degree says 5 January, the other page 15 January.";
 const TRIER = 'The page on English-taught masters has an undated table with the earlier day; the dated list gives the later one.';
 const DRESDEN = 'The page gives 15 July in its table and 15 June in its text for EU applicants.';
+export const EARLIER_FOR_ALL = ['3841 winter'];
+const HKA = 'The January 2026 application form of the earlier Geomatics program gives the earlier day for EU citizens.';
 export const EARLIER_EU = {
+  '3841 winter': ['07-15', '08-15', 'The international office of RPTU gives 15 July for distance programs; the program page gives 15 August.'],
+  '11100 winter': ['06-15', '07-15', HKA], '11100 summer': ['12-15', '01-15', HKA],
   '5351 winter': ['07-15', '09-15', TRIER], '5351 summer': ['01-15', '03-15', TRIER],
   '6304 winter': ['07-15', '09-15', TRIER], '6304 summer': ['01-15', '03-15', TRIER],
   '9040 winter': ['03-01', '07-15', 'The central TUHH page gives 1 March for all international programs; the program page gives 15 July for EU applicants.'],
@@ -137,3 +142,9 @@ export const LMU_PROGRAMS = [4104, 4415];
 /** SRH programs without the notice on their own page; the change on the other SRH pages may apply. */
 export const SRH_MAYBE = [10502, 6362];
 export const TUITION_NOTES = { '5576 eu': 'EU students pay a service fee of 150 EUR per semester instead of tuition.' };
+
+/** Semester contributions that a page already announces for winter 2027/28. */
+const DEGGENDORF = [9024, 9841, 7691, 5378, 4870, 7124, 4600, 7744, 6399, 9838];
+export const COMING_CONTRIBUTION = {
+  9016: 159.52, 4728: 192, ...Object.fromEntries(DEGGENDORF.map((id) => [id, 92])),
+};

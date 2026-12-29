@@ -8,6 +8,9 @@ import type { CheckedField, Program } from '../../types';
 // JSON has no literal types, so the shape is checked by `npm run check-data` instead.
 export const programRecords = (file as unknown as ProgramsFile).programs;
 
+/** For names and for "is this program still in the data", which do not depend on the student. */
+export const recordById = new Map(programRecords.map((record) => [String(record.id), record]));
+
 const INTAKE_MONTHS = { winter: 10, summer: 4 };
 
 /** The program with the deadline, fees and route for one student at one moment. */

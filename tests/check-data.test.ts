@@ -203,6 +203,8 @@ describe('lost, repeated and impossible data', () => {
     expect(errors(program({ deadlines: [deadline(), deadline()] })).join()).toContain('same deadline');
     expect(errors(program({ tuition: [fee({ amount_eur: 0 }), fee({ group: 'eu', amount_eur: 500 })] })).join()).toContain('same students');
     expect(errors(program({ last_checked: '2099-01-01' })).join()).toContain('in the future');
+    expect(errors(program({ tuition: [fee({ amount_eur: 0, confidence: 'not_confirmed' })] })).join()).toContain('must be null');
+    expect(errors(program({ tuition: [fee({ valid_from: '2027-winter', valid_to: '2027-summer' })] })).join()).toContain('after it ends');
   });
 
   it('accepts two fees one after the other', () => {
@@ -214,9 +216,12 @@ describe('lost, repeated and impossible data', () => {
   });
 
   it('refuses a file that lost programs or deadlines', () => {
-    const many = (over: Partial<Program>) => file(...Array.from({ length: 260 }, () => program(over)));
+    const many = (over: Partial<Program>) => file(...Array.from({ length: 270 }, () =>
+      program({ deadlines: [deadline(), deadline({ limited_to: 'scholarship' })], ...over })));
     expect(checkSize(many({}))).toEqual([]);
     expect(checkSize(many({ deadlines: [] })).join()).toContain('data may be lost');
+    expect(checkSize(many({ deadlines: [deadline()] })).join()).toContain('the marks may be lost');
+    expect(checkSize(many({ tuition: [] })).join()).toContain('a known tuition');
     expect(checkSize(file(program())).join()).toContain('only 1 programs');
   });
 });
@@ -230,7 +235,8 @@ describe('release', () => {
       return spawnSync(process.execPath, ['scripts/check-data.mjs', path], { encoding: 'utf8' });
     };
     try {
-      const others = Array.from({ length: 260 }, (_, i) => program({ id: i + 2, name: `Course${i}`, url: `${PAGE}/${i}` }));
+      const others = Array.from({ length: 270 }, (_, i) =>
+        program({ id: i + 2, name: `Course${i}`, url: `${PAGE}/${i}`, deadlines: [deadline(), deadline({ limited_to: 'scholarship' })] }));
       expect(run(JSON.stringify(file(program(), ...others))).status).toBe(0);
       expect(run(JSON.stringify(file(program()))).stderr).toContain('only 1 programs');
       const bad = run(JSON.stringify(file(broken({ ects: fact('120') }), ...others)));

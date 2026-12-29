@@ -1,17 +1,7 @@
 import { NEEDS_CHECKING, openingText, summarize, termText } from '../rules/text';
 import type { CheckedField, Program, UniversityRank } from '../types';
+import { triggerDownload } from './download';
 import { intakeSeason } from './programs';
-
-function triggerDownload(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 /** What a spreadsheet reader must know about the date. */
 function deadlineNote({ next, group }: Program): string {
@@ -105,27 +95,6 @@ export function exportProgramsCSV(
   triggerDownload(
     new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }),
     filename
-  );
-}
-
-export function exportBackupJSON(payload: {
-  shortlist: string[];
-  notes: Record<string, string>;
-  customPrograms: Program[];
-  editedPrograms: Record<string, Program>;
-}) {
-  const json = JSON.stringify(
-    {
-      app: 'Studienatlas',
-      exportedAt: new Date().toISOString(),
-      ...payload,
-    },
-    null,
-    2
-  );
-  triggerDownload(
-    new Blob([json], { type: 'application/json;charset=utf-8' }),
-    'studienatlas-backup.json'
   );
 }
 

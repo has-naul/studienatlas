@@ -185,7 +185,7 @@
    "group": "core",
    "last_checked": "2026-12-29",
    "deadlines": [
-    {"intake": "summer", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "03-19", "closes_date": "2027-03-19", "basis": "stated", "start_term": "2027-summer", "note": "German-taught program", "source_url": "https://www.hs-aalen.de/en/study-programmes/computer-science-artificial-intelligence/master/computer-science/", "confidence": "checked_twice"}
+    {"intake": "summer", "group": "all", "limited_to": "other", "opens_md": null, "opens_date": null, "closes_md": "03-19", "closes_date": "2027-03-19", "basis": "stated", "start_term": "2027-summer", "note": "German-taught program", "source_url": "https://www.hs-aalen.de/en/study-programmes/computer-science-artificial-intelligence/master/computer-science/", "confidence": "checked_twice"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 1500, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.hs-aalen.de/en/application-studying/application-process/english-taught-programs/", "confidence": "checked_twice"},
@@ -1542,7 +1542,7 @@
     {"group": "eu", "amount_eur": 5100, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://bsph.charite.de/en/academic_programs/epidemiology/msc_epidemiology_at_the_institute_of_public_health/application_mscepi/", "confidence": "checked_twice"}
    ],
    "semester_contribution": [
-    {"group": "all", "amount_eur": 300, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://bsph.charite.de/en/academic_programs/epidemiology/msc_epidemiology_at_the_institute_of_public_health/application_mscepi/", "confidence": "checked_once"}
+    {"group": "all", "amount_eur": 300, "valid_from": null, "valid_to": null, "note": "About 300 EUR on the program page. A presentation of the program names 376.80 to 381.80 EUR.", "source_url": "https://bsph.charite.de/en/academic_programs/epidemiology/msc_epidemiology_at_the_institute_of_public_health/application_mscepi/", "confidence": "checked_once"}
    ],
    "application_fee": [
     {"group": "non_eu", "amount_eur": null, "valid_from": null, "valid_to": null, "note": "The old data said 0 EUR; no official page confirms it yet.", "source_url": null, "confidence": "not_confirmed"},
@@ -1780,7 +1780,8 @@
     {"group": "eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.hs-coburg.de/en/study/registration-and-enrollment/international-applicants/tuition-fees-for-students-from-non-eu-countries/", "confidence": "checked_twice"}
    ],
    "semester_contribution": [
-    {"group": "all", "amount_eur": 157.38, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "checked_twice"}
+    {"group": "all", "amount_eur": 157.38, "valid_from": null, "valid_to": "2027-summer", "note": null, "source_url": null, "confidence": "checked_twice"},
+    {"group": "all", "amount_eur": 159.52, "valid_from": "2027-winter", "valid_to": null, "note": "Announced for winter 2027/28.", "source_url": null, "confidence": "checked_once"}
    ],
    "application_fee": [
     {"group": "non_eu", "amount_eur": 75, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "not_confirmed"},
@@ -1936,7 +1937,8 @@
     {"group": "eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://th-deg.de/en/students/documents/application-and-service-fees", "confidence": "checked_twice"}
    ],
    "semester_contribution": [
-    {"group": "all", "amount_eur": 87, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "checked_twice"}
+    {"group": "all", "amount_eur": 87, "valid_from": null, "valid_to": "2027-summer", "note": null, "source_url": null, "confidence": "checked_twice"},
+    {"group": "all", "amount_eur": 92, "valid_from": "2027-winter", "valid_to": null, "note": "Announced for winter 2027/28.", "source_url": null, "confidence": "checked_once"}
    ],
    "application_fee": [
     {"group": "non_eu", "amount_eur": 60, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "checked_twice"},
@@ -2012,7 +2014,8 @@
     {"group": "eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://th-deg.de/en/students/documents/application-and-service-fees", "confidence": "checked_twice"}
    ],
    "semester_contribution": [
-    {"group": "all", "amount_eur": 87, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "checked_twice"}
+    {"group": "all", "amount_eur": 87, "valid_from": null, "valid_to": "2027-summer", "note": null, "source_url": null, "confidence": "checked_twice"},
+    {"group": "all", "amount_eur": 92, "valid_from": "2027-winter", "valid_to": null, "note": "Announced for winter 2027/28.", "source_url": null, "confidence": "checked_once"}
    ],
    "application_fee": [
     {"group": "non_eu", "amount_eur": 60, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "checked_twice"},
@@ -2090,7 +2093,8 @@
     {"group": "eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://th-deg.de/en/students/documents/application-and-service-fees", "confidence": "checked_twice"}
    ],
    "semester_contribution": [
-    {"group": "all", "amount_eur": 87, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "checked_twice"}
+    {"group": "all", "amount_eur": 87, "valid_from": null, "valid_to": "2027-summer", "note": null, "source_url": null, "confidence": "checked_twice"},
+    {"group": "all", "amount_eur": 92, "valid_from": "2027-winter", "valid_to": null, "note": "Announced for winter 2027/28.", "source_url": null, "confidence": "checked_once"}
    ],
    "application_fee": [
     {"group": "non_eu", "amount_eur": 60, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "checked_twice"},
@@ -2166,7 +2170,8 @@
     {"group": "eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://th-deg.de/en/students/documents/application-and-service-fees", "confidence": "checked_twice"}
    ],
    "semester_contribution": [
-    {"group": "all", "amount_eur": 87, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "checked_twice"}
+    {"group": "all", "amount_eur": 87, "valid_from": null, "valid_to": "2027-summer", "note": null, "source_url": null, "confidence": "checked_twice"},
+    {"group": "all", "amount_eur": 92, "valid_from": "2027-winter", "valid_to": null, "note": "Announced for winter 2027/28.", "source_url": null, "confidence": "checked_once"}
    ],
    "application_fee": [
     {"group": "non_eu", "amount_eur": 60, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "checked_twice"},
@@ -2243,7 +2248,8 @@
     {"group": "eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://th-deg.de/en/students/documents/application-and-service-fees", "confidence": "checked_twice"}
    ],
    "semester_contribution": [
-    {"group": "all", "amount_eur": 87, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "checked_twice"}
+    {"group": "all", "amount_eur": 87, "valid_from": null, "valid_to": "2027-summer", "note": null, "source_url": null, "confidence": "checked_twice"},
+    {"group": "all", "amount_eur": 92, "valid_from": "2027-winter", "valid_to": null, "note": "Announced for winter 2027/28.", "source_url": null, "confidence": "checked_once"}
    ],
    "application_fee": [
     {"group": "non_eu", "amount_eur": 60, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "checked_twice"},
@@ -2319,7 +2325,8 @@
     {"group": "eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://th-deg.de/en/students/documents/application-and-service-fees", "confidence": "checked_twice"}
    ],
    "semester_contribution": [
-    {"group": "all", "amount_eur": 87, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "checked_twice"}
+    {"group": "all", "amount_eur": 87, "valid_from": null, "valid_to": "2027-summer", "note": null, "source_url": null, "confidence": "checked_twice"},
+    {"group": "all", "amount_eur": 92, "valid_from": "2027-winter", "valid_to": null, "note": "Announced for winter 2027/28.", "source_url": null, "confidence": "checked_once"}
    ],
    "application_fee": [
     {"group": "non_eu", "amount_eur": 60, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "checked_twice"},
@@ -2395,7 +2402,8 @@
     {"group": "eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://th-deg.de/en/students/documents/application-and-service-fees", "confidence": "checked_twice"}
    ],
    "semester_contribution": [
-    {"group": "all", "amount_eur": 87, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "checked_twice"}
+    {"group": "all", "amount_eur": 87, "valid_from": null, "valid_to": "2027-summer", "note": null, "source_url": null, "confidence": "checked_twice"},
+    {"group": "all", "amount_eur": 92, "valid_from": "2027-winter", "valid_to": null, "note": "Announced for winter 2027/28.", "source_url": null, "confidence": "checked_once"}
    ],
    "application_fee": [
     {"group": "non_eu", "amount_eur": 60, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "checked_twice"},
@@ -2472,7 +2480,8 @@
     {"group": "eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://th-deg.de/en/students/documents/application-and-service-fees", "confidence": "checked_twice"}
    ],
    "semester_contribution": [
-    {"group": "all", "amount_eur": 87, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "checked_twice"}
+    {"group": "all", "amount_eur": 87, "valid_from": null, "valid_to": "2027-summer", "note": null, "source_url": null, "confidence": "checked_twice"},
+    {"group": "all", "amount_eur": 92, "valid_from": "2027-winter", "valid_to": null, "note": "Announced for winter 2027/28.", "source_url": null, "confidence": "checked_once"}
    ],
    "application_fee": [
     {"group": "non_eu", "amount_eur": 60, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "checked_twice"},
@@ -2548,7 +2557,8 @@
     {"group": "eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://th-deg.de/en/students/documents/application-and-service-fees", "confidence": "checked_twice"}
    ],
    "semester_contribution": [
-    {"group": "all", "amount_eur": 87, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "checked_twice"}
+    {"group": "all", "amount_eur": 87, "valid_from": null, "valid_to": "2027-summer", "note": null, "source_url": null, "confidence": "checked_twice"},
+    {"group": "all", "amount_eur": 92, "valid_from": "2027-winter", "valid_to": null, "note": "Announced for winter 2027/28.", "source_url": null, "confidence": "checked_once"}
    ],
    "application_fee": [
     {"group": "non_eu", "amount_eur": 60, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "checked_twice"},
@@ -2625,7 +2635,8 @@
     {"group": "eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://th-deg.de/en/students/documents/application-and-service-fees", "confidence": "checked_twice"}
    ],
    "semester_contribution": [
-    {"group": "all", "amount_eur": 87, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "checked_twice"}
+    {"group": "all", "amount_eur": 87, "valid_from": null, "valid_to": "2027-summer", "note": null, "source_url": null, "confidence": "checked_twice"},
+    {"group": "all", "amount_eur": 92, "valid_from": "2027-winter", "valid_to": null, "note": "Announced for winter 2027/28.", "source_url": null, "confidence": "checked_once"}
    ],
    "application_fee": [
     {"group": "non_eu", "amount_eur": 60, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "checked_twice"},
@@ -3111,7 +3122,7 @@
      "options": [
       {
        "value": ["06-15"],
-       "source_url": "https://tu-dresden.de/bu/verkehr/studium/vor-dem-studium/studienangebot/atl/atl?set_language=en"
+       "source_url": null
       },
       {
        "value": ["07-15"],
@@ -3289,7 +3300,7 @@
      "options": [
       {
        "value": ["05-31"],
-       "source_url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_studiengang?autoid=73&set_language=en"
+       "source_url": null
       },
       {
        "value": ["07-15"],
@@ -3303,7 +3314,7 @@
      "options": [
       {
        "value": ["11-30"],
-       "source_url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_studiengang?autoid=73&set_language=en"
+       "source_url": null
       },
       {
        "value": ["01-15"],
@@ -3407,7 +3418,7 @@
      "options": [
       {
        "value": ["06-15"],
-       "source_url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_studiengang?autoid=35310&set_language=en"
+       "source_url": null
       },
       {
        "value": ["07-15"],
@@ -5189,7 +5200,7 @@
    "last_checked": "2026-12-29",
    "deadlines": [
     {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "03-01", "closes_date": "2027-03-01", "basis": "stated", "start_term": "2027-winter", "note": "non-EU without EU residence right; pre-check required", "source_url": "https://www.tuhh.de/tuhh/studium/vor-dem-studium/studienangebot/international-study-programs/data-science", "confidence": "checked_twice"},
-    {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "06-01", "opens_date": null, "closes_md": "03-01", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. The central TUHH page gives 1 March for all international programs; the program page gives 15 July for EU applicants.", "source_url": "https://www.tuhh.de/tuhh/studium/vor-dem-studium/studienangebot/international-study-programs/data-science", "confidence": "checked_once"}
+    {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "03-01", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. The central TUHH page gives 1 March for all international programs; the program page gives 15 July for EU applicants.", "source_url": "https://www.tuhh.de/tuhh/studium/vor-dem-studium/studienangebot/international-study-programs/data-science", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.tuhh.de/t3resources/tuhh/download/studium/studieninteressierte/How-to-apply-at-TUHH-general-2026.pdf", "confidence": "checked_once"},
@@ -5238,7 +5249,7 @@
      "options": [
       {
        "value": ["03-01"],
-       "source_url": "https://www.tuhh.de/tuhh/studium/vor-dem-studium/studienangebot/international-study-programs/data-science"
+       "source_url": null
       },
       {
        "value": ["07-15"],
@@ -6552,7 +6563,7 @@
      "options": [
       {
        "value": ["11-30"],
-       "source_url": "https://www.hof-university.com/studying-at-hof-university/application-and-admission.html"
+       "source_url": null
       },
       {
        "value": ["01-15"],
@@ -7412,9 +7423,9 @@
    "last_checked": "2026-12-29",
    "deadlines": [
     {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "05-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree", "source_url": "https://www.h-ka.de/fileadmin/Hochschule_Karlsruhe_HKA/Satzungen_Ordnungen/HKA_FK-IMM_GMCM_ZS_V5_2021-11-12.pdf", "confidence": "checked_once"},
-    {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "CONFLICT: profile page says 15.09", "source_url": "https://www.h-ka.de/en/geodata-science/content", "confidence": "checked_twice"},
+    {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "06-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. The January 2026 application form of the earlier Geomatics program gives the earlier day for EU citizens.", "source_url": "https://www.h-ka.de/en/geodata-science/content", "confidence": "checked_once"},
     {"intake": "summer", "group": "non_eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "11-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree", "source_url": "https://www.h-ka.de/fileadmin/Hochschule_Karlsruhe_HKA/Satzungen_Ordnungen/HKA_FK-IMM_GMCM_ZS_V5_2021-11-12.pdf", "confidence": "checked_once"},
-    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "01-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "CONFLICT: profile page says 01.03; new programme starts WS 2027/28", "source_url": "https://www.h-ka.de/en/geodata-science/content", "confidence": "checked_twice"}
+    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "12-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. The January 2026 application form of the earlier Geomatics program gives the earlier day for EU citizens.", "source_url": "https://www.h-ka.de/en/geodata-science/content", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 1500, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.h-ka.de/en/geodata-science/content", "confidence": "checked_twice"},
@@ -7471,6 +7482,20 @@
      "note": "Geodata Science how-to-apply page (/en/geodata-science/content) and Oct 2026 flyer say 15 July for all; the profile page says 15 September; the January 2026 Geomatics application PDF says 15 May, 15 June for EU citizens, 15 July for residents in Germany, and the 2021 statute also says 15 May for foreign nationals. Use 15 May as the safe date for non-EU and ask HKA; EU applicants may face 15 June."
     },
     {
+     "field": "deadlines.winter.eu",
+     "note": "The January 2026 application form of the earlier Geomatics program gives the earlier day for EU citizens.",
+     "options": [
+      {
+       "value": ["06-15"],
+       "source_url": null
+      },
+      {
+       "value": ["07-15"],
+       "source_url": "https://www.h-ka.de/en/geodata-science/content"
+      }
+     ]
+    },
+    {
      "field": "deadlines.summer.non_eu",
      "options": [
       {
@@ -7483,6 +7508,20 @@
       }
      ],
      "note": "The how-to-apply page, flyer and HKA portal page (/bewerben-fuer-master/bewerben) say 15 January; the profile page says 1 March; the January 2026 Geomatics application PDF and the 2021 statute say 15 November for non-EU (PDF: 15 December for EU citizens). Use 15 November as the safe date and ask HKA; summer 2027 is still the Geomatics program."
+    },
+    {
+     "field": "deadlines.summer.eu",
+     "note": "The January 2026 application form of the earlier Geomatics program gives the earlier day for EU citizens.",
+     "options": [
+      {
+       "value": ["12-15"],
+       "source_url": null
+      },
+      {
+       "value": ["01-15"],
+       "source_url": "https://www.h-ka.de/en/geodata-science/content"
+      }
+     ]
     }
    ],
    "old_data": {
@@ -9925,7 +9964,7 @@
      "options": [
       {
        "value": ["07-15"],
-       "source_url": "https://cs.rptu.de/en/studium/studiengaenge/bm-inf/how_to_apply.ma/"
+       "source_url": null
       },
       {
        "value": ["09-15"],
@@ -9939,7 +9978,7 @@
      "options": [
       {
        "value": ["01-15"],
-       "source_url": "https://cs.rptu.de/en/studium/studiengaenge/bm-inf/how_to_apply.ma/"
+       "source_url": null
       },
       {
        "value": ["03-15"],
@@ -10468,7 +10507,7 @@
    "last_checked": "2026-12-29",
    "deadlines": [
     {"intake": "winter", "group": "all", "limited_to": "other", "opens_md": null, "opens_date": null, "closes_md": "01-31", "closes_date": null, "basis": "expected", "start_term": null, "note": "Aptitude test for people without a university degree; opens mid-November of the previous year", "source_url": "https://fernstudium.rptu.de/en/distance-learning-programmes/technology-engineering-and-natural-sciences/software-engineering-for-embedded-systems", "confidence": "checked_twice"},
-    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "08-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "With a university degree; opens mid-May", "source_url": "https://fernstudium.rptu.de/en/distance-learning-programmes/technology-engineering-and-natural-sciences/software-engineering-for-embedded-systems", "confidence": "checked_twice"}
+    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. The international office of RPTU gives 15 July for distance programs; the program page gives 15 August.", "source_url": "https://fernstudium.rptu.de/en/distance-learning-programmes/technology-engineering-and-natural-sciences/software-engineering-for-embedded-systems", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 2550, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://fernstudium.rptu.de/en/distance-learning-programmes/technology-engineering-and-natural-sciences/software-engineering-for-embedded-systems", "confidence": "checked_twice"},
@@ -10509,7 +10548,22 @@
     "https://rptu.de/international/master/prospective-students/application-admission/application-deadlines"
    ],
    "notes": "English test minimum not stated on pages opened. Part-time distance programme. At least two years of relevant embedded-systems experience required after the degree. One-time thesis fee 720 EUR. Other RPTU pages differ: ISGS says 15 July for distance programmes, the general page 15 September for admission-free distance courses; the program page (15 August) is used.",
-   "conflicts": [],
+   "conflicts": [
+    {
+     "field": "deadlines.winter.all",
+     "note": "The international office of RPTU gives 15 July for distance programs; the program page gives 15 August.",
+     "options": [
+      {
+       "value": ["07-15"],
+       "source_url": null
+      },
+      {
+       "value": ["08-15"],
+       "source_url": "https://fernstudium.rptu.de/en/distance-learning-programmes/technology-engineering-and-natural-sciences/software-engineering-for-embedded-systems"
+      }
+     ]
+    }
+   ],
    "old_data": {
     "portal_name": "HISinOne (RPTU Mein Hochschulportal)",
     "daad_url": "https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/3841/",
@@ -10603,7 +10657,7 @@
      "options": [
       {
        "value": ["01-05"],
-       "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist?lidx=1"
+       "source_url": null
       },
       {
        "value": ["01-15"],
@@ -10701,7 +10755,7 @@
      "options": [
       {
        "value": ["01-05"],
-       "source_url": "https://www.fgeo.rwth-aachen.de/cms/geowissenschaften-und-geographie/Studium/Studiengaenge/Master-courses-of-study/Angewandte-Geowissenschaften/~cajo/Kurzprofil-des-Studiengangs/lidx/1/"
+       "source_url": null
       },
       {
        "value": ["01-15"],
@@ -10805,7 +10859,7 @@
      "options": [
       {
        "value": ["01-05"],
-       "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist?lidx=1"
+       "source_url": null
       },
       {
        "value": ["01-15"],
@@ -10906,7 +10960,7 @@
      "options": [
       {
        "value": ["01-05"],
-       "source_url": "https://www.informatik.rwth-aachen.de/go/id/bwpnil?lidx=1"
+       "source_url": null
       },
       {
        "value": ["01-15"],
@@ -17029,7 +17083,7 @@
      "options": [
       {
        "value": ["07-15"],
-       "source_url": "https://www.uni-trier.de/index.php?id=62798&L=2"
+       "source_url": null
       },
       {
        "value": ["09-15"],
@@ -17057,7 +17111,7 @@
      "options": [
       {
        "value": ["01-15"],
-       "source_url": "https://www.uni-trier.de/index.php?id=62798&L=2"
+       "source_url": null
       },
       {
        "value": ["03-15"],
@@ -17154,7 +17208,7 @@
      "options": [
       {
        "value": ["07-15"],
-       "source_url": "https://www.uni-trier.de/index.php?id=62798&L=2"
+       "source_url": null
       },
       {
        "value": ["09-15"],
@@ -17168,7 +17222,7 @@
      "options": [
       {
        "value": ["01-15"],
-       "source_url": "https://www.uni-trier.de/studium/beratung-service/service/fristen/termine/bewerbungsfristen-aktuelle"
+       "source_url": null
       },
       {
        "value": ["03-15"],
@@ -17467,7 +17521,8 @@
     {"group": "eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.thu.de/en/studies/before-studies/fees-scholarships/contributions-tuition-fees", "confidence": "checked_once"}
    ],
    "semester_contribution": [
-    {"group": "all", "amount_eur": 182, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "checked_twice"}
+    {"group": "all", "amount_eur": 182, "valid_from": null, "valid_to": "2027-summer", "note": null, "source_url": null, "confidence": "checked_twice"},
+    {"group": "all", "amount_eur": 192, "valid_from": "2027-winter", "valid_to": null, "note": "Announced for winter 2027/28.", "source_url": null, "confidence": "checked_once"}
    ],
    "application_fee": [
     {"group": "non_eu", "amount_eur": null, "valid_from": null, "valid_to": null, "note": "The old data said 0 EUR; no official page confirms it yet.", "source_url": null, "confidence": "not_confirmed"},
@@ -22072,7 +22127,7 @@
      "options": [
       {
        "value": ["03-30"],
-       "source_url": "https://www.uni-siegen.de/studium/master/quantum-science"
+       "source_url": null
       },
       {
        "value": ["03-31"],

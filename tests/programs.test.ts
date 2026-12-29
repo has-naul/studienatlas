@@ -71,9 +71,9 @@ describe('deadlines', () => {
   });
 
   it('leaves passed and later dates out of the deadline filter', () => {
-    expect(countWith({ deadlineBy: '2026-12-28' })).toBe(3); // no general date for non-EU: to be checked
-    expect(countWith({ deadlineBy: '2026-12-31' })).toBe(8);
-    expect(countWith({ deadlineBy: '2027-01-15' })).toBe(53);
+    expect(countWith({ deadlineBy: '2026-12-28' })).toBe(4); // no general date for non-EU: to be checked
+    expect(countWith({ deadlineBy: '2026-12-31' })).toBe(9);
+    expect(countWith({ deadlineBy: '2027-01-15' })).toBe(54);
   });
 });
 

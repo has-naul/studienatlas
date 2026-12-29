@@ -20,7 +20,7 @@ import { parseArgs } from 'node:util';
 import {
   CLOSING_TIMES, CONTRIBUTION_NOTES, FEE_NOTES, INTAKES, LIMITED, NEWER_CONTRIBUTION, REWORDED,
   SPLIT_BY_DEGREE, SRH_PROGRAMS, START_TERMS, UNSETTLED,
-  EARLIER_EU, LMU_PROGRAMS, SRH_MAYBE, TUITION_NOTES,
+  COMING_CONTRIBUTION, EARLIER_EU, EARLIER_FOR_ALL, LMU_PROGRAMS, SRH_MAYBE, TUITION_NOTES,
 } from './convert-decisions.mjs';
 
 const { values: args } = parseArgs({
@@ -198,6 +198,10 @@ function unsettledDeadlines(id, intake, group, resolution, first, second, confli
   ];
 }
 
+/** Days from one day of the year to the next time the other one comes. */
+const daysBetween = (from, to) =>
+  ((Date.parse(`2027-${to}`) - Date.parse(`2027-${from}`)) / 86_400_000 + 365) % 365;
+
 function mergeDeadlines(id, first, second, conflicts) {
   const result = [];
   for (const intake of INTAKE_NAMES) {
@@ -233,16 +237,21 @@ function mergeDeadlines(id, first, second, conflicts) {
       issues.eu.push(...issues.non_eu.map((c) => ({ ...c, field: c.field.replace('non_eu', 'eu') })));
     }
     const earlier = EARLIER_EU[`${id} ${intake}`];
-    if (earlier) {
+    for (const group of earlier ? GROUPS : []) {
+      if (group === 'non_eu' && !EARLIER_FOR_ALL.includes(`${id} ${intake}`)) continue;
       const [day, later, why] = earlier;
-      const i = found.eu.findIndex((d) => d.closes_md === later && !d.limited_to);
-      if (i < 0) throw new Error(`${id} ${intake}: no EU deadline on ${later}`);
-      issues.eu.push({
-        field: `deadlines.${intake}.eu`, note: why,
-        options: [day, later].map((value) => ({ value: [value], source_url: found.eu[i].source_url })),
+      const i = found[group].findIndex((d) => d.closes_md === later && !d.limited_to);
+      if (i < 0) throw new Error(`${id} ${intake}: no ${group} deadline on ${later}`);
+      const before = found[group][i];
+      // The page with the earlier day is named in the note; its address was not recorded.
+      issues[group].push({
+        field: `deadlines.${intake}.${group}`, note: why,
+        options: [{ value: [day], source_url: null }, { value: [later], source_url: before.source_url }],
       });
-      found.eu[i] = {
-        ...found.eu[i], closes_md: day, closes_date: null, basis: 'expected', start_term: null,
+      const opensAfterwards = before.opens_md && daysBetween(before.opens_md, day) > 270;
+      found[group][i] = {
+        ...before, closes_md: day, closes_date: null, basis: 'expected', start_term: null,
+        ...(opensAfterwards && { opens_md: null, opens_date: null }),
         note: `Official pages disagree. ${why}`, confidence: 'checked_once',
       };
     }
@@ -491,7 +500,15 @@ function buildProgram(first, second, old) {
 
   const deadlines = mergeDeadlines(id, first.deadlines, second.deadlines, conflicts);
   const tuition = mergeTuition(first, second, old, conflicts);
-  const semester_contribution = mergeContribution(first, second, conflicts);
+  let semester_contribution = mergeContribution(first, second, conflicts);
+  const coming = COMING_CONTRIBUTION[id];
+  if (coming) {
+    const [now] = semester_contribution;
+    semester_contribution = [
+      { ...now, valid_to: '2027-summer' },
+      { ...now, amount_eur: coming, valid_from: '2027-winter', valid_to: null, confidence: 'checked_once', note: 'Announced for winter 2027/28.' },
+    ];
+  }
   const applicationFee = rated('application_fee_eur');
 
   const chosen = categories.get(id);

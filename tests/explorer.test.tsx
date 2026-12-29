@@ -140,7 +140,7 @@ describe('filters', () => {
     fireEvent.change(screen.getByLabelText('Known deadline on or before'), {
       target: { value: '2026-12-31' },
     });
-    expect(count()).toBe(8);
+    expect(count()).toBe(9);
     expect(window.location.search).toBe('?deadline=2026-12-31');
   });
 

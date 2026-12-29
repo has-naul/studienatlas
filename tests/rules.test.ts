@@ -371,8 +371,8 @@ describe('all 283 programs', () => {
       for (const p of programsFor({ group, intake: 'all' }, DEC_29)) out[p.next.label] = (out[p.next.label] ?? 0) + 1;
       return out;
     };
-    expect(labels('non_eu')).toEqual({ open_now: 61, opens_later: 111, closing_only: 81, closed: 15, no_date: 15 });
-    expect(labels('eu')).toEqual({ open_now: 76, opens_later: 92, closing_only: 88, closed: 12, no_date: 15 });
+    expect(labels('non_eu')).toEqual({ open_now: 61, opens_later: 111, closing_only: 80, closed: 15, no_date: 16 });
+    expect(labels('eu')).toEqual({ open_now: 76, opens_later: 92, closing_only: 87, closed: 12, no_date: 16 });
   });
 
   it('keeps every program id of the old app', () => {
