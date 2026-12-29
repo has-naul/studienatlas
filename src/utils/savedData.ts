@@ -8,7 +8,10 @@ export const STORAGE_PREFIX = 'studienatlas-react:';
 const DAMAGED = 'damaged:';
 const DAMAGED_SLOTS = ['', ':2', ':3'];
 
-/** Tells the page to read its saved data again. */
+// When each part of a value was last changed, so that two open tabs can agree on the newest.
+const EDITED = 'edited:';
+
+/** Tells the page to read its saved data again. The detail lists the keys. */
 export const RELOAD_EVENT = 'studienatlas:reload-saved-data';
 /** Reports a problem. The detail is a SavedDataProblem. */
 export const PROBLEM_EVENT = 'studienatlas:saved-data-problem';
@@ -197,58 +200,174 @@ function report(problem: SavedDataProblem) {
   window.dispatchEvent(new CustomEvent(PROBLEM_EVENT, { detail: problem }));
 }
 
+/** When each part of a value was last changed. '' stands for all parts. */
+export type EditTimes = Map<string, number>;
+
+export function readEditTimes(key: SavedKey): EditTimes {
+  try {
+    const saved: unknown = JSON.parse(getRaw(EDITED + key) ?? '{}');
+    if (!isObject(saved)) return new Map();
+    return new Map(Object.entries(saved).filter((e): e is [string, number] => Number.isFinite(e[1])));
+  } catch {
+    return new Map();
+  }
+}
+
+const timeOf = (times: EditTimes, id: string) => Math.max(times.get(id) ?? 0, times.get('') ?? 0);
+
+/** Notes by program, answers by field, lists by entry. Any other value is one part. */
+function partsOf(value: unknown): Map<string, unknown> {
+  if (value === undefined) return new Map();
+  if (Array.isArray(value)) return new Map(value.map((id) => [String(id), true]));
+  return new Map(isObject(value) ? Object.entries(value) : [['', value]]);
+}
+
+/** Notes the time for every part that differs between two values. */
+export function markEdits(times: EditTimes, known: EditTimes, before: unknown, after: unknown) {
+  const [old, now] = [partsOf(before), partsOf(after)];
+  for (const id of new Set([...old.keys(), ...now.keys()])) {
+    if (old.has(id) && now.has(id) && old.get(id) === now.get(id)) continue;
+    // Later than any time known, even if the clock was changed. The fraction avoids a draw
+    // between two tabs.
+    const last = Math.max(timeOf(times, id), timeOf(known, id));
+    times.set(id, Math.max(Date.now(), last + 1) + Math.random());
+  }
+}
+
+/**
+ * Puts this tab's changes on top of the saved value, except where the saved one is newer.
+ * Changes that are out of date are removed from `mine`. Returns the times for the result.
+ */
+export function mergeEdits<T>(mine: { value: T; times: EditTimes }, saved: T, savedTimes: EditTimes) {
+  const own = partsOf(mine.value);
+  const parts = partsOf(saved);
+  const times = new Map(savedTimes);
+  for (const [id, time] of mine.times) {
+    if (time < timeOf(savedTimes, id)) {
+      mine.times.delete(id);
+      continue;
+    }
+    times.set(id, time);
+    if (own.has(id)) parts.set(id, own.get(id));
+    else parts.delete(id);
+  }
+  const value = Array.isArray(saved)
+    ? [...parts.keys()]
+    : isObject(saved) ? Object.fromEntries(parts) : parts.get('');
+  return { value: value as T, times };
+}
+
+/** False when the browser blocks reading, or when nothing under the key can be understood. */
+export function canRead(key: SavedKey): boolean {
+  try {
+    const s = storage();
+    if (!s) return false;
+    const { value, skipped } = clean(key, s.getItem(STORAGE_PREFIX + key));
+    return value !== undefined || skipped === 0;
+  } catch {
+    return false;
+  }
+}
+
+type SetRaw = (name: string, raw: string | null) => boolean;
+
+/** Runs writes that belong together. If one fails, everything is put back as it was. */
+function allOrNothing(write: (set: SetRaw) => boolean): boolean {
+  const before = new Map<string, string | null>();
+  const set: SetRaw = (name, raw) => {
+    const now = getRaw(name);
+    if (!before.has(name)) before.set(name, now);
+    if (now === raw) return true;
+    return raw === null ? removeRaw(name) : setRaw(name, raw);
+  };
+  if (write(set)) return true;
+  // Twice, because one value may only fit again after another one has shrunk. Nothing is removed
+  // to make room: if the browser refuses to write, what is there now must stay.
+  for (let round = 0; round < 2; round++) for (const [name, raw] of before) set(name, raw);
+  return false;
+}
+
 /** Copies damaged content to a key of its own. */
-function keepDamaged(key: SavedKey, raw: string): boolean {
+function keepDamaged(key: SavedKey, raw: string, set: SetRaw): boolean {
   const free = DAMAGED_SLOTS.map((slot) => DAMAGED + key + slot).find((name) => {
     const copy = getRaw(name);
     return copy === null || copy === raw;
   });
   const name = free ?? DAMAGED + key + DAMAGED_SLOTS[DAMAGED_SLOTS.length - 1];
-  if (setRaw(name, raw)) return true;
-  // There may be no room for both. Move it instead, and put it back if that fails too.
-  removeRaw(key);
-  if (setRaw(name, raw)) return true;
-  setRaw(key, raw);
-  return false;
+  if (set(name, raw)) return true;
+  // There may be no room for both. Move it instead, but only if no part of it can be read and
+  // the browser still accepts writes, so that it can be put back.
+  if (clean(key, raw).value !== undefined || !setRaw(key, raw)) return false;
+  return set(key, null) && set(name, raw);
 }
 
-/** Saves a value. Damaged content is never overwritten before a copy of it is kept. */
-export function writeSaved(key: SavedKey, value: unknown): boolean {
+type WriteResult = 'saved' | 'damaged' | 'not-saved';
+
+/** Writes a value with its times. Damaged content is never overwritten before a copy is kept. */
+function put(key: SavedKey, value: unknown, times: EditTimes, set: SetRaw): WriteResult {
   const next = JSON.stringify(value);
   const raw = getRaw(key);
-  if (raw === next) return true;
-  if (raw !== null && clean(key, raw).skipped > 0) {
-    if (!keepDamaged(key, raw)) {
-      report('not-saved');
-      return false;
-    }
-    report('damaged');
-  }
-  const saved = setRaw(key, next);
-  if (!saved) report('not-saved');
+  const damaged = raw !== null && raw !== next && clean(key, raw).skipped > 0;
+  if (damaged && !keepDamaged(key, raw, set)) return 'not-saved';
+  const setTimes = () =>
+    times.size === 0 || set(EDITED + key, JSON.stringify(Object.fromEntries(times)));
+  // The times go first, so that no other tab sees the new value with old times. If there is no
+  // room for them, a shorter value may make it.
+  const saved = setTimes() ? set(key, next) : set(key, next) && setTimes();
+  if (!saved) return 'not-saved';
+  return damaged ? 'damaged' : 'saved';
+}
+
+/** The newest values that the browser did not save. The backup needs them. */
+const unsaved = new Map<SavedKey, unknown>();
+export const hasUnsaved = () => unsaved.size > 0;
+
+/** The newest value under a key, also when the browser could not save it. */
+export function readCurrent<K extends SavedKey>(key: K): SavedValues[K] | undefined {
+  return unsaved.has(key) ? (unsaved.get(key) as SavedValues[K]) : readSaved(key);
+}
+
+/** Saves a value. If that fails, what was saved before stays as it was. */
+export function writeSaved(key: SavedKey, value: unknown, times: EditTimes = new Map()): boolean {
+  let result: WriteResult = 'saved';
+  const saved = allOrNothing((set) => (result = put(key, value, times, set)) !== 'not-saved');
+  if (saved) unsaved.delete(key);
+  else unsaved.set(key, value);
+  if (result !== 'saved') report(result);
   return saved;
+}
+
+function reload(keys: SavedKey[]) {
+  for (const key of keys) unsaved.delete(key);
+  window.dispatchEvent(new CustomEvent(RELOAD_EVENT, { detail: keys }));
 }
 
 /** Saves several values, or none of them if one cannot be saved. */
 export function writeAllSaved(values: { [K in SavedKey]?: SavedValues[K] }): boolean {
-  const before = new Map<SavedKey, string | null>();
-  for (const [key, value] of Object.entries(values) as [SavedKey, unknown][]) {
-    if (value === undefined) continue;
-    before.set(key, getRaw(key));
-    if (writeSaved(key, value)) continue;
-    // Free the room first, so that the old values fit again.
-    for (const changed of before.keys()) removeRaw(changed);
-    for (const [changed, raw] of before) if (raw !== null) setRaw(changed, raw);
-    return false;
-  }
-  window.dispatchEvent(new Event(RELOAD_EVENT));
-  return true;
+  const keys = SAVED_KEYS.filter((key) => values[key] !== undefined);
+  const results: WriteResult[] = [];
+  const saved = allOrNothing((set) =>
+    keys.every((key) => {
+      const times = readEditTimes(key);
+      markEdits(times, times, readSaved(key), values[key]);
+      results.push(put(key, values[key], times, set));
+      return results[results.length - 1] !== 'not-saved';
+    })
+  );
+  if (!saved) report('not-saved');
+  else if (results.includes('damaged')) report('damaged');
+  if (saved) reload(keys);
+  return saved;
 }
 
 /** Deletes everything this site saved, and nothing else. */
 export function clearSaved(): boolean {
-  const done = storage() !== null && savedNames().map(removeRaw).every(Boolean);
-  window.dispatchEvent(new Event(RELOAD_EVENT));
+  // The times go first. Another tab that hears of a deleted value while its times are still there
+  // would take it for a mistake and put it back.
+  const isTime = (name: string) => name.startsWith(EDITED);
+  const names = savedNames().sort((a, b) => Number(isTime(b)) - Number(isTime(a)));
+  const done = storage() !== null && names.map(removeRaw).every(Boolean);
+  reload(SAVED_KEYS);
   return done;
 }
 

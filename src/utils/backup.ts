@@ -1,7 +1,7 @@
 import type { StudentProfile } from '../types';
 import { triggerDownload } from './download';
 import {
-  cleanApplicantGroup, cleanNotes, cleanProfile, cleanShortlist, readDamaged, readSaved,
+  cleanApplicantGroup, cleanNotes, cleanProfile, cleanShortlist, readCurrent, readDamaged,
   type ApplicantGroup, type Cleaned, type Notes,
 } from './savedData';
 
@@ -25,19 +25,25 @@ export interface Backup {
   applicantGroup?: ApplicantGroup;
   /** Damaged parts that were left out. */
   skipped: number;
+  /** The parts that the file has, but that are unreadable. */
+  unreadable?: string[];
+  /** The profile is there, but some of its answers are unreadable. */
+  profileGaps?: boolean;
 }
 
 export type ParsedBackup = { backup: Backup } | { error: string };
 
+// A key in a file can be anything, also the name of something that every object has.
+const noteOf = (notes: Notes, id: string) => (Object.hasOwn(notes, id) ? notes[id] : undefined);
 export const hasText = (note: string | undefined) => Boolean(note?.trim());
 export const countNotes = (notes: Notes = {}) => Object.values(notes).filter(hasText).length;
 
 export const readSavedWork = (): SavedWork => ({
-  shortlist: readSaved('shortlist') ?? [],
-  notes: readSaved('notes') ?? {},
+  shortlist: readCurrent('shortlist') ?? [],
+  notes: readCurrent('notes') ?? {},
 });
 
-/** Downloads the given work together with the profile and the group saved in this browser. */
+/** Downloads the given work together with the current profile and group, saved or not. */
 export function downloadBackupFile(work: SavedWork = readSavedWork()) {
   const damaged = readDamaged();
   const json = JSON.stringify(
@@ -46,8 +52,8 @@ export function downloadBackupFile(work: SavedWork = readSavedWork()) {
       formatVersion: FORMAT_VERSION,
       exportedAt: new Date().toISOString(),
       ...work,
-      profile: readSaved('profile'),
-      applicantGroup: readSaved('applicantGroup'),
+      profile: readCurrent('profile'),
+      applicantGroup: readCurrent('applicantGroup'),
       damaged: Object.keys(damaged).length > 0 ? damaged : undefined,
     },
     null,
@@ -77,16 +83,25 @@ export function parseBackup(text: string): ParsedBackup {
   }
 
   let skipped = 0;
-  const part = <T>(value: unknown, clean: (x: unknown) => Cleaned<T>): T | undefined => {
+  const unreadable: string[] = [];
+  const part = <T>(name: string, value: unknown, clean: (x: unknown) => Cleaned<T>): T | undefined => {
     if (value === undefined || value === null) return undefined;
     const result = clean(value);
     skipped += result.skipped;
-    return result.value;
+    // When every entry is damaged, what is left looks empty. It must not replace good data.
+    const nothingLeft =
+      result.value === undefined ||
+      (typeof result.value === 'object' && Object.keys(result.value as object).length === 0);
+    if (result.skipped === 0 || !nothingLeft) return result.value;
+    unreadable.push(name);
+    return undefined;
   };
-  const shortlist = part(file.shortlist, cleanShortlist);
-  const notes = part(file.notes, cleanNotes);
-  const profile = part(file.profile, cleanProfile);
-  const applicantGroup = part(file.applicantGroup, cleanApplicantGroup);
+  const shortlist = part('shortlist', file.shortlist, cleanShortlist);
+  const notes = part('notes', file.notes, cleanNotes);
+  const beforeProfile = skipped;
+  const profile = part('profile', file.profile, cleanProfile);
+  const profileGaps = profile !== undefined && skipped > beforeProfile;
+  const applicantGroup = part('applicant group', file.applicantGroup, cleanApplicantGroup);
   if (!shortlist && !notes) {
     return { error: 'This backup is damaged. It has no list and no notes that we can read.' };
   }
@@ -95,6 +110,8 @@ export function parseBackup(text: string): ParsedBackup {
     backup: {
       exportedAt: date && !Number.isNaN(date.getTime()) ? date : null,
       shortlist, notes, profile, applicantGroup, skipped,
+      unreadable: unreadable.length > 0 ? unreadable : undefined,
+      profileGaps: profileGaps || undefined,
     },
   };
 }
@@ -104,7 +121,7 @@ export function planRestore(current: SavedWork, backup: Backup) {
   const inFile = new Set(backup.shortlist);
   const here = new Set(current.shortlist);
   const fileNotes = Object.entries(backup.notes ?? {}).filter(([, text]) => hasText(text));
-  const newNotes = fileNotes.filter(([id]) => !hasText(current.notes[id]));
+  const newNotes = fileNotes.filter(([id]) => !hasText(noteOf(current.notes, id)));
   const newPrograms = [...inFile].filter((id) => !here.has(id));
 
   return {
@@ -117,13 +134,13 @@ export function planRestore(current: SavedWork, backup: Backup) {
     newNotes: newNotes.length,
     /** Notes that differ. Adding keeps the current ones. */
     differentNotes: fileNotes.filter(
-      ([id, text]) => hasText(current.notes[id]) && current.notes[id] !== text
+      ([id, text]) => hasText(noteOf(current.notes, id)) && noteOf(current.notes, id) !== text
     ).length,
     /** What "Replace" would delete. */
     lostPrograms: backup.shortlist ? current.shortlist.filter((id) => !inFile.has(id)).length : 0,
     lostNotes: backup.notes
       ? Object.entries(current.notes).filter(
-          ([id, text]) => hasText(text) && backup.notes![id] !== text
+          ([id, text]) => hasText(text) && noteOf(backup.notes!, id) !== text
         ).length
       : 0,
   };

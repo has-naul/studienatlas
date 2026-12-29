@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
-import type { ChangeEvent } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ChangeEvent, SetStateAction } from 'react';
 import {
   MAX_BACKUP_BYTES, amount, downloadBackupFile, parseBackup, planRestore, type ParsedBackup,
 } from '../utils/backup';
 import {
-  RELOAD_EVENT, STORAGE_PREFIX, clearSaved, readSaved, writeAllSaved, writeSaved, type Notes,
-  type SavedKey,
+  RELOAD_EVENT, STORAGE_PREFIX, canRead, clearSaved, markEdits, mergeEdits, readCurrent,
+  readEditTimes, readSaved, writeAllSaved, writeSaved, type EditTimes, type Notes, type SavedKey,
 } from '../utils/savedData';
 
 function load<T>(key: SavedKey, fallback: T | (() => T)): T {
@@ -16,37 +16,78 @@ function load<T>(key: SavedKey, fallback: T | (() => T)): T {
   return isObject ? { ...standard, ...saved } : saved;
 }
 
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
 /**
  * State that is read from this browser on load and written back on every change.
  * It also follows changes made by a restore, by "Clear my data", or in another tab.
+ * When two tabs change the same data, the newest change of each part stays.
  */
 export function useSavedState<T>(key: SavedKey, fallback: T | (() => T)) {
-  const state = useState<T>(() => load(key, fallback));
-  const [value, setValue] = state;
+  const [value, setValue] = useState<T>(() => load(key, fallback));
+  // `times` holds only the changes made in this tab.
+  const latest = useRef({ value, times: new Map() as EditTimes, saved: false });
   const fallbackRef = useRef(fallback);
   fallbackRef.current = fallback;
 
-  useEffect(() => {
-    writeSaved(key, value);
-  }, [key, value]);
+  const show = useCallback((next: T) => {
+    if (same(latest.current.value, next)) return;
+    latest.current.value = next;
+    setValue(next);
+  }, []);
+
+  /** Brings this tab and the saved data together, after a change here or in another tab. */
+  const sync = useCallback((change?: { to: T }) => {
+    const mine = latest.current;
+    const savedTimes = readEditTimes(key);
+    // Another tab deleted everything.
+    if (mine.saved && savedTimes.size === 0 && canRead(key)) mine.times.clear();
+    const edited = { value: change ? change.to : mine.value, times: mine.times };
+    if (change) markEdits(mine.times, savedTimes, mine.value, change.to);
+    const found = canRead(key) ? load(key, fallbackRef.current) : edited.value;
+    const merged = mergeEdits(edited, found, savedTimes);
+    show(merged.value);
+    // Without a change here, write only if another tab removed something newer.
+    if (change || !same(merged.value, found)) {
+      mine.saved = writeSaved(key, merged.value, merged.times) && merged.times.size > 0;
+    }
+  }, [key, show]);
+
+  const update = useCallback((action: SetStateAction<T>) => {
+    const before = latest.current.value;
+    sync({ to: action instanceof Function ? action(before) : action });
+  }, [sync]);
 
   useEffect(() => {
-    const reload = () => {
-      const next = load(key, fallbackRef.current);
-      setValue((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+    sync({ to: latest.current.value }); // repairs what is saved
+
+    const onReload = (e: Event) => {
+      if (!(e as CustomEvent<SavedKey[]>).detail.includes(key)) return;
+      latest.current.times.clear();
+      show(load(key, fallbackRef.current));
+      const times = readEditTimes(key);
+      // After "Clear my data", older changes in other tabs must not come back.
+      if (times.size === 0) times.set('', Date.now());
+      latest.current.saved = writeSaved(key, latest.current.value, times);
     };
     const onStorage = (e: StorageEvent) => {
-      if (e.key === null || e.key === STORAGE_PREFIX + key) reload();
+      if (e.key === null || e.key === STORAGE_PREFIX + key) sync();
     };
-    window.addEventListener(RELOAD_EVENT, reload);
+    // A page that comes back with the Back button has missed the changes of other tabs.
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) sync();
+    };
+    window.addEventListener(RELOAD_EVENT, onReload);
     window.addEventListener('storage', onStorage);
+    window.addEventListener('pageshow', onPageShow);
     return () => {
-      window.removeEventListener(RELOAD_EVENT, reload);
+      window.removeEventListener(RELOAD_EVENT, onReload);
       window.removeEventListener('storage', onStorage);
+      window.removeEventListener('pageshow', onPageShow);
     };
-  }, [key, setValue]);
+  }, [key, show, sync]);
 
-  return state;
+  return [value, update] as const;
 }
 
 interface BackupOptions {
@@ -91,7 +132,15 @@ export function useBackup({ shortlistIds, notes, showToast }: BackupOptions) {
     const plan = planRestore(current, backup);
     const { shortlist, notes: fileNotes, profile, applicantGroup } = backup;
     const saved = writeAllSaved(
-      mode === 'add' ? plan.added : { shortlist, notes: fileNotes, profile, applicantGroup }
+      mode === 'add'
+        ? plan.added
+        : {
+            shortlist,
+            notes: fileNotes,
+            // An answer that is missing or damaged in the file keeps its current value.
+            profile: profile && { ...readCurrent('profile'), ...profile },
+            applicantGroup,
+          }
     );
     if (!saved) return false;
     setChosenFile(null);

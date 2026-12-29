@@ -44,6 +44,7 @@ export function RestoreDialog({ file, current, onRestore, onCancel }: RestoreDia
     backup.profile && 'your profile',
     backup.applicantGroup && 'your applicant group',
   ].filter(Boolean).join(' and ');
+  const unreadable = backup.unreadable ?? [];
   const nothingToAdd = plan.newPrograms === 0 && plan.newNotes === 0;
   const lost = [
     plan.lostPrograms > 0 && amount(plan.lostPrograms, 'saved program'),
@@ -136,6 +137,10 @@ export function RestoreDialog({ file, current, onRestore, onCancel }: RestoreDia
             'No saved program or note is deleted.'
           )}
           {settings && ` It also replaces ${settings}.`}
+          {unreadable.length > 0 &&
+            ` The ${new Intl.ListFormat('en-GB').format(unreadable)} in the file ${unreadable.length === 1 && unreadable[0] !== 'notes' ? 'is' : 'are'} damaged. Replace keeps yours.`}
+          {backup.profileGaps &&
+            ' Some profile answers in the file are damaged. Replace keeps your current answers for them.'}
         </li>
       </ul>
       {failed && (

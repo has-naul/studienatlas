@@ -1,7 +1,8 @@
 import { Component, useState } from 'react';
 import type { ReactNode } from 'react';
+import { useSavedTheme } from '../hooks/useTheme';
 import { downloadBackupFile, readSavedWork } from '../utils/backup';
-import { clearSaved } from '../utils/savedData';
+import { clearSaved, hasUnsaved } from '../utils/savedData';
 import { ClearDataDialog } from './ClearDataDialog';
 import { buttonClass } from './Dialog';
 
@@ -12,6 +13,7 @@ interface ErrorScreenProps {
 
 // This screen must work when the rest of the site does not. Do not import the program data here.
 export function ErrorScreen({ error, onReload = () => window.location.reload() }: ErrorScreenProps) {
+  useSavedTheme();
   const [message, setMessage] = useState('');
   const [clearOpen, setClearOpen] = useState(false);
 
@@ -46,6 +48,11 @@ export function ErrorScreen({ error, onReload = () => window.location.reload() }
         <h1 className="font-editorial mt-1 text-3xl font-extrabold">Something went wrong</h1>
         <div className="mt-3 space-y-2 text-sm leading-relaxed text-[#545270] dark:text-[#C3CFDF]">
           <p>The page could not open. Your saved data has not been deleted.</p>
+          {hasUnsaved() && (
+            <p className="font-bold">
+              Some of your changes are not saved. Download your data before you reload.
+            </p>
+          )}
           <p>
             First, reload the page. If you see this message again, download your saved data and then
             clear it. The page will start fresh.
