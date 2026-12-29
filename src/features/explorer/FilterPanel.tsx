@@ -1,8 +1,7 @@
 import { ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
-import type { Category } from '../../data/schema';
 import { NEEDS_CHECKING, UNKNOWN } from '../../rules/text';
 import type { FilterState } from '../../types';
-import { feeBands, tuitionBands } from '../../utils/programs';
+import { CATEGORIES, feeBands, tuitionBands } from '../../utils/programs';
 import { MultiSelectFilter } from './MultiSelectFilter';
 
 const routes = [
@@ -17,19 +16,6 @@ const routes = [
 const needsChecking = { value: 'unknown', label: NEEDS_CHECKING };
 
 const unknown = { value: 'unknown', label: UNKNOWN };
-
-const categories: Category[] = [
-  'Computer Science',
-  'Artificial Intelligence and Machine Learning',
-  'Data Science and Analytics',
-  'Cybersecurity',
-  'Software Engineering and Web',
-  'Information Systems and Business Informatics',
-  'Human-Computer Interaction, Media and Games',
-  'Computer Engineering and Embedded Systems',
-  'Robotics and Autonomous Systems',
-  'Bio-, Health and Geoinformatics',
-];
 
 interface FilterPanelProps {
   filters: FilterState;
@@ -113,7 +99,7 @@ export function FilterPanel({
             placeholder="All subjects"
             className={inputClass}
             options={[
-              ...categories.map((value) => ({ value, label: value })),
+              ...CATEGORIES.map((value) => ({ value, label: value })),
               { value: 'none', label: 'Other or related subject' },
             ]}
             value={filters.category}

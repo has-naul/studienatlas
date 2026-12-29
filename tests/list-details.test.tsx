@@ -60,12 +60,12 @@ describe('open programs first', () => {
 
   it('hides closed programs, says how many, and shows them on request', async () => {
     const { user } = openApp();
-    expect(document.querySelector('main')!.textContent).toContain('12 closed programs are hidden');
-    await user.click(button('Show closed (12)'));
+    expect(document.querySelector('main')!.textContent).toContain('13 closed programs are hidden');
+    await user.click(button('Show closed (13)'));
     expect(count()).toBe(283);
     expect(window.location.search).toBe('?closed=show');
-    await user.click(button('Hide closed (12)'));
-    expect(count()).toBe(271);
+    await user.click(button('Hide closed (13)'));
+    expect(count()).toBe(270);
     expect(window.location.search).toBe('');
   });
 

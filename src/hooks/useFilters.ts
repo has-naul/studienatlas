@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ActiveTab, FilterState } from '../types';
-import { tuitionBands } from '../utils/programs';
+import { CATEGORIES, tuitionBands } from '../utils/programs';
 import { linkedProgramId } from '../utils/programLink';
 
 export const DEFAULT_FILTERS: FilterState = {
@@ -20,6 +20,9 @@ export const DEFAULT_FILTERS: FilterState = {
   deadlineBy: '',
 };
 
+const isDate = (value: string | null) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(value ?? '') && !Number.isNaN(Date.parse(value!));
+
 function readInitialFilters(): FilterState {
   const p = new URLSearchParams(window.location.search);
   const intake = p.getAll('intake').filter((value) => value === 'winter' || value === 'summer');
@@ -33,7 +36,7 @@ function readInitialFilters(): FilterState {
   return {
     query: p.get('q') ?? '',
     showClosed: p.get('closed') === 'show',
-    category: [...new Set(p.getAll('category').filter(Boolean))],
+    category: [...new Set(p.getAll('category').filter((c) => c === 'none' || CATEGORIES.some((known) => known === c)))],
     intake: [...new Set(intake)],
     route: [...new Set(p.getAll('route').filter(Boolean))],
     restricted: [...new Set(p.getAll('restricted').filter(Boolean))],
@@ -44,7 +47,7 @@ function readInitialFilters(): FilterState {
     fee: [...new Set(p.getAll('fee').filter(Boolean))],
     ielts: [...new Set(p.getAll('ielts').filter(Boolean))],
     gre: [...new Set(p.getAll('gre').filter(Boolean))],
-    deadlineBy: p.get('deadline') ?? '',
+    deadlineBy: isDate(p.get('deadline')) ? p.get('deadline')! : '',
   };
 }
 

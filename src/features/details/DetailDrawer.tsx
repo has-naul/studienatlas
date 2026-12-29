@@ -3,6 +3,7 @@ import { ProgramName } from '../../components/ProgramName';
 import { NEEDS_CHECKING, UNKNOWN, confidenceText } from '../../rules/text';
 import { Bookmark, ExternalLink, Flag, Link, Mail, Pencil, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
+import { trapTab } from '../../hooks/useDialogKeys';
 import { DeadlineSchedule, DeadlineText } from '../deadlines/DeadlineText';
 import { DetailsTuition, FeeDetails } from '../fees/Tuition';
 import { SourcesAndLanguage } from './SourcesAndLanguage';
@@ -87,6 +88,7 @@ export function DetailDrawer({
       <div
         ref={panelRef}
         tabIndex={-1}
+        onKeyDown={(e) => panelRef.current && trapTab(panelRef.current, e)}
         className="flex h-full w-full max-w-2xl flex-col overflow-y-auto focus:outline-none border-l border-[#E2E7F0] bg-white p-6 shadow-2xl dark:border-[#263549] dark:bg-[#151F2E]"
         onClick={(e) => e.stopPropagation()}
       >

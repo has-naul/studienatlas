@@ -73,7 +73,11 @@ describe('one-time dates', () => {
   it('expects no date if the usual day is not known', () => {
     const once = { ...extended, later_years_md: null };
     expect(next([once], '2027-01-31T12:00:00Z').deadline?.closesOn).toBe('2027-01-31');
-    expect(next([once], '2027-02-01T12:00:00Z')).toMatchObject({ label: 'no_date', deadline: null });
+    expect(next([once], '2027-02-01T12:00:00Z')).toMatchObject({
+      label: 'closed', closedTerms: ['2027-summer'], deadline: null, closedOn: '2027-01-31',
+    });
+    // Once the start has begun, nothing is closed: the next round is only not published.
+    expect(next([once], '2027-04-01T12:00:00Z')).toMatchObject({ label: 'no_date', reason: 'unpublished', closedOn: '2027-01-31' });
   });
 });
 
@@ -367,7 +371,7 @@ describe('all 283 programs', () => {
             }
           }
           const { deadline: shown, label } = p.next;
-          expect(label === 'no_date' || p.next.replaced, p.id).toBe(shown === null);
+          expect(label === 'no_date' || p.next.replaced || p.next.closedOn !== null, p.id).toBe(shown === null);
           expect(p.deadline).toBe(shown?.closesOn ?? null);
           if (!shown) continue;
           expect(['all', group]).toContain(shown.record.group);
@@ -399,8 +403,8 @@ describe('all 283 programs', () => {
       for (const p of programsFor({ group, intake: 'all' }, DEC_29)) out[p.next.label] = (out[p.next.label] ?? 0) + 1;
       return out;
     };
-    expect(labels('non_eu')).toEqual({ open_now: 61, opens_later: 111, closing_only: 80, closed: 14, no_date: 17 });
-    expect(labels('eu')).toEqual({ open_now: 76, opens_later: 92, closing_only: 87, closed: 11, no_date: 17 });
+    expect(labels('non_eu')).toEqual({ open_now: 61, opens_later: 111, closing_only: 80, closed: 15, no_date: 16 });
+    expect(labels('eu')).toEqual({ open_now: 76, opens_later: 92, closing_only: 87, closed: 12, no_date: 16 });
   });
 
   it('keeps every program id of the old app', () => {

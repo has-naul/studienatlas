@@ -7,8 +7,8 @@ import {
 describe('explorer list', () => {
   it('opens on 25 of 283 programs, open ones first and closed ones hidden', () => {
     openApp();
-    expect(summary()).toBe('Showing 1–25 of 271 programs');
-    expect(document.body.textContent).toContain('12 closed programs are hidden Show closed (12)');
+    expect(summary()).toBe('Showing 1–25 of 270 programs');
+    expect(document.body.textContent).toContain('13 closed programs are hidden Show closed (13)');
     expect(rows()).toHaveLength(25);
     expect(rows().every((row) => row.textContent!.includes('Open now'))).toBe(true);
   });
@@ -76,7 +76,7 @@ describe('search', () => {
     expect(screen.getByText('No programs match your current filters')).toBeTruthy();
     expect(button('Export CSV')).toHaveProperty('disabled', true);
     await user.click(button('Reset filters'));
-    expect(count()).toBe(271);
+    expect(count()).toBe(270);
     expect(box()).toHaveProperty('value', '');
   });
 });
@@ -85,12 +85,12 @@ describe('filters', () => {
   it.each([
     ['Application route', 'Uni-assist', 71, 73, 'route=Uni-assist'],
     ['Admission restriction', 'NC (Restricted)', 71, 75, 'restricted=NC'],
-    ['VPD required', 'Conditional', 39, 40, 'vpd=Conditional'],
+    ['VPD required', 'Conditional', 38, 40, 'vpd=Conditional'],
     ['Exam / interview', 'Test + Interview', 17, 18, 'exam=Test+%2B+Interview'],
     ['City', 'Berlin', 13, 13, 'city=Berlin'],
-    ['Annual tuition / fees', '€0 per year', 155, 160, 'tuitionBand=0'],
+    ['Annual tuition / fees', '€0 per year', 154, 160, 'tuitionBand=0'],
     ['Application fee', 'Free (€0)', 30, 32, 'fee=0'],
-    ['IELTS requirement', '6.0 or lower', 135, 143, 'ielts=6'],
+    ['IELTS requirement', '6.0 or lower', 134, 143, 'ielts=6'],
     ['GRE requirement', 'Conditional', 46, 46, 'gre=Conditional'],
   ])('%s: %s', async (label, option, notClosed, all, query) => {
     const { user } = openApp();
@@ -100,7 +100,7 @@ describe('filters', () => {
     if (notClosed < all) await user.click(button(`Show closed (${all - notClosed})`));
     expect(count()).toBe(all);
     await user.click(button('Clear all filters'));
-    expect(count()).toBe(notClosed < all ? 283 : 271);
+    expect(count()).toBe(notClosed < all ? 283 : 270);
     expect(window.location.search).toBe(notClosed < all ? '?closed=show' : '');
   });
 
@@ -147,7 +147,7 @@ describe('filters', () => {
     fireEvent.change(screen.getByLabelText('Known deadline on or before'), {
       target: { value: '2026-12-31' },
     });
-    expect(count()).toBe(10);
+    expect(count()).toBe(9);
     expect(window.location.search).toBe('?deadline=2026-12-31');
   });
 

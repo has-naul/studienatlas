@@ -23,6 +23,8 @@ function MatchReason({ result }: { result: EligibilityResult }) {
     return labels.length > 0 && `${stateText[state]}: ${labels.join(', ')}`;
   };
   const lines = result.status === 'ineligible' ? [named('not_met')] : [named('check'), named('unknown')];
+  const unconfirmed = result.requirements.filter((r) => r.unconfirmed && r.state === 'met').map((r) => r.label);
+  if (result.status === 'eligible' && unconfirmed.length > 0) lines.push(`Not confirmed: ${unconfirmed.join(', ')}`);
   return lines.filter(Boolean).map((line) => (
     <span
       key={String(line)}

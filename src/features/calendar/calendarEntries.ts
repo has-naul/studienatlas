@@ -16,7 +16,7 @@ export interface UndatedEntry {
 
 /** Programs, or single intakes of a program, without a general date for this student. */
 function undatedOf(program: Program, intake: Situation['intake'], now: Date): UndatedEntry[] {
-  const { next, record, group, deadlines, extraDeadlines } = program;
+  const { next, record, group, deadlines } = program;
   if (next.reason === 'intake_not_offered') return [];
   if (!next.deadline) return [{ program, next, intake: null }];
   if (intake !== 'all') return [];
@@ -25,7 +25,7 @@ function undatedOf(program: Program, intake: Situation['intake'], now: Date): Un
     .map((value) => ({
       program,
       intake: value,
-      next: nextDeadline(record, { group, intake: value }, now, { main: deadlines, extra: extraDeadlines }),
+      next: nextDeadline(record, { group, intake: value }, now),
     }));
 }
 

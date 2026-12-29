@@ -122,6 +122,8 @@ export interface Requirement {
   yours: string;
   program: string;
   note?: string | null;
+  /** True if the program's value is not confirmed by an official page. */
+  unconfirmed?: boolean;
 }
 
 export interface EligibilityResult {

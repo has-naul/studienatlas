@@ -149,6 +149,11 @@ export const COMING_CONTRIBUTION = {
   9016: 159.52, 4728: 192, ...Object.fromEntries(DEGGENDORF.map((id) => [id, 92])),
 };
 
+/** Trier, EU, summer: 5 January 2027 is a one-time opening after an outage, so it is no yearly day. */
+export const ONE_TIME_OPENING = {
+  '6304 summer eu': 'In summer 2027 the portal is expected to open on 5 January after an outage. Usually it opens on 15 December.',
+};
+
 /** Programs that are not computing, with the reason in `review`. Hasnaul approved the removal on 29 December 2026. */
 export const REMOVED = ['4617', '9813', '11016', '4507', '10395', '6527', '6257', '11293'];
 

@@ -71,9 +71,9 @@ describe('deadlines', () => {
   });
 
   it('leaves passed and later dates out of the deadline filter', () => {
-    expect(countWith({ deadlineBy: '2026-12-28' })).toBe(5); // no general date for non-EU: to be checked
-    expect(countWith({ deadlineBy: '2026-12-31' })).toBe(10);
-    expect(countWith({ deadlineBy: '2027-01-15' })).toBe(55);
+    expect(countWith({ deadlineBy: '2026-12-28' })).toBe(4); // no general date for non-EU: to be checked
+    expect(countWith({ deadlineBy: '2026-12-31' })).toBe(9);
+    expect(countWith({ deadlineBy: '2027-01-15' })).toBe(54);
   });
 });
 
@@ -129,7 +129,7 @@ describe('sorting', () => {
     ['restricted', ['9129', '10532', '9737'], ['11240', '4238', '8265']],
     ['ielts', ['7055', '8911', '7945'], ['11013', '4600', '6399']],
     ['gre', ['9129', '10532', '11240'], ['8911', '11051', '7657']],
-    ['gpa', ['6445', '5351', '3903'], ['6274', '9024', '9841']],
+    ['gpa', ['6445', '5351', '3903'], ['4632', '9043', '9042']],
     ['exam', ['9995', '10470', '8265'], ['9024', '7691', '5378']],
     ['tuition', ['4238', '8265', '4660'], ['7169', '9643', '9642']],
     ['fee', ['11013', '9040', '3747'], ['11178', '7945', '7944']],
@@ -160,14 +160,14 @@ describe('matching', () => {
   it.each<[Partial<StudentProfile>, number[]]>([
     [{}, [0, 0, 0, 283]],
     [{ germanGpa: '2.5' }, [0, 249, 34, 0]],
-    [{ ielts: '6.5' }, [0, 222, 61, 0]],
-    [{ hasGre: 'no' }, [0, 271, 12, 0]],
-    [{ hasGre: 'yes' }, [0, 271, 12, 0]],
-    [{ maxTuition: '0' }, [0, 171, 112, 0]],
-    [{ maxTuition: '3000' }, [0, 215, 68, 0]],
-    [{ intake: 'summer' }, [0, 161, 122, 0]],
-    [{ preferNoNc: true }, [0, 200, 83, 0]],
-    [{ preferNoVpd: true }, [0, 249, 34, 0]],
+    [{ ielts: '6.5' }, [0, 221, 62, 0]],
+    [{ hasGre: 'no' }, [0, 270, 13, 0]],
+    [{ hasGre: 'yes' }, [0, 270, 13, 0]],
+    [{ maxTuition: '0' }, [0, 170, 113, 0]],
+    [{ maxTuition: '3000' }, [0, 214, 69, 0]],
+    [{ intake: 'summer' }, [0, 160, 123, 0]],
+    [{ preferNoNc: true }, [0, 199, 84, 0]],
+    [{ preferNoVpd: true }, [0, 248, 35, 0]],
   ])('%j gives match/check/mismatch/none %j', (profile, expected) => {
     expect(tally(profile)).toEqual(expected);
   });
@@ -201,14 +201,18 @@ describe('matching', () => {
   });
 
   it('treats the limits of a tiered GPA rule as included', () => {
-    const p = program({ min_gpa: 2.5, min_gpa_direct: 1.8, gpa_flexibility: 'tiered', gpa_detail: null });
+    const { record } = byId('9129');
+    const p = program({
+      min_gpa: 2.5, min_gpa_direct: 1.8, gpa_flexibility: 'tiered', gpa_detail: null,
+      record: { ...record, german_level: { value: 'none', confidence: 'checked_twice', source_url: null } },
+    });
     const status = (germanGpa: string) => evaluateEligibility(p, { ...noProfile, germanGpa, ielts: '7.5', hasGre: 'yes' }).status;
     expect(['1.7', '1.8', '1.9', '2.5', '2.6'].map(status))
       .toEqual(['eligible', 'eligible', 'check', 'check', 'ineligible']);
   });
 
   it('hides only mismatches when asked', () => {
-    expect(countWith({}, { ielts: '6.5', eligibleOnly: true })).toBe(222);
+    expect(countWith({}, { ielts: '6.5', eligibleOnly: true })).toBe(221);
     expect(countWith({}, { eligibleOnly: true })).toBe(283);
   });
 

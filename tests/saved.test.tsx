@@ -168,7 +168,7 @@ describe('saved data', () => {
     store('hiddenColumns', ['gre']);
     store('profile', { germanGpa: '', ielts: '6.5', hasGre: 'any', maxTuition: '', intake: 'all', preferNoNc: false, preferNoVpd: false, eligibleOnly: true });
     openApp('/?closed=show');
-    expect(summary()).toBe('Showing 1–50 of 222 programs');
+    expect(summary()).toBe('Showing 1–50 of 221 programs');
     expect(nav('Shortlist').textContent).toBe('Shortlist2');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
     expect(button('+ GRE')).toBeTruthy();
@@ -235,7 +235,7 @@ describe('links', () => {
 
   it('ignores an unknown tab', () => {
     openApp('/#nowhere');
-    expect(count()).toBe(271);
+    expect(count()).toBe(270);
     expect(window.location.hash).toBe('');
   });
 

@@ -50,8 +50,9 @@ const statusText = {
   closed: 'Closed',
 };
 
+/** The state of one round. Another round for the same start can still be open. */
 export const statusOf = (deadline: ResolvedDeadline) =>
-  deadline.closedTerm ? `Closed for ${termText(deadline.closedTerm)}` : statusText[deadline.label];
+  deadline.closedTerm ? 'This round is closed' : statusText[deadline.label];
 
 export interface DeadlineSummary {
   status: string;
@@ -69,6 +70,14 @@ export function summarize(next: NextDeadline, group: StudentGroup): DeadlineSumm
   if (next.replaced) return { ...base, status: 'Program replaced' };
 
   if (!deadline) {
+    if (next.closedOn) {
+      return {
+        ...base,
+        status: next.label === 'closed' ? `Closed for ${next.closedTerms.map(termText).join(' and ')}` : 'No date published',
+        detail: `Closed on ${dateText(next.closedOn)}, next date not published` +
+          (next.openForSome ? '. Some applicants can still apply, see the details' : ''),
+      };
+    }
     if (next.reason === 'intake_not_offered') return { ...base, status: 'No start in this intake' };
     if (next.reason === 'group_unknown') {
       return { ...base, status: NEEDS_CHECKING, detail: `No general date for ${groupName(group)}` };
@@ -89,7 +98,7 @@ export function summarize(next: NextDeadline, group: StudentGroup): DeadlineSumm
         ? `Ask now: another page says ${dateText(deadline.maybeOpenUntil)}`
         : next.undatedIntakes.length > 0
           ? `No date published for ${next.undatedIntakes.join(' and ')}`
-          : null,
+          : next.openForSome ? 'Some applicants can still apply, see the details' : null,
     };
   }
   return {
@@ -162,3 +171,10 @@ export function feeNote({ record }: FeeResult): string | null {
 
 /** The fee note in one line, for places with no room for the details. */
 export const feeWarning = (fee: FeeResult) => (fee.newFeePending ? 'New fee not published' : feeNote(fee));
+
+/** The same in a few words, for tables and cards. */
+export function shortFeeWarning(fee: FeeResult): string | null {
+  if (fee.newFeePending) return 'New fee not published';
+  const note = feeNote(fee);
+  return note && (note.startsWith('Planned') ? 'Planned, not final' : 'See fee note');
+}

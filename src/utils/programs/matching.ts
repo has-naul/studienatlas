@@ -71,10 +71,9 @@ export function evaluateEligibility(p: Program, profile: StudentProfile): Eligib
 
   const requirements: Requirement[] = [];
   const add = (label: string, requirement: Omit<Requirement, 'label'>, field?: CheckedField) => {
-    const program = field && p.unconfirmed.has(field)
-      ? requirement.program + NOT_CONFIRMED
-      : requirement.program;
-    requirements.push({ label, ...requirement, program });
+    const unconfirmed = requirement.unconfirmed || (field !== undefined && p.unconfirmed.has(field));
+    const program = unconfirmed ? requirement.program + NOT_CONFIRMED : requirement.program;
+    requirements.push({ label, ...requirement, program, unconfirmed });
   };
 
   const intake = p.intake === 'all' ? profile.intake : p.intake;
@@ -102,6 +101,15 @@ export function evaluateEligibility(p: Program, profile: StudentProfile): Eligib
       ? p.english_requirement_detail + NOT_CONFIRMED
       : null,
   }, 'ielts');
+
+  const german = p.record.german_level.value;
+  add('German level', {
+    // The profile does not ask for it, so a known level is for the student to check.
+    state: german === null ? 'unknown' : german === 'none' ? 'met' : 'check',
+    yours: german === 'none' ? 'Not needed' : 'Not asked here',
+    program: german === null ? UNKNOWN : german === 'none' ? 'No German needed' : `German ${german}`,
+    unconfirmed: german !== null && p.record.german_level.confidence === 'not_confirmed',
+  });
 
   let gre: Requirement['state'] = 'unknown';
   if (p.gre === 'Not required' || (p.gre && profile.hasGre === 'yes')) gre = 'met';

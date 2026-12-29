@@ -41,7 +41,7 @@ function readInitialTab(): ActiveTab {
 
 export default function App() {
   const [tab, setTab] = useState<ActiveTab>(readInitialTab);
-  const [viewMode, setViewMode] = useState<ViewMode>('table');
+  const [viewMode, setViewMode] = useState<ViewMode>(() => (isPhone() ? 'cards' : 'table'));
   const [filtersOpen, setFiltersOpen] = useState(() => !isPhone());
   const [profileOpen, setProfileOpen] = useState(true);
 

@@ -20,7 +20,7 @@ import { parseArgs } from 'node:util';
 import {
   CLOSING_TIMES, CONTRIBUTION_NOTES, FEE_NOTES, INTAKES, LIMITED, NEWER_CONTRIBUTION, REWORDED,
   SPLIT_BY_DEGREE, SRH_PROGRAMS, START_TERMS, UNSETTLED,
-  COMING_CONTRIBUTION, EARLIER_EU, EARLIER_FOR_ALL, LMU_PROGRAMS, ONE_TIME, REMOVED, SRH_MAYBE, TUITION_NOTES,
+  COMING_CONTRIBUTION, EARLIER_EU, EARLIER_FOR_ALL, LMU_PROGRAMS, ONE_TIME, ONE_TIME_OPENING, REMOVED, SRH_MAYBE, TUITION_NOTES,
 } from './convert-decisions.mjs';
 
 const { values: args } = parseArgs({
@@ -88,13 +88,14 @@ const plain = (note) => note
 function deadlineRecord(id, intake, group, values) {
   const { closes_md, closes_date = null } = values;
   const oneTime = `${id} ${intake} ${closes_date}`;
+  const openingNote = ONE_TIME_OPENING[`${id} ${intake} ${group}`];
   const start_term = closes_date
     ? START_TERMS[`${id} ${intake} ${closes_date}`] ?? values.start_term ?? null : null;
   return {
     intake,
     group,
     limited_to: values.limited_to ?? null,
-    opens_md: values.opens_md ?? null,
+    opens_md: openingNote ? null : values.opens_md ?? null,
     opens_date: null,
     closes_md,
     closes_date,
@@ -102,7 +103,7 @@ function deadlineRecord(id, intake, group, values) {
     ...(oneTime in ONE_TIME && { later_years_md: ONE_TIME[oneTime] }),
     start_term,
     ...CLOSING_TIMES[`${id} ${intake} ${closes_md}`],
-    note: plain(values.note) || null,
+    note: sentences(plain(values.note), openingNote),
     source_url: values.source_url ?? null,
     confidence: values.confidence,
   };

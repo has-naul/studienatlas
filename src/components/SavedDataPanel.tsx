@@ -15,13 +15,14 @@ const MESSAGES: Record<SavedDataProblem, string> = {
 /** The warning about saved data, and the dialogs to restore a backup or clear everything. */
 export function SavedDataPanel({ backup }: { backup: BackupControls }) {
   const [problem, setProblem] = useState<SavedDataProblem | null>(null);
-  const closed = useRef(new Set<SavedDataProblem>());
+  const closed = useRef(new Map<SavedDataProblem, number>());
 
   useEffect(() => {
     const onProblem = (e: Event) => {
       const next = (e as CustomEvent<SavedDataProblem>).detail;
-      // Every change that is not saved reports again. Once closed, a message stays closed.
-      if (closed.current.has(next)) return;
+      // Every change that is not saved reports again. Once closed, that message rests for two minutes.
+      const closedAt = closed.current.get(next);
+      if (closedAt !== undefined && (next !== 'not-saved' || Date.now() - closedAt < 120_000)) return;
       // Work that is not being saved is the more urgent of the two.
       setProblem((now) => (now === 'not-saved' ? now : next));
     };
@@ -30,7 +31,7 @@ export function SavedDataPanel({ backup }: { backup: BackupControls }) {
   }, []);
 
   const close = () => {
-    if (problem) closed.current.add(problem);
+    if (problem) closed.current.set(problem, Date.now());
     setProblem(null);
   };
 

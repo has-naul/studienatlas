@@ -1,5 +1,5 @@
 import { NotConfirmed } from '../../components/NotConfirmed';
-import { confidenceText, dateText, feeNote, groupName, termText, UNKNOWN } from '../../rules/text';
+import { confidenceText, dateText, feeNote, feeWarning, groupName, shortFeeWarning, termText, UNKNOWN } from '../../rules/text';
 import type { FeeResult } from '../../rules/fees';
 import type { Program } from '../../types';
 import { formatEuro } from '../../utils/programs';
@@ -13,9 +13,8 @@ function TuitionNotes({ program }: { program: Program }) {
   return (
     <>
       <NotConfirmed program={program} field="tuition" />
-      {tuitionFee.newFeePending && <span className={warning}>New fee not published</span>}
-      {feeNote(tuitionFee) && !tuitionFee.newFeePending && (
-        <span className={warning} title={feeNote(tuitionFee)!}>See fee note</span>
+      {shortFeeWarning(tuitionFee) && (
+        <span className={warning} title={feeWarning(tuitionFee)!}>{shortFeeWarning(tuitionFee)}</span>
       )}
     </>
   );

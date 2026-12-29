@@ -13,8 +13,10 @@ const empty: StudentProfile = {
 /** Meets every grade, IELTS and GRE rule that can be met. */
 const strong = { ...empty, germanGpa: '1.5', ielts: '7.5', hasGre: 'yes' } as const;
 /** Every requirement known and easy. */
+const base = basePrograms.find((p) => p.id === '9129')!;
 const easy: Program = {
-  ...basePrograms.find((p) => p.id === '9129')!,
+  ...base,
+  record: { ...base.record, german_level: { value: 'none', confidence: 'checked_twice', source_url: null } },
   min_gpa: 2.5, gpa_flexibility: 'strict', ielts: 6.5, gre: 'Not required', unconfirmed: new Set(),
 };
 const stateOf = (p: Program, profile: StudentProfile, label: string) =>

@@ -30,7 +30,7 @@ describe('calendar', () => {
       .map((title) => title.closest('li')!.textContent);
     expect(items).toHaveLength(2);
     expect(items[0]).toMatch(/^1576d.*winter 2027\/28 start · Opening date unknown · Tuition €1,500\/sem/);
-    expect(items[1]).toMatch(/Closed for summer 2027 · Next: expected 15 Sept? 2027 for the summer 2028 start/);
+    expect(items[1]).toMatch(/This round is closed · Next: expected 15 Sept? 2027 for the summer 2028 start/);
   });
 
   it('narrows to the shortlist, saves from the list and opens details', async () => {
@@ -55,7 +55,7 @@ describe('profile', () => {
     const bar = within(screen.getByRole('region', { name: 'My eligibility profile' }));
     expect(document.querySelector('thead')!.textContent).not.toContain('Match');
     await user.selectOptions(bar.getByLabelText('Your IELTS score (optional)'), '6.5');
-    expect(bar.getByText(/0 match/).textContent).toBe('0 match · 222 check / 283');
+    expect(bar.getByText(/0 match/).textContent).toBe('0 match · 221 check / 283');
     expect(document.querySelector('thead')!.textContent).toContain('Match');
     await user.click(within(document.querySelector('thead')!).getByRole('button', { name: 'University' }));
     expect(within(rowOf(AALEN_MARKETING.name)).getByText('Check')).toBeTruthy();
@@ -63,7 +63,7 @@ describe('profile', () => {
     expect(count()).toBe(283);
 
     await user.click(bar.getByLabelText('Hide mismatches'));
-    expect(count()).toBe(222);
+    expect(count()).toBe(221);
     await user.click(bar.getByRole('button', { name: 'Clear profile' }));
     expect(count()).toBe(283);
     expect(stored('profile')).toMatchObject({ ielts: '', eligibleOnly: false });
@@ -71,9 +71,9 @@ describe('profile', () => {
 
   it.each([
     ['German GPA (optional)', '2.5', '0 match · 249 check / 283'],
-    ['GRE score (optional)', 'no', '0 match · 271 check / 283'],
-    ['Max annual tuition / fees (optional)', '3000', '0 match · 215 check / 283'],
-    ['Target intake (optional)', 'summer', '0 match · 77 check / 283'],
+    ['GRE score (optional)', 'no', '0 match · 270 check / 283'],
+    ['Max annual tuition / fees (optional)', '3000', '0 match · 214 check / 283'],
+    ['Target intake (optional)', 'summer', '0 match · 76 check / 283'],
   ])('%s', async (label, value, expected) => {
     const { user } = openApp();
     await user.selectOptions(screen.getByLabelText(label), value);
@@ -81,8 +81,8 @@ describe('profile', () => {
   });
 
   it.each([
-    ['Prefer No-NC (optional)', '0 match · 200 check / 283'],
-    ['Prefer No VPD (optional)', '0 match · 249 check / 283'],
+    ['Prefer No-NC (optional)', '0 match · 199 check / 283'],
+    ['Prefer No VPD (optional)', '0 match · 248 check / 283'],
   ])('%s', async (label, expected) => {
     const { user } = openApp();
     await user.click(screen.getByLabelText(label));

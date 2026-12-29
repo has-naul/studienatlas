@@ -2,7 +2,8 @@
  * The one place that decides which deadline a student sees and what it is called.
  *
  * Next closing date: the date with a year, if it has not passed. Otherwise the next time its day and month
- * come round, marked `expected`. After a one-time date, such as an extension, the usual day counts (`later_years_md`). So a passed date can never come out of this file.
+ * come round, marked `expected`. After a one-time date, such as an extension, the usual day
+ * counts (`later_years_md`). If that is not known, there is no next date. So a passed date is never shown as the next.
  *
  * Coming start: the first winter (1 October) or summer (1 April) start that has not begun, judged in Germany.
  *
@@ -78,6 +79,10 @@ export interface NextDeadline {
   closedTerms: StartTerm[];
   /** Offered intakes without any date for this student. Only set with the label "closed". */
   undatedIntakes: Intake[];
+  /** Closed in general, but a date that only some applicants can use has not passed. */
+  openForSome: boolean;
+  /** When a one-time date passed, if there is no date after it. */
+  closedOn: IsoDate | null;
   /** Only set with the label "no_date". */
   reason: NoDateReason | null;
   /** The program has ended. It is always "closed", without a next date. */
@@ -223,14 +228,17 @@ type WithDeadlines = Pick<ProgramRecord, 'deadlines' | 'conflicts' | 'intakes' |
 export function deadlinesFor(program: WithDeadlines, group: StudentGroup, now: Date) {
   const main: ResolvedDeadline[] = [];
   const extra: ResolvedDeadline[] = [];
-  if (!program.still_offered) return { main, extra };
+  /** One-time dates that have passed and count for this student. */
+  const over: Deadline[] = [];
+  if (!program.still_offered) return { main, extra, over };
   for (const record of program.deadlines) {
     if (!isForGroup(record, group)) continue;
     const resolved = resolveDeadline(record, program.conflicts, now);
     if (resolved) (countsAsNext(record, group) ? main : extra).push(resolved);
+    else if (countsAsNext(record, group)) over.push(record);
   }
   const byDate = (a: ResolvedDeadline, b: ResolvedDeadline) => a.closesAt.getTime() - b.closesAt.getTime();
-  return { main: main.sort(byDate), extra: extra.sort(byDate) };
+  return { main: main.sort(byDate), extra: extra.sort(byDate), over };
 }
 
 export function nextDeadline(
@@ -238,10 +246,11 @@ export function nextDeadline(
   { group, intake }: Situation,
   now: Date,
   /** Pass the result of deadlinesFor() if it is at hand. */
-  { main } = deadlinesFor(program, group, now)
+  { main, extra, over } = deadlinesFor(program, group, now)
 ): NextDeadline {
   const none: NextDeadline = {
-    label: 'no_date', deadline: null, closedTerms: [], undatedIntakes: [], reason: null, replaced: false,
+    label: 'no_date', deadline: null, closedTerms: [], undatedIntakes: [], openForSome: false, closedOn: null,
+    reason: null, replaced: false,
   };
   if (!program.still_offered) return { ...none, label: 'closed', replaced: true };
 
@@ -251,17 +260,30 @@ export function nextDeadline(
   if (next) return { ...none, label: next.label, deadline: next };
 
   const offered = program.intakes.value;
-  if (candidates.length > 0) {
+  const today = germanMoment(now).date;
+  const passed = over.filter((d) => isIntake(d.intake));
+  const closedOn = candidates.length > 0 ? null : passed.flatMap((d) => d.closes_date ?? []).sort().at(-1) ?? null;
+  // Only the starts still ahead are closed. For a start that has begun, the next round is simply not published.
+  const closedForNow = passed.filter((d) => termOf(d, d.closes_date!) === comingTerm(d.intake, today));
+  if (candidates.length > 0 || closedForNow.length > 0) {
+    const intakes = [...candidates.map((d) => d.record.intake), ...closedForNow.map((d) => d.intake)];
+    const terms = [
+      ...candidates.flatMap((d) => d.closedTerm ?? []), ...closedForNow.map((d) => comingTerm(d.intake, today)),
+    ];
     return {
       ...none,
       label: 'closed',
-      deadline: candidates[0],
-      closedTerms: [...new Set(candidates.flatMap((d) => d.closedTerm ?? []))].sort(),
-      undatedIntakes: (offered ?? []).filter((value) =>
-        isIntake(value) && !candidates.some((d) => d.record.intake === value)
+      deadline: candidates[0] ?? null,
+      closedTerms: [...new Set(terms)].sort(),
+      undatedIntakes: (offered ?? []).filter((value) => isIntake(value) && !intakes.includes(value)),
+      openForSome: extra.some((d) =>
+        isIntake(d.record.intake) && d.label !== 'closed' &&
+        d.record.limited_to !== 'early_bird' && d.record.limited_to !== 'scholarship'
       ),
+      closedOn,
     };
   }
+  if (closedOn) return { ...none, reason: 'unpublished', closedOn };
 
   if (intake !== 'all' && offered && !offered.includes(intake)) return { ...none, reason: 'intake_not_offered' };
   const othersHaveDates = program.deadlines.some((d) => isIntake(d.intake));

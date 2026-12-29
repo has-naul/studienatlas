@@ -1,8 +1,22 @@
+import type { Category } from '../../data/schema';
 import type { EligibilityResult, FilterState, Program, SortKey, StudentProfile } from '../../types';
 import { compareOpenFirst, deadlineFilterStatus } from './deadlines';
 import { feeBands, tuitionBands } from './fees';
 import { intakeSeason, matchesIntake, normalizeSearch, parseRankNumber } from './format';
 import { evaluateEligibility, hasActiveProfile, openQuestions } from './matching';
+
+export const CATEGORIES: Category[] = [
+  'Computer Science',
+  'Artificial Intelligence and Machine Learning',
+  'Data Science and Analytics',
+  'Cybersecurity',
+  'Software Engineering and Web',
+  'Information Systems and Business Informatics',
+  'Human-Computer Interaction, Media and Games',
+  'Computer Engineering and Embedded Systems',
+  'Robotics and Autonomous Systems',
+  'Bio-, Health and Geoinformatics',
+];
 
 export function filterPrograms(
   programs: Program[],
@@ -125,7 +139,7 @@ export function sortPrograms(
       case 'gre':
         return p.gre && greRank[p.gre];
       case 'gpa':
-        return p.min_gpa != null ? p.min_gpa : p.gpa_type === 'No fixed min' ? 4.5 : 5.0;
+        return p.min_gpa ?? null;
       case 'exam':
         return p.exam_interview;
       case 'tuition':
