@@ -1,0 +1,91 @@
+# Checks the university pages behind data/programs.json and lists the findings in one issue.
+# It never changes the data or the site. Described in docs/weekly-check.md.
+name: Weekly page check
+
+on:
+  schedule:
+    - cron: '17 4 * * 1' # Mondays, 04:17 UTC
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only print the issue text: no issue, nothing stored'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read # read the repository
+  actions: read # download the texts stored by the last run
+  issues: write # create or update the one issue
+
+concurrency:
+  group: 'weekly-page-check'
+  cancel-in-progress: false
+
+jobs:
+  check:
+    # Not in copies (forks) and not from other branches.
+    if: ${{ !github.event.repository.fork && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # Only files stored by a run of this repository's main branch count, never one from a fork's pull request.
+      - name: Get the texts stored by the last run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p previous result
+          run_id="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=page-snapshot&per_page=100" --jq '
+            [.artifacts[] | select((.expired | not) and .workflow_run.head_branch == "main"
+              and .workflow_run.head_repository_id == .workflow_run.repository_id)]
+            | sort_by(.created_at) | last | .workflow_run.id // empty')"
+          if [ -n "$run_id" ]; then
+            gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name page-snapshot --dir previous
+          else
+            echo "No stored texts found."
+          fi
+
+      # A closed issue means that everything in it was reviewed.
+      - name: See if the last issue is still open
+        id: issue
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/page-issue.mjs --is-open >> "$GITHUB_OUTPUT"
+
+      # This step visits foreign pages and gets no token.
+      - name: Check the pages
+        env:
+          ISSUE_OPEN: ${{ steps.issue.outputs.issue_open }}
+        run: |
+          node scripts/check-pages.mjs --snapshot previous/snapshot.json \
+            --out-snapshot result/snapshot.json --report result/report.json \
+            $([ "$ISSUE_OPEN" = "true" ] && echo "--issue-open")
+
+      - name: Print the issue text only
+        if: ${{ inputs.dry_run }}
+        run: node scripts/page-issue.mjs --report result/report.json --dry-run
+
+      - name: Create or update the issue
+        if: ${{ !inputs.dry_run }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/page-issue.mjs --report result/report.json
+
+      # Last on purpose: if the issue failed, the next run compares with the old texts again and nothing is lost.
+      - name: Store the texts for the next run
+        if: ${{ !inputs.dry_run }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: page-snapshot
+          path: result/
+          retention-days: 90
+          if-no-files-found: error
