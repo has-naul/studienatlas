@@ -7,17 +7,16 @@ import {
 describe('calendar', () => {
   const months = () => [...document.querySelectorAll('main section h2')].map((h) => h.textContent);
 
-  // Existing fault, fixed in T9: closed programs are listed with the round after the coming start.
   it('lists every month from today in Germany on', async () => {
     const { user } = openApp();
     await user.click(nav('Deadline calendar'));
     expect(window.location.hash).toBe('#calendar');
     expect(months()).toEqual([
-      'December 2026(5 deadlines)', 'January 2027(49 deadlines)', 'February 2027(15 deadlines)',
-      'March 2027(24 deadlines)', 'April 2027(28 deadlines)', 'May 2027(86 deadlines)',
-      'June 2027(43 deadlines)', 'July 2027(50 deadlines)', 'August 2027(6 deadlines)',
-      'September 2027(13 deadlines)', 'October 2027(12 deadlines)', 'November 2027(42 deadlines)',
-      'December 2027(30 deadlines)', 'Without a dated cutoff (18)',
+      'December 2026(5 deadlines)', 'January 2027(64 deadlines)', 'February 2027(20 deadlines)',
+      'March 2027(30 deadlines)', 'April 2027(28 deadlines)', 'May 2027(87 deadlines)',
+      'June 2027(45 deadlines)', 'July 2027(56 deadlines)', 'August 2027(12 deadlines)',
+      'September 2027(7 deadlines)', 'October 2027(1 deadline)', 'November 2027(7 deadlines)',
+      'Closed rounds (111)', 'Without a dated cutoff (25)',
     ]);
     const first = document.querySelector('main section li')!;
     expect(first.textContent).toMatch(/^312d/);
@@ -25,13 +24,13 @@ describe('calendar', () => {
     expect(screen.queryByPlaceholderText(/^Search university/)).toBeNull();
   });
 
-  it('counts the days to every intake, with the start and whether the date is expected', () => {
+  it('shows every intake with its start, and a closed one apart from the coming deadlines', () => {
     openApp('/#calendar');
-    const items = screen.getAllByRole('button', { name: `${AALEN_MARKETING.name} (M.A.)` })
+    const items = screen.getAllByRole('button', { name: new RegExp(`^${AALEN_MARKETING.name}( \\(M\\.A\\.\\))?$`) })
       .map((title) => title.closest('li')!.textContent);
     expect(items).toHaveLength(2);
     expect(items[0]).toMatch(/^1576d.*winter 2027\/28 start · Opening date unknown · Tuition €1,500\/sem/);
-    expect(items[1]).toMatch(/^15260d.*summer 2028 start · Expected date · Closed for summer 2027/);
+    expect(items[1]).toMatch(/Closed for summer 2027 · Next: expected 15 Sept? 2027 for the summer 2028 start/);
   });
 
   it('narrows to the shortlist, saves from the list and opens details', async () => {
@@ -44,7 +43,7 @@ describe('calendar', () => {
     await user.click(within(item).getByRole('button', { name: 'Shortlist' }));
     expect(stored('shortlist')).toEqual([AALEN_MARKETING.id]);
     await user.click(button('Shortlisted only (1)'));
-    expect(months()).toEqual(['March 2027(1 deadline)', 'September 2027(1 deadline)']);
+    expect(months()).toEqual(['March 2027(1 deadline)', 'Closed rounds (1)']);
     await user.click(screen.getAllByRole('button', { name: title })[0]);
     expect(screen.getByRole('dialog', { name: AALEN_MARKETING.name })).toBeTruthy();
   });

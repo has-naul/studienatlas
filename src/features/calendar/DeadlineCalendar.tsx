@@ -1,15 +1,23 @@
 import { NotConfirmed } from '../../components/NotConfirmed';
 import { ProgramName } from '../../components/ProgramName';
-import { Bookmark, ExternalLink } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import type { ResolvedDeadline } from '../../rules/deadlines';
+import { Bookmark, CalendarPlus, ExternalLink } from 'lucide-react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { DEFAULT_CLOSING_TIME } from '../../data/schema';
+import type { Situation } from '../../rules/deadlines';
 import { feeFor } from '../../rules/fees';
-import { feeWarning, NEEDS_CHECKING, statusOf, summarize, termText } from '../../rules/text';
+import { germanMoment } from '../../rules/germanTime';
+import {
+  closingText, dateText, feeWarning, groupName, limitedToText, NEEDS_CHECKING, statusOf, summarize,
+} from '../../rules/text';
 import type { Program } from '../../types';
 import { formatEuro, shortDegree } from '../../utils/programs';
+import { calendarEntries } from './calendarEntries';
+import { addToCalendarLabel, conflictLine, downloadDeadline, isDisputed, startText } from './deadlineEvent';
 
 interface DeadlineCalendarProps {
   programs: Program[];
+  situation: Situation;
+  now: Date;
   shortlist: Set<string>;
   onToggleShortlist: (id: string) => void;
   onSelectProgram: (program: Program) => void;
@@ -21,36 +29,70 @@ const monthYearFmt = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC',
 });
 
+const heading = 'font-editorial mb-2.5 text-xl font-semibold text-[#101828] dark:text-[#EEF2F7]';
+const list =
+  'divide-y divide-[#E2E7F0] rounded-xl border border-[#E2E7F0] bg-white dark:divide-[#263549] dark:border-[#263549] dark:bg-[#151F2E]';
+const muted = 'text-xs text-[#526075] dark:text-[#96A5BA]';
+const warning = 'text-xs font-semibold text-[#9A4D09] dark:text-[#FCD34D]';
+
+/** A row without a date to plan for: a closed round, or a program without a date. */
+function PlainRow({ program: p, onSelect, children }: { program: Program; onSelect: () => void; children: ReactNode }) {
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+      <div>
+        <button
+          type="button"
+          onClick={onSelect}
+          className="text-left font-semibold text-[#101828] hover:text-[#1E40AF] hover:underline dark:text-[#EEF2F7] dark:hover:text-[#7DA8FF]"
+        >
+          <ProgramName program={p} />
+        </button>
+        {children}
+      </div>
+      <a
+        href={p.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E40AF] hover:underline dark:text-[#7DA8FF]"
+      >
+        Webpage <ExternalLink className="h-3 w-3" />
+      </a>
+    </li>
+  );
+}
+
 export function DeadlineCalendar({
   programs,
+  situation: { group, intake },
+  now,
   shortlist,
   onToggleShortlist,
   onSelectProgram,
 }: DeadlineCalendarProps) {
   const [scope, setScope] = useState<'all' | 'shortlist'>('all');
 
-  const { groups, undated } = useMemo(() => {
-    const base = scope === 'shortlist' ? programs.filter((p) => shortlist.has(p.id)) : programs;
-    const dated = base.flatMap((program) =>
-      program.deadlines.map((deadline) => ({ program, deadline }))
-    ).sort((a, b) => a.deadline.closesAt.getTime() - b.deadline.closesAt.getTime());
-    const undated = base.filter((program) => program.deadlines.length === 0);
-
-    const map = new Map<string, { program: Program; deadline: ResolvedDeadline }[]>();
-    for (const entry of dated) {
-      const key = entry.deadline.closesOn.slice(0, 7);
-      if (!map.has(key)) map.set(key, []);
-      map.get(key)!.push(entry);
-    }
-    return { groups: [...map.entries()], undated };
-  }, [programs, shortlist, scope]);
+  const { months, closed, undated } = useMemo(
+    () => calendarEntries(
+      scope === 'shortlist' ? programs.filter((p) => shortlist.has(p.id)) : programs, intake, now
+    ),
+    [programs, shortlist, scope, intake, now]
+  );
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-[#526075] dark:text-[#96A5BA]">
-          Check upcoming application cutoffs chronologically to plan which programs you can apply to in time.
-        </p>
+        <div className="max-w-3xl space-y-1 text-sm text-[#526075] dark:text-[#96A5BA]">
+          <p>
+            Every deadline for {groupName(group)} applicants, starting from today in Germany
+            ({dateText(germanMoment(now).date)}).
+          </p>
+          {intake !== 'all' && (
+            <p className="font-semibold text-[#101828] dark:text-[#EEF2F7]">
+              Only {intake} starts are shown, because you chose this intake in the Explorer or in your profile.
+              Change it there to see every intake.
+            </p>
+          )}
+        </div>
         <div className="inline-flex rounded-lg border border-[#E2E7F0] bg-white p-1 text-xs font-semibold dark:border-[#263549] dark:bg-[#151F2E]">
           <button
             type="button"
@@ -77,25 +119,29 @@ export function DeadlineCalendar({
         </div>
       </div>
 
-      {groups.length === 0 && undated.length === 0 ? (
+      {months.length === 0 && closed.length === 0 && undated.length === 0 ? (
         <div className="rounded-xl border border-[#E2E7F0] bg-white p-8 text-center text-sm text-[#526075] dark:border-[#263549] dark:bg-[#151F2E] dark:text-[#96A5BA]">
-          No shortlisted programs yet. Shortlist programs from the Explorer to see their deadlines here.
+          {programs.some((p) => shortlist.has(p.id))
+            ? `None of your shortlisted programs has a ${intake} start.`
+            : 'No shortlisted programs yet. Shortlist programs from the Explorer to see their deadlines here.'}
         </div>
       ) : (
         <div className="space-y-6">
-          {groups.map(([monthKey, items]) => (
+          {months.map(([monthKey, items]) => (
             <section key={monthKey}>
-              <h2 className="font-editorial mb-2.5 text-xl font-semibold text-[#101828] dark:text-[#EEF2F7]">
+              <h2 className={heading}>
                 {monthYearFmt.format(new Date(`${monthKey}-01T00:00:00Z`))}
                 <span className="ml-2 font-sans text-xs font-medium text-[#526075] dark:text-[#96A5BA]">
                   ({items.length} {items.length === 1 ? 'deadline' : 'deadlines'})
                 </span>
               </h2>
-              <ul className="divide-y divide-[#E2E7F0] rounded-xl border border-[#E2E7F0] bg-white dark:divide-[#263549] dark:border-[#263549] dark:bg-[#151F2E]">
+              <ul className={list}>
                 {items.map(({ program: p, deadline }) => {
                   const day = Number(deadline.closesOn.slice(-2));
                   const { term } = deadline;
-                  const tuition = term && feeFor(p.record.tuition, p.group, term);
+                  const who = limitedToText(deadline.record);
+                  // The usual fee may not apply to a route for some applicants only.
+                  const tuition = term && !who && feeFor(p.record.tuition, p.group, term);
                   const isSaved = shortlist.has(p.id);
                   return (
                     <li
@@ -115,13 +161,20 @@ export function DeadlineCalendar({
                           >
                             <ProgramName program={p} /> ({shortDegree(p.degree)})
                           </button>
-                          <p className="text-xs text-[#526075] dark:text-[#96A5BA]">
-                            {p.university} · {p.city} · {term && `${termText(term)} start`}
-                            {deadline.expected && ' · Expected date'} · {statusOf(deadline)} · Tuition{' '}
-                            {tuition?.amount ? `${formatEuro(tuition.amount)}/sem` : formatEuro(tuition?.amount ?? null)}
+                          <p className={muted}>
+                            {p.university} · {p.city} · {startText(deadline)}
+                            {deadline.expected && ' · Expected date'}
+                            {deadline.record.confidence === 'not_confirmed' && ' · Date not confirmed'} · {statusOf(deadline)}
+                            {deadline.closesTime !== DEFAULT_CLOSING_TIME && ` · Closes at ${deadline.closesTime} in Germany`}
+                            {tuition && ` · Tuition ${
+                              tuition.amount ? `${formatEuro(tuition.amount)}/sem` : formatEuro(tuition.amount)
+                            }`}
                             {tuition && feeWarning(tuition) && ` (${feeWarning(tuition)})`}
-                            {deadline.conflicts.some((c) => c.about === 'closing') && ' · Official pages disagree'}
                           </p>
+                          {who && <p className={warning}>{who}</p>}
+                          {isDisputed(deadline) && deadline.conflicts.map((conflict) => (
+                            <p key={conflict.about} className={warning}>{conflictLine(conflict)}</p>
+                          ))}
                         </div>
                       </div>
 
@@ -162,6 +215,14 @@ export function DeadlineCalendar({
                           <Bookmark className={`h-3.5 w-3.5 ${isSaved ? 'fill-current' : ''}`} />
                           {isSaved ? 'Saved' : 'Shortlist'}
                         </button>
+                        <button
+                          type="button"
+                          aria-label={addToCalendarLabel(p, deadline)}
+                          onClick={() => downloadDeadline(p, deadline)}
+                          className="no-print inline-flex items-center gap-1 rounded-md border border-[#D8DFE9] px-2 py-1 font-semibold text-[#526075] hover:border-[#1E40AF] dark:border-[#2A3950] dark:text-[#96A5BA]"
+                        >
+                          <CalendarPlus className="h-3.5 w-3.5" /> Add to my calendar
+                        </button>
                       </div>
                     </li>
                   );
@@ -170,39 +231,50 @@ export function DeadlineCalendar({
             </section>
           ))}
 
+          {closed.length > 0 && (
+            <section>
+              <h2 className={heading}>Closed rounds ({closed.length})</h2>
+              <p className={`mb-2.5 ${muted}`}>
+                These rounds are over for the coming start. Some programs have another round in the months above.
+              </p>
+              <ul className={list}>
+                {closed.map(({ program: p, deadline }) => (
+                  <PlainRow
+                    key={`${p.id}-${p.record.deadlines.indexOf(deadline.record)}`}
+                    program={p}
+                    onSelect={() => onSelectProgram(p)}
+                  >
+                    <p className={muted}>
+                      {p.university} · {statusOf(deadline)} · Next: {closingText(deadline).replace(/^E/, 'e')} for the{' '}
+                      {startText(deadline)}
+                    </p>
+                    {limitedToText(deadline.record) && <p className={warning}>{limitedToText(deadline.record)}</p>}
+                    {deadline.maybeOpenUntil ? (
+                      <p className={warning}>
+                        Ask the university now: another official page says {dateText(deadline.maybeOpenUntil)}.
+                      </p>
+                    ) : isDisputed(deadline) && <p className={warning}>Official pages disagree</p>}
+                  </PlainRow>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {undated.length > 0 && (
             <section>
-              <h2 className="font-editorial mb-2.5 text-xl font-semibold text-[#101828] dark:text-[#EEF2F7]">
-                Without a dated cutoff ({undated.length})
-              </h2>
-              <ul className="divide-y divide-[#E2E7F0] rounded-xl border border-[#E2E7F0] bg-white dark:divide-[#263549] dark:border-[#263549] dark:bg-[#151F2E]">
-                {undated.map((p) => (
-                  <li
-                    key={p.id}
-                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm"
-                  >
-                    <div>
-                      <button
-                        type="button"
-                        onClick={() => onSelectProgram(p)}
-                        className="font-semibold text-[#101828] hover:text-[#1E40AF] hover:underline dark:text-[#EEF2F7] dark:hover:text-[#7DA8FF]"
-                      >
-                        <ProgramName program={p} />
-                      </button>
-                      <p className="text-xs text-[#526075] dark:text-[#96A5BA]">
-                        {p.university} · {[summarize(p.next, p.group).status, summarize(p.next, p.group).detail].filter(Boolean).join(' · ')} · Check the official page
+              <h2 className={heading}>Without a dated cutoff ({undated.length})</h2>
+              <ul className={list}>
+                {undated.map(({ program: p, next, intake: missing }) => {
+                  const { status, detail } = summarize(next, group);
+                  return (
+                    <PlainRow key={`${p.id}-${missing}`} program={p} onSelect={() => onSelectProgram(p)}>
+                      <p className={muted}>
+                        {[p.university, missing && `${missing} start`, status, detail, 'Check the official page']
+                          .filter(Boolean).join(' · ')}
                       </p>
-                    </div>
-                    <a
-                      href={p.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E40AF] hover:underline dark:text-[#7DA8FF]"
-                    >
-                      Webpage <ExternalLink className="h-3 w-3" />
-                    </a>
-                  </li>
-                ))}
+                    </PlainRow>
+                  );
+                })}
               </ul>
             </section>
           )}
