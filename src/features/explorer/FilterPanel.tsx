@@ -1,4 +1,5 @@
 import { ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
+import { NEEDS_CHECKING } from '../../rules/text';
 import type { FilterState } from '../../types';
 import { feeBands, tuitionBands } from '../../utils/programs';
 import { MultiSelectFilter } from './MultiSelectFilter';
@@ -10,6 +11,9 @@ const routes = [
   'Uni-assist + VPD',
   'Uni portal + conditional uni-assist',
 ];
+
+/** For programs whose rule for the student's group is not known. */
+const needsChecking = { value: 'unknown', label: NEEDS_CHECKING };
 
 interface FilterPanelProps {
   filters: FilterState;
@@ -89,7 +93,7 @@ export function FilterPanel({
             label="Application route"
             placeholder="All routes"
             className={inputClass}
-            options={routes.map((value) => ({ value, label: value }))}
+            options={[...routes.map((value) => ({ value, label: value })), needsChecking]}
             value={filters.route}
             onChange={(value) => set('route', value)}
           />
@@ -114,6 +118,7 @@ export function FilterPanel({
               { value: 'No', label: 'No' },
               { value: 'Yes', label: 'Yes' },
               { value: 'Conditional', label: 'Conditional' },
+              needsChecking,
             ]}
             value={filters.vpd}
             onChange={(value) => set('vpd', value)}

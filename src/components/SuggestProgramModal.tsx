@@ -47,20 +47,20 @@ export function SuggestProgramModal({
   );
   const [deadline, setDeadline] = useState(initial?.deadline ?? '');
   const [route, setRoute] = useState<ApplicationRoute>(
-    initial?.application_route ?? 'Uni portal without VPD'
+    initial?.application_route ?? initial?.record.route.value ?? 'Uni portal without VPD'
   );
   const [portalName, setPortalName] = useState(initial?.portal_name ?? '');
   const [portalUrl, setPortalUrl] = useState(initial?.portal_url ?? '');
-  const [vpd, setVpd] = useState<VpdStatus>(initial?.vpd_required ?? 'No');
+  const [vpd, setVpd] = useState<VpdStatus>(initial?.vpd_required ?? initial?.record.vpd.value ?? 'No');
   const [restricted, setRestricted] = useState<RestrictionStatus>(initial?.restricted ?? 'No-NC');
   const [minGpa, setMinGpa] = useState(initial?.min_gpa != null ? String(initial.min_gpa) : '');
   const [ielts, setIelts] = useState(initial?.ielts != null ? String(initial.ielts) : '6.5');
   const [gre, setGre] = useState<GreStatus>(initial?.gre ?? 'Not required');
   const [exam, setExam] = useState<ExamInterviewType>(initial?.exam_interview ?? 'None');
   const [tuitionSem, setTuitionSem] = useState(
-    initial?.tuition_semester != null ? String(initial.tuition_semester) : '0'
+    initial ? String(initial.tuition_semester ?? '') : '0'
   );
-  const [fee, setFee] = useState(initial?.fee != null ? String(initial.fee) : '0');
+  const [fee, setFee] = useState(initial ? String(initial.fee ?? '') : '0');
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -81,7 +81,7 @@ export function SuggestProgramModal({
     if (summer) months.push(4);
     if (winter) months.push(10);
     if (months.length === 0) months.push(10);
-    const semNum = tuitionSem.trim() !== '' ? Number(tuitionSem) : 0;
+    const semNum = tuitionSem.trim() !== '' ? Number(tuitionSem) : null;
 
     return {
       request_type: isCorrection ? 'correction' : 'new_program',
@@ -112,8 +112,8 @@ export function SuggestProgramModal({
         gre,
         exam_interview: exam,
         tuition_semester: semNum,
-        tuition: semNum * 2,
-        fee: fee.trim() ? Number(fee) : 0,
+        tuition: semNum === null ? null : semNum * 2,
+        fee: fee.trim() ? Number(fee) : null,
         url: sourceUrl.trim(),
       },
     };

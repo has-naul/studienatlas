@@ -1,8 +1,12 @@
+import { NotConfirmed } from '../../components/NotConfirmed';
 import { ProgramName } from '../../components/ProgramName';
 import { Bookmark, ExternalLink } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import type { ApplicationDeadline, Program } from '../../types';
-import { applicationDeadlines, daysUntil, deadlineLabel, formatEuro, shortDegree } from '../../utils/programs';
+import type { ResolvedDeadline } from '../../rules/deadlines';
+import { feeFor } from '../../rules/fees';
+import { NEEDS_CHECKING, statusOf, summarize, termText } from '../../rules/text';
+import type { Program } from '../../types';
+import { formatEuro, shortDegree } from '../../utils/programs';
 
 interface DeadlineCalendarProps {
   programs: Program[];
@@ -27,15 +31,14 @@ export function DeadlineCalendar({
 
   const { groups, undated } = useMemo(() => {
     const base = scope === 'shortlist' ? programs.filter((p) => shortlist.has(p.id)) : programs;
-    const entries = base.map((program) => ({ program, deadlines: applicationDeadlines(program) }));
-    const dated = entries.flatMap(({ program, deadlines }) =>
-      deadlines.map((deadline) => ({ program, deadline }))
-    ).sort((a, b) => a.deadline.date.localeCompare(b.deadline.date));
-    const undated = entries.filter(({ deadlines }) => deadlines.length === 0).map(({ program }) => program);
+    const dated = base.flatMap((program) =>
+      program.deadlines.map((deadline) => ({ program, deadline }))
+    ).sort((a, b) => a.deadline.closesAt.getTime() - b.deadline.closesAt.getTime());
+    const undated = base.filter((program) => program.deadlines.length === 0);
 
-    const map = new Map<string, { program: Program; deadline: ApplicationDeadline }[]>();
+    const map = new Map<string, { program: Program; deadline: ResolvedDeadline }[]>();
     for (const entry of dated) {
-      const key = entry.deadline.date.slice(0, 7);
+      const key = entry.deadline.closesOn.slice(0, 7);
       if (!map.has(key)) map.set(key, []);
       map.get(key)!.push(entry);
     }
@@ -90,22 +93,19 @@ export function DeadlineCalendar({
               </h2>
               <ul className="divide-y divide-[#E2E7F0] rounded-xl border border-[#E2E7F0] bg-white dark:divide-[#263549] dark:border-[#263549] dark:bg-[#151F2E]">
                 {items.map(({ program: p, deadline }) => {
-                  const day = Number(deadline.date.slice(-2));
-                  const rem = daysUntil(deadline.date);
+                  const day = Number(deadline.closesOn.slice(-2));
+                  const { term } = deadline;
+                  const tuition = term && feeFor(p.record.tuition, p.group, term).amount;
                   const isSaved = shortlist.has(p.id);
                   return (
                     <li
-                      key={`${p.id}-${deadline.date}-${deadline.audience ?? ""}`}
+                      key={`${p.id}-${p.record.deadlines.indexOf(deadline.record)}`}
                       className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm"
                     >
                       <div className="flex min-w-[260px] flex-1 items-center gap-3.5">
                         <div className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg bg-[#EEF3FF] font-bold text-[#1E40AF] tabular-nums dark:bg-[#1C2C46] dark:text-[#7DA8FF]">
                           <span className="text-base leading-none">{day}</span>
-                          {rem !== null && (
-                            <span className="mt-0.5 text-[10px] font-medium">
-                              {rem < 0 ? 'Past' : `${rem}d`}
-                            </span>
-                          )}
+                          <span className="mt-0.5 text-[10px] font-medium">{deadline.daysLeft}d</span>
                         </div>
                         <div className="min-w-0">
                           <button
@@ -116,23 +116,30 @@ export function DeadlineCalendar({
                             <ProgramName program={p} /> ({shortDegree(p.degree)})
                           </button>
                           <p className="text-xs text-[#526075] dark:text-[#96A5BA]">
-                            {p.university} · {p.city} · {deadlineLabel(deadline) || 'Check intake and applicant group'} · Fees {formatEuro(p.tuition)}
+                            {p.university} · {p.city} · {term && `${termText(term)} start`}
+                            {deadline.expected && ' · Expected date'} · {statusOf(deadline)} · Tuition{' '}
+                            {tuition ? `${formatEuro(tuition)}/sem` : formatEuro(tuition)}
+                            {deadline.conflicts.some((c) => c.about === 'closing') && ' · Official pages disagree'}
                           </p>
                         </div>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2 text-xs">
                         <span className="rounded-md bg-[#EEF3FF] px-2 py-0.5 font-semibold text-[#1E40AF] dark:bg-[#1C2C46] dark:text-[#7DA8FF]">
-                          {p.application_route}
+                          {p.application_route ?? `Route: ${NEEDS_CHECKING}`}
+                          <NotConfirmed program={p} field="route" inline />
                         </span>
                         <span
                           className={`rounded-md px-2 py-0.5 font-semibold ${
-                            p.restricted === 'NC'
+                            p.unconfirmed.has('restricted') || p.restricted == null
+                              ? 'bg-[#F1F4F9] text-[#526075] dark:bg-[#1E2B3E] dark:text-[#96A5BA]'
+                              : p.restricted === 'NC'
                               ? 'bg-[#FEF3E2] text-[#9A4D09] dark:bg-[#3B2B14] dark:text-[#FCD34D]'
                               : 'bg-[#E9F7EF] text-[#157347] dark:bg-[#12352A] dark:text-[#6EE7B7]'
                           }`}
                         >
-                          {p.restricted}
+                          {p.restricted ?? 'NC: Unknown'}
+                          <NotConfirmed program={p} field="restricted" inline />
                         </span>
                         <a
                           href={p.portal_url || p.url}
@@ -182,7 +189,7 @@ export function DeadlineCalendar({
                         <ProgramName program={p} />
                       </button>
                       <p className="text-xs text-[#526075] dark:text-[#96A5BA]">
-                        {p.university} · {p.deadline_detail || 'Check the official page for dates'}
+                        {p.university} · {[summarize(p.next, p.group).status, summarize(p.next, p.group).detail].filter(Boolean).join(' · ')} · Check the official page
                       </p>
                     </div>
                     <a

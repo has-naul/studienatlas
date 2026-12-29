@@ -24,10 +24,11 @@ import { DEFAULT_FILTERS, useFilters } from './hooks/useFilters';
 import { useMatchStats, useProfile } from './hooks/useProfile';
 import { useBackup } from './hooks/useSavedData';
 import { useShortlist } from './hooks/useShortlist';
+import { useStudent } from './hooks/useStudent';
 import { useTheme } from './hooks/useTheme';
 import { useToast } from './hooks/useToast';
 import type { ActiveTab, Program } from './types';
-import { basePrograms, cities, programById } from './utils/programs';
+import { cities } from './utils/programs';
 
 function readInitialTab(): ActiveTab {
   const h = window.location.hash.slice(1);
@@ -44,6 +45,7 @@ export default function App() {
   const { toast, showToast } = useToast();
   const { filters, setFilters } = useFilters(tab);
   const { profile, setProfile } = useProfile();
+  const student = useStudent(filters, profile);
   const shortlist = useShortlist(showToast);
   const backup = useBackup({ ...shortlist, showToast });
   const columns = useColumns();
@@ -51,8 +53,8 @@ export default function App() {
 
   const { shortlistIds, shortlistSet, toggleShortlist, compareIds } = shortlist;
   const programs = useMemo(
-    () => programsForTab(tab, basePrograms, shortlistSet),
-    [tab, shortlistSet]
+    () => programsForTab(tab, student.programs, shortlistSet),
+    [tab, student.programs, shortlistSet]
   );
   const results = useResults({ programs, filters, profile, tab });
   const matchStats = useMatchStats(programs, profile);
@@ -64,6 +66,7 @@ export default function App() {
         tab={tab}
         onTabChange={setTab}
         shortlistCount={shortlistIds.length}
+        student={student}
         dark={dark}
         onToggleDark={toggleDark}
         onSuggest={() => dialogs.setSuggestTarget(null)}
@@ -71,13 +74,13 @@ export default function App() {
       />
 
       <main className="mx-auto w-full px-4 py-5 sm:px-6 lg:px-8">
-        <Hero tab={tab} programCount={basePrograms.length}>
+        <Hero tab={tab} programCount={student.programs.length}>
           {tab === 'explorer' && <IntakeSwitch filters={filters} setFilters={setFilters} />}
         </Hero>
 
         {tab === 'calendar' ? (
           <DeadlineCalendar
-            programs={basePrograms}
+            programs={student.programs}
             shortlist={shortlistSet}
             onToggleShortlist={toggleShortlist}
             onSelectProgram={openDetails}
@@ -142,8 +145,8 @@ export default function App() {
         )}
       </main>
 
-      <Footer programCount={basePrograms.length} />
-      <Dialogs {...{ dialogs, programById, shortlist, profile, showToast }} />
+      <Footer programCount={student.programs.length} />
+      <Dialogs {...{ dialogs, shortlist, profile, showToast }} programById={student.programById} />
       <Toast message={toast} />
     </div>
   );

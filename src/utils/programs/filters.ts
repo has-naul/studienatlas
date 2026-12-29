@@ -1,5 +1,5 @@
 import type { EligibilityResult, FilterState, Program, SortKey, StudentProfile } from '../../types';
-import { applicationDeadlines, deadlineFilterStatus } from './deadlines';
+import { deadlineFilterStatus } from './deadlines';
 import { feeBands, tuitionBands } from './fees';
 import { intakeSeason, matchesIntake, normalizeSearch, parseRankNumber } from './format';
 import { evaluateEligibility, hasActiveProfile } from './matching';
@@ -16,12 +16,12 @@ export function filterPrograms(
   const tuition = new Set(filters.tuition);
   const fees = new Set(filters.fee);
   const matchesTuition = (amount: number | null | undefined) => {
-    if (amount == null || amount < 0) return false;
+    if (amount == null) return tuition.has('unknown');
     const band = tuitionBands.find((option) => amount <= option.upper);
     return band != null && tuition.has(band.value);
   };
   const matchesFee = (amount: number | null | undefined) => {
-    if (amount == null || amount < 0) return false;
+    if (amount == null) return fees.has('unknown');
     const band = feeBands.find((option) => amount <= option.upper);
     return band != null && fees.has(band.value);
   };
@@ -47,16 +47,16 @@ export function filterPrograms(
       if (!terms.every((t) => hay.includes(t))) return false;
     }
 
-    if (routes.size > 0 && !routes.has(p.application_route)) return false;
-    if (filters.restricted.length > 0 && !filters.restricted.includes(p.restricted)) return false;
-    if (filters.vpd.length > 0 && !filters.vpd.includes(p.vpd_required)) return false;
-    if (filters.exam.length > 0 && !filters.exam.includes(p.exam_interview)) return false;
-    if (cities.size > 0 && !cities.has(p.city)) return false;
-    if (filters.gre.length > 0 && !filters.gre.includes(p.gre)) return false;
+    if (routes.size > 0 && !routes.has(p.application_route ?? 'unknown')) return false;
+    if (filters.restricted.length > 0 && !filters.restricted.includes(p.restricted ?? 'unknown')) return false;
+    if (filters.vpd.length > 0 && !filters.vpd.includes(p.vpd_required ?? 'unknown')) return false;
+    if (filters.exam.length > 0 && !filters.exam.includes(p.exam_interview ?? 'unknown')) return false;
+    if (cities.size > 0 && !p.cities.some((city) => cities.has(city))) return false;
+    if (filters.gre.length > 0 && !filters.gre.includes(p.gre ?? 'unknown')) return false;
 
-    if (deadlineFilterStatus(p, filters, profile) === 'exclude') return false;
+    if (deadlineFilterStatus(p, filters) === 'exclude') return false;
 
-    if (tuition.size > 0 && !matchesTuition(p.tuition) && !matchesTuition(p.tuition_min_annual)) {
+    if (tuition.size > 0 && !matchesTuition(p.tuition)) {
       return false;
     }
 
@@ -105,7 +105,7 @@ export function sortPrograms(
       case 'intake':
         return intakeSeason(p);
       case 'deadline':
-        return applicationDeadlines(p)[0]?.date ?? null;
+        return p.next.deadline?.closesAt.getTime() ?? null;
       case 'route':
         return p.application_route;
       case 'vpd':
@@ -115,7 +115,7 @@ export function sortPrograms(
       case 'ielts':
         return p.ielts;
       case 'gre':
-        return greRank[p.gre] ?? 9;
+        return p.gre && greRank[p.gre];
       case 'gpa':
         return p.min_gpa != null ? p.min_gpa : p.gpa_type === 'No fixed min' ? 4.5 : 5.0;
       case 'exam':

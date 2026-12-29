@@ -1,4 +1,6 @@
+import { NotConfirmed } from '../../components/NotConfirmed';
 import { ProgramName } from '../../components/ProgramName';
+import { NEEDS_CHECKING } from '../../rules/text';
 import { Bookmark, ExternalLink } from 'lucide-react';
 import { DeadlineText } from '../deadlines/DeadlineText';
 import { CardTuition } from '../fees/Tuition';
@@ -14,7 +16,6 @@ import {
 
 interface ProgramCardsProps {
   programs: Program[];
-  deadlineNeedsConfirmation?: boolean;
   shortlist: Set<string>;
   onToggleShortlist: (id: string) => void;
   onSelectProgram: (program: Program) => void;
@@ -24,7 +25,6 @@ interface ProgramCardsProps {
 
 export function ProgramCards({
   programs,
-  deadlineNeedsConfirmation = false,
   shortlist,
   onToggleShortlist,
   onSelectProgram,
@@ -62,29 +62,35 @@ export function ProgramCards({
 
               <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11.5px] font-semibold">
                 <span className="rounded-md bg-[#EEF3FF] px-2 py-0.5 text-[#1E40AF] dark:bg-[#1C2C46] dark:text-[#7DA8FF]">
-                  {p.application_route}
+                  {p.application_route ?? `Route: ${NEEDS_CHECKING}`}
+                  <NotConfirmed program={p} field="route" inline />
                 </span>
                 <span
                   className={`rounded-md px-2 py-0.5 ${
-                    p.restricted === 'NC'
+                    p.unconfirmed.has('restricted') || p.restricted == null
+                      ? 'bg-[#F1F4F9] text-[#526075] dark:bg-[#1E2B3E] dark:text-[#96A5BA]'
+                      : p.restricted === 'NC'
                       ? 'bg-[#FEF3E2] text-[#9A4D09] dark:bg-[#3B2B14] dark:text-[#FCD34D]'
                       : 'bg-[#E9F7EF] text-[#157347] dark:bg-[#12352A] dark:text-[#6EE7B7]'
                   }`}
                 >
-                  {p.restricted}
+                  {p.restricted ?? 'NC: Unknown'}
+                  <NotConfirmed program={p} field="restricted" inline />
                 </span>
                 <span className="rounded-md bg-[#F1F4F9] px-2 py-0.5 text-[#526075] dark:bg-[#1E2B3E] dark:text-[#96A5BA]">
-                  VPD: {p.vpd_required}
+                  VPD: {p.vpd_required ?? NEEDS_CHECKING}
+                  <NotConfirmed program={p} field="vpd" inline />
                 </span>
                 <span className="rounded-md bg-[#F1F4F9] px-2 py-0.5 text-[#526075] dark:bg-[#1E2B3E] dark:text-[#96A5BA]">
                   {shortDegree(p.degree)} · {p.ects ?? '—'} ECTS
+                  <NotConfirmed program={p} field="ects" inline />
                 </span>
               </div>
 
               <dl className="mt-3.5 grid grid-cols-3 gap-2.5 border-y border-[#E2E7F0] py-3 text-xs tabular-nums dark:border-[#263549]">
                 <div>
                   <dt className="text-[#526075] dark:text-[#96A5BA]">Deadline</dt>
-                  <dd className="mt-0.5 font-semibold"><DeadlineText program={p} needsConfirmation={deadlineNeedsConfirmation} /></dd>
+                  <dd className="mt-0.5 font-semibold"><DeadlineText program={p} /></dd>
                 </div>
                 <div>
                   <dt className="text-[#526075] dark:text-[#96A5BA]">Intake</dt>
@@ -99,12 +105,15 @@ export function ProgramCards({
                 <div>
                   <dt className="text-[#526075] dark:text-[#96A5BA]">IELTS / GRE</dt>
                   <dd className="mt-0.5 font-semibold">
-                    {p.ielts != null ? p.ielts.toFixed(1) : '—'} / {p.gre === 'Not required' ? 'No GRE' : p.gre}
+                    {p.ielts != null ? p.ielts.toFixed(1) : 'Unknown'}
+                    <NotConfirmed program={p} field="ielts" inline /> /{' '}
+                    {p.gre === 'Not required' ? 'No GRE' : p.gre ?? 'Unknown'}
+                    <NotConfirmed program={p} field="gre" inline />
                   </dd>
                 </div>
                 <div>
                   <dt className="text-[#526075] dark:text-[#96A5BA]">App fee</dt>
-                  <dd className="mt-0.5 font-semibold">{formatEuro(p.fee)}</dd>
+                  <dd className="mt-0.5 font-semibold">{formatEuro(p.fee)}<NotConfirmed program={p} field="fee" /></dd>
                 </div>
                 <div>
                   <dt className="text-[#526075] dark:text-[#96A5BA]">QS / THE</dt>
@@ -135,7 +144,7 @@ export function ProgramCards({
                   onClick={() => onOpenRequirements(p)}
                   className="text-[#1E40AF] hover:underline dark:text-[#7DA8FF]"
                 >
-                  {p.min_gpa != null ? `GPA ≤ ${p.min_gpa.toFixed(1)}` : 'Reqs'}
+                  {p.min_gpa != null && !p.unconfirmed.has('gpa') ? `GPA ≤ ${p.min_gpa.toFixed(1)}` : 'Reqs'}
                 </button>
                 <a
                   href={p.portal_url || p.url}

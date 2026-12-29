@@ -35,7 +35,7 @@ export function useResults({ programs, filters, profile, tab }: ResultsOptions) 
     const matches: Program[] = [];
     const needsConfirmation: Program[] = [];
     for (const program of ordered) {
-      const group = deadlineFilterStatus(program, filters, profile) === 'check'
+      const group = deadlineFilterStatus(program, filters) === 'check'
         ? needsConfirmation
         : matches;
       group.push(program);

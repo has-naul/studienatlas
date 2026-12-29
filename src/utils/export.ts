@@ -1,4 +1,5 @@
-import type { Program, UniversityRank } from '../types';
+import { NEEDS_CHECKING, openingText, summarize, termText } from '../rules/text';
+import type { CheckedField, Program, UniversityRank } from '../types';
 import { intakeSeason } from './programs';
 
 function triggerDownload(blob: Blob, filename: string) {
@@ -10,6 +11,18 @@ function triggerDownload(blob: Blob, filename: string) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** What a spreadsheet reader must know about the date. */
+function deadlineNote({ next, group }: Program): string {
+  const { deadline } = next;
+  const { detail, conflict } = summarize(next, group);
+  if (!deadline) return detail ?? '';
+  return [
+    deadline.expected && 'Expected, year not published',
+    deadline.opensOn && openingText(deadline),
+    conflict && 'Official pages disagree, earliest day shown',
+  ].filter(Boolean).join('; ');
 }
 
 export function exportProgramsCSV(
@@ -25,7 +38,11 @@ export function exportProgramsCSV(
     'ECTS',
     'Duration (sem)',
     'Intake',
+    'Applicant Group',
     'Deadline',
+    'Deadline Status',
+    'Deadline Note',
+    'Start of Studies',
     'Application Route',
     'Portal Name',
     'Portal URL',
@@ -45,27 +62,35 @@ export function exportProgramsCSV(
     'Personal Notes',
   ];
 
+  /** The value, "Unknown", or the value with the words "not confirmed". */
+  const known = (p: Program, field: CheckedField, value: string | number | null, missing = 'Unknown') =>
+    value === null ? missing : p.unconfirmed.has(field) ? `${value} (not confirmed)` : value;
+
   const rows = programs.map((p) => [
     p.university,
     p.city,
     p.name,
     p.degree,
-    p.ects ?? '',
-    p.duration ?? '',
+    known(p, 'ects', p.ects),
+    known(p, 'duration', p.duration),
     intakeSeason(p),
+    p.group === 'eu' ? 'EU' : 'Non-EU',
     p.deadline ?? '',
-    p.application_route,
+    summarize(p.next, p.group).status,
+    deadlineNote(p),
+    p.next.deadline?.term ? termText(p.next.deadline.term) : '',
+    known(p, 'route', p.application_route, NEEDS_CHECKING),
     p.portal_name,
     p.portal_url,
-    p.vpd_required,
-    p.restricted,
-    p.ielts ?? '',
-    p.gre,
-    p.exam_interview,
+    known(p, 'vpd', p.vpd_required, NEEDS_CHECKING),
+    known(p, 'restricted', p.restricted),
+    known(p, 'ielts', p.ielts),
+    known(p, 'gre', p.gre),
+    known(p, 'exam', p.exam_interview),
     p.exam_interview_detail ?? '',
-    p.tuition_semester ?? '',
-    p.tuition ?? '',
-    p.fee ?? '',
+    known(p, 'tuition', p.tuition_semester),
+    known(p, 'tuition', p.tuition),
+    known(p, 'fee', p.fee),
     p.qs_rank ?? '',
     p.the_rank ?? '',
     p.url,

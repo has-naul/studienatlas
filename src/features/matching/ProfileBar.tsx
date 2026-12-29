@@ -142,7 +142,7 @@ export function ProfileBar({
               className="h-9 w-full min-w-0 rounded-lg border-2 border-[#17162E] bg-white px-2.5 text-sm font-semibold text-[#17162E] dark:border-[#3A465C] dark:bg-[#0F131D] dark:text-[#F8FAFC]"
             >
               <option value="">Any budget</option>
-              <option value="0">€0 (including possible exemptions)</option>
+              <option value="0">€0</option>
               <option value="1500">Up to €1,500 / yr</option>
               <option value="3000">Up to €3,000 / yr</option>
               <option value="6000">Up to €6,000 / yr</option>

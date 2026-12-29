@@ -3,12 +3,15 @@ import {
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useClickOutside } from '../hooks/useClickOutside';
+import type { useStudent } from '../hooks/useStudent';
 import type { ActiveTab } from '../types';
+import { GroupSwitch } from './GroupSwitch';
 
 interface HeaderProps {
   tab: ActiveTab;
   onTabChange: (tab: ActiveTab) => void;
   shortlistCount: number;
+  student: ReturnType<typeof useStudent>;
   dark: boolean;
   onToggleDark: () => void;
   onSuggest: () => void;
@@ -17,13 +20,14 @@ interface HeaderProps {
 
 /* Sticky full-width header with progressive collapse:
    1280px+: full 1-row
-   900–1279px: right actions collapse into hamburger menu (still 1-row)
-   640–899px: brand wordmark hides, keeps logo icon + all 3 nav buttons (still 1-row)
-   <640px: nav buttons move to row 2 */
+   1024–1279px: right actions collapse into hamburger menu (still 1-row)
+   900–1023px: brand wordmark hides, keeps logo icon + all 3 nav buttons (still 1-row)
+   <900px: nav buttons move to row 2, to make room for the group switch and the German time */
 export function Header({
   tab,
   onTabChange,
   shortlistCount,
+  student,
   dark,
   onToggleDark,
   onSuggest,
@@ -35,7 +39,7 @@ export function Header({
 
   return (
     <header className="no-print sticky top-0 z-30 border-b-2 border-[#17162E] bg-white/95 backdrop-blur dark:border-[#7666EE] dark:bg-[#141328]/95">
-      <div className="mx-auto flex h-16 w-full items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 w-full items-center justify-between gap-3 px-4 max-[359px]:gap-1.5 max-[359px]:px-2 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-3 sm:gap-4 lg:gap-5">
           <a
             href="./"
@@ -47,7 +51,7 @@ export function Header({
               <i className="block h-[78%] rounded-[2px] bg-white" />
               <i className="block h-full rounded-[2px] bg-[#2EE5B0]" />
             </span>
-            <span className="hidden whitespace-nowrap min-[900px]:block">
+            <span className="hidden whitespace-nowrap lg:block">
               <span className="font-editorial block text-xl font-extrabold leading-none tracking-tight text-[#17162E] dark:text-[#F4F3FF]">
                 Studienatlas
               </span>
@@ -57,7 +61,7 @@ export function Header({
             </span>
           </a>
 
-          <nav aria-label="Primary navigation" className="hidden items-center gap-2 sm:flex">
+          <nav aria-label="Primary navigation" className="hidden items-center gap-2 min-[900px]:flex">
             <button
               type="button"
               onClick={() => onTabChange('explorer')}
@@ -103,6 +107,7 @@ export function Header({
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
+          <GroupSwitch group={student.group} onGroupChange={student.setGroup} now={student.now} />
           {/* Full right-side action buttons on wide desktop (>= 1280px) */}
           <div className="hidden items-center gap-2 xl:flex">
             <button
@@ -175,8 +180,8 @@ export function Header({
         </div>
       </div>
 
-      {/* Fallback second nav row ONLY when screen is too narrow (< 640px) */}
-      <div className="flex items-center gap-2 border-t border-[#E7E4F5] px-4 py-2 dark:border-[#262442] sm:hidden">
+      {/* Fallback second nav row ONLY when screen is too narrow (< 900px) */}
+      <div className="flex items-center gap-2 border-t border-[#E7E4F5] px-4 py-2 dark:border-[#262442] min-[900px]:hidden">
         <button
           type="button"
           onClick={() => onTabChange('explorer')}

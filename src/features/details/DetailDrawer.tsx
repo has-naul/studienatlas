@@ -1,8 +1,10 @@
+import { NotConfirmed } from '../../components/NotConfirmed';
 import { ProgramName } from '../../components/ProgramName';
+import { NEEDS_CHECKING, confidenceText } from '../../rules/text';
 import { Bookmark, ExternalLink, Mail, Pencil, X } from 'lucide-react';
 import { useEffect } from 'react';
 import { DeadlineSchedule, DeadlineText } from '../deadlines/DeadlineText';
-import { DetailsTuition } from '../fees/Tuition';
+import { DetailsTuition, FeeDetails } from '../fees/Tuition';
 import { MatchNotice } from '../matching/MatchBadge';
 import type { Program, StudentProfile } from '../../types';
 import {
@@ -72,8 +74,10 @@ export function DetailDrawer({
             </h2>
             <p className="mt-1 text-xs text-[#526075] dark:text-[#96A5BA]">
               {shortDegree(program.degree)} · {intakeSeason(program)} ·{' '}
-              {program.duration ? `${program.duration} semesters` : 'Check duration'} ·{' '}
-              {program.ects ? `${program.ects} ECTS` : 'Check ECTS'} · QS{' '}
+              {program.duration ? `${program.duration} semesters` : 'Check duration'}
+              <NotConfirmed program={program} field="duration" inline /> ·{' '}
+              {program.ects ? `${program.ects} ECTS` : 'Check ECTS'}
+              <NotConfirmed program={program} field="ects" inline /> · QS{' '}
               {program.qs_rank || '—'} / THE {program.the_rank || '—'}
             </p>
           </div>
@@ -151,46 +155,63 @@ export function DetailDrawer({
             <dd className="mt-0.5 font-semibold"><DeadlineText program={program} /></dd>
           </div>
           <div>
-            <dt className="text-[#526075] dark:text-[#96A5BA]">Annual tuition / fees</dt>
+            <dt className="text-[#526075] dark:text-[#96A5BA]">Tuition per semester</dt>
             <dd className="mt-0.5 font-semibold">
               <DetailsTuition program={program} />
             </dd>
           </div>
           <div>
             <dt className="text-[#526075] dark:text-[#96A5BA]">Application fee</dt>
-            <dd className="mt-0.5 font-semibold">{formatEuro(program.fee)}</dd>
+            <dd className="mt-0.5 font-semibold">{formatEuro(program.fee)}<NotConfirmed program={program} field="fee" /></dd>
           </div>
           <div>
             <dt className="text-[#526075] dark:text-[#96A5BA]">IELTS / GRE</dt>
             <dd className="mt-0.5 font-semibold">
-              {program.ielts != null ? program.ielts.toFixed(1) : '—'} / {program.gre}
+              {program.ielts != null ? program.ielts.toFixed(1) : 'Unknown'}
+              <NotConfirmed program={program} field="ielts" inline /> / {program.gre ?? 'Unknown'}
+              <NotConfirmed program={program} field="gre" inline />
             </dd>
           </div>
           <div>
             <dt className="text-[#526075] dark:text-[#96A5BA]">Application route</dt>
-            <dd className="mt-0.5 font-semibold">{program.application_route}</dd>
+            <dd className="mt-0.5 font-semibold">{program.application_route ?? NEEDS_CHECKING}<NotConfirmed program={program} field="route" /></dd>
           </div>
           <div>
             <dt className="text-[#526075] dark:text-[#96A5BA]">VPD required</dt>
-            <dd className="mt-0.5 font-semibold">{program.vpd_required}</dd>
+            <dd className="mt-0.5 font-semibold">{program.vpd_required ?? NEEDS_CHECKING}<NotConfirmed program={program} field="vpd" /></dd>
           </div>
           <div>
             <dt className="text-[#526075] dark:text-[#96A5BA]">Restricted</dt>
-            <dd className="mt-0.5 font-semibold">{program.restricted}</dd>
+            <dd className="mt-0.5 font-semibold">{program.restricted ?? 'Unknown'}<NotConfirmed program={program} field="restricted" /></dd>
           </div>
           <div>
             <dt className="text-[#526075] dark:text-[#96A5BA]">Exam / interview</dt>
-            <dd className="mt-0.5 font-semibold">{program.exam_interview}</dd>
+            <dd className="mt-0.5 font-semibold">{program.exam_interview ?? 'Unknown'}<NotConfirmed program={program} field="exam" /></dd>
           </div>
         </dl>
 
         <div className="mt-5 space-y-3 text-sm">
           <DeadlineSchedule program={program} />
+          <FeeDetails program={program} />
+
+          {program.route_note && (
+            <div>
+              <h3 className="text-xs font-semibold text-[#526075] dark:text-[#96A5BA]">
+                How non-EU applicants apply
+              </h3>
+              <p className="mt-0.5 text-[#101828] dark:text-[#EEF2F7]">
+                {program.route_note.text}{' '}
+                <span className="text-xs text-[#526075] dark:text-[#96A5BA]">
+                  ({confidenceText[program.route_note.confidence]})
+                </span>
+              </p>
+            </div>
+          )}
 
           {program.vpd_detail && (
             <div>
               <h3 className="text-xs font-semibold text-[#526075] dark:text-[#96A5BA]">
-                VPD &amp; portal notes
+                VPD &amp; portal notes<span className="font-normal"> (from older data, not confirmed)</span>
               </h3>
               <p className="mt-0.5 text-[#101828] dark:text-[#EEF2F7]">{program.vpd_detail}</p>
             </div>
@@ -199,7 +220,7 @@ export function DetailDrawer({
           {program.restriction_detail && (
             <div>
               <h3 className="text-xs font-semibold text-[#526075] dark:text-[#96A5BA]">
-                Admission restriction details
+                Admission restriction details<span className="font-normal"> (from older data, not confirmed)</span>
               </h3>
               <p className="mt-0.5 text-[#101828] dark:text-[#EEF2F7]">
                 {program.restriction_detail}
@@ -210,7 +231,7 @@ export function DetailDrawer({
           {program.exam_interview_detail && (
             <div>
               <h3 className="text-xs font-semibold text-[#526075] dark:text-[#96A5BA]">
-                Entrance exam / interview details
+                Entrance exam / interview details<span className="font-normal"> (from older data, not confirmed)</span>
               </h3>
               <p className="mt-0.5 text-[#101828] dark:text-[#EEF2F7]">
                 {program.exam_interview_detail}
@@ -221,7 +242,7 @@ export function DetailDrawer({
           {program.english_requirement_detail && (
             <div>
               <h3 className="text-xs font-semibold text-[#526075] dark:text-[#96A5BA]">
-                English language requirements
+                English language requirements<span className="font-normal"> (from older data, not confirmed)</span>
               </h3>
               <p className="mt-0.5 text-[#101828] dark:text-[#EEF2F7]">
                 {program.english_requirement_detail}
@@ -229,16 +250,6 @@ export function DetailDrawer({
             </div>
           )}
 
-          {program.semester_contribution && (
-            <div>
-              <h3 className="text-xs font-semibold text-[#526075] dark:text-[#96A5BA]">
-                Semester contribution
-              </h3>
-              <p className="mt-0.5 text-[#101828] dark:text-[#EEF2F7]">
-                {program.semester_contribution}
-              </p>
-            </div>
-          )}
 
           {program.contact_email && (
             <div className="flex items-center gap-1.5 text-xs">

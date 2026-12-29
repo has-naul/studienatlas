@@ -21,13 +21,13 @@ const dateFmt = new Intl.DateTimeFormat('en-GB', {
 });
 
 export function formatEuro(amount: number | null | undefined): string {
-  if (amount == null) return '—';
+  if (amount == null) return 'Unknown';
   if (amount === 0) return 'Free (€0)';
   return Number.isInteger(amount) ? euroFmt.format(amount) : euroCentsFmt.format(amount);
 }
 
 export function formatDate(iso: string | null | undefined): string {
-  if (!iso) return 'Rolling / Check';
+  if (!iso) return 'Unknown';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return dateFmt.format(d);
@@ -46,7 +46,7 @@ export function shortDegree(deg: string): string {
 
 export function intakeSeason(p: Program): string {
   if (p.deadline_status === 'retired') return 'Program replaced';
-  const ms = p.intakeMonths?.length ? p.intakeMonths : p.intakeMonth ? [p.intakeMonth] : [];
+  const ms = p.intakeMonths;
   const hasW = ms.some((m) => m === 9 || m === 10);
   const hasS = ms.some((m) => m === 3 || m === 4);
   if (hasW && hasS) return 'Winter & Summer';
@@ -58,7 +58,7 @@ export function intakeSeason(p: Program): string {
 export function matchesIntake(p: Program, intake: 'all' | 'winter' | 'summer'): boolean {
   if (intake === 'all') return true;
   if (p.deadline_status === 'retired') return false;
-  const ms = p.intakeMonths?.length ? p.intakeMonths : p.intakeMonth ? [p.intakeMonth] : [];
+  const ms = p.intakeMonths;
   if (intake === 'winter') return ms.some((m) => m === 9 || m === 10);
   if (intake === 'summer') return ms.some((m) => m === 3 || m === 4);
   return true;

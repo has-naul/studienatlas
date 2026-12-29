@@ -108,7 +108,8 @@ export function openingText({ opensOn, label, expected }: ResolvedDeadline): str
 /** The summary on one line. */
 export function summaryLine(next: NextDeadline, group: StudentGroup): string {
   const { date, status, detail, start, conflict } = summarize(next, group);
-  return [date, status, detail, start, conflict && 'Official pages disagree, earliest day shown']
+  const main = next.label === 'closed' ? [status, date] : [date, status];
+  return [...main, detail, start, conflict && 'Official pages disagree, earliest day shown']
     .filter(Boolean)
     .join(' · ');
 }

@@ -1,7 +1,12 @@
 import { ProgramName } from '../../components/ProgramName';
 import { ExternalLink, X } from 'lucide-react';
-import type { Program } from '../../types';
-import { formatProgramDeadline, formatEuro, intakeSeason, shortDegree } from '../../utils/programs';
+import type { CheckedField, Program } from '../../types';
+import { NEEDS_CHECKING, summaryLine, termText } from '../../rules/text';
+import { formatEuro, intakeSeason, shortDegree } from '../../utils/programs';
+
+/** The value, with the words "not confirmed" if no recent check confirms it. */
+const known = (p: Program, field: CheckedField, value: string | 0 | null, missing = 'Unknown') =>
+  !value ? missing : p.unconfirmed.has(field) ? `${value} (not confirmed)` : value;
 
 interface CompareModalProps {
   programs: Program[];
@@ -13,18 +18,21 @@ export function CompareModal({ programs, onClose }: CompareModalProps) {
 
   const rows: Array<{ label: string; render: (p: Program) => string }> = [
     { label: 'City', render: (p) => p.city },
-    { label: 'Degree & ECTS', render: (p) => `${shortDegree(p.degree)} · ${p.ects ?? '—'} ECTS (${p.duration ?? '—'} sem)` },
+    { label: 'Degree & ECTS', render: (p) => `${shortDegree(p.degree)} · ${known(p, 'ects', p.ects && `${p.ects} ECTS`)} · ${known(p, 'duration', p.duration && `${p.duration} semesters`)}` },
     { label: 'Intake', render: intakeSeason },
-    { label: 'Deadline', render: (p) => formatProgramDeadline(p) },
-    { label: 'Application route', render: (p) => p.application_route },
+    { label: 'Deadline', render: (p) => summaryLine(p.next, p.group) },
+    { label: 'Application route', render: (p) => known(p, 'route', p.application_route, NEEDS_CHECKING) },
     { label: 'Portal', render: (p) => p.portal_name },
-    { label: 'VPD required', render: (p) => p.vpd_required },
-    { label: 'Restricted', render: (p) => p.restricted },
-    { label: 'IELTS', render: (p) => (p.ielts != null ? p.ielts.toFixed(1) : 'Not specified') },
-    { label: 'GRE', render: (p) => p.gre },
-    { label: 'Exam / interview', render: (p) => `${p.exam_interview}${p.exam_interview_detail ? ` — ${p.exam_interview_detail}` : ''}` },
-    { label: 'Annual tuition', render: (p) => formatEuro(p.tuition) },
-    { label: 'Application fee', render: (p) => formatEuro(p.fee) },
+    { label: 'VPD required', render: (p) => known(p, 'vpd', p.vpd_required, NEEDS_CHECKING) },
+    { label: 'Restricted', render: (p) => known(p, 'restricted', p.restricted) },
+    { label: 'IELTS', render: (p) => known(p, 'ielts', p.ielts?.toFixed(1) ?? null) },
+    { label: 'GRE', render: (p) => known(p, 'gre', p.gre) },
+    { label: 'Exam / interview', render: (p) => `${known(p, 'exam', p.exam_interview)}${p.exam_interview_detail ? ` — ${p.exam_interview_detail}` : ''}` },
+    {
+      label: 'Tuition per semester',
+      render: (p) => `${known(p, 'tuition', formatEuro(p.tuition_semester))} · ${termText(p.tuitionFee.term)} start`,
+    },
+    { label: 'Application fee', render: (p) => known(p, 'fee', formatEuro(p.fee)) },
     { label: 'QS / THE Rank', render: (p) => `QS ${p.qs_rank || '—'} / THE ${p.the_rank || '—'}` },
   ];
 

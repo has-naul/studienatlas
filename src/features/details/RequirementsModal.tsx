@@ -1,8 +1,10 @@
+import { NotConfirmed } from '../../components/NotConfirmed';
 import { ProgramName } from '../../components/ProgramName';
+import { summaryLine } from '../../rules/text';
 import { Bookmark, ExternalLink, GraduationCap, X } from 'lucide-react';
 import { useEffect } from 'react';
 import type { Program } from '../../types';
-import { formatDate, formatEuro, intakeSeason, shortDegree } from '../../utils/programs';
+import { formatEuro, intakeSeason, shortDegree } from '../../utils/programs';
 
 interface RequirementsModalProps {
   program: Program | null;
@@ -58,9 +60,11 @@ export function RequirementsModal({
               <ProgramName program={program} />
             </h2>
             <p className="mt-1 text-xs text-[#526075] dark:text-[#96A5BA]">
-              {shortDegree(program.degree)} · {program.duration ?? '—'} sem ·{' '}
-              {program.ects ?? '—'} ECTS · {intakeSeason(program)} · Deadline:{' '}
-              {formatDate(program.deadline)}
+              {shortDegree(program.degree)} · {program.duration ?? '—'} sem
+              <NotConfirmed program={program} field="duration" inline /> ·{' '}
+              {program.ects ?? '—'} ECTS
+              <NotConfirmed program={program} field="ects" inline /> · {intakeSeason(program)} · Deadline:{' '}
+              {summaryLine(program.next, program.group)}
             </p>
           </div>
           <button
@@ -87,11 +91,13 @@ export function RequirementsModal({
                   : program.gpa_flexibility === 'alternative_route'
                     ? `≤ ${program.min_gpa.toFixed(1)} (or alt. route)`
                     : `≤ ${program.min_gpa.toFixed(1)}`
-                : program.gpa_type || 'No fixed min'}
+                : program.gpa_type || 'Unknown'}
+              <NotConfirmed program={program} field="gpa" />
             </div>
             {program.gpa_detail && (
               <p className="mt-1 text-xs leading-relaxed text-[#334155] dark:text-[#CBD5E1]">
                 {program.gpa_detail}
+                <NotConfirmed program={program} field="gpa_detail" inline />
               </p>
             )}
             <p className="mt-2 text-[11px] text-[#526075] dark:text-[#96A5BA]">
@@ -101,7 +107,7 @@ export function RequirementsModal({
 
           <div className="rounded-xl border border-[#E2E7F0] bg-[#F8F9FC] p-4 dark:border-[#263549] dark:bg-[#0E1520]">
             <div className="text-xs font-semibold text-[#526075] dark:text-[#96A5BA]">
-              Required Bachelor’s &amp; Subject ECTS
+              Required Bachelor’s &amp; Subject ECTS{program.subject_ects && ' (not confirmed)'}
             </div>
             <p className="mt-1.5 text-sm leading-relaxed text-[#101828] dark:text-[#EEF2F7]">
               {program.subject_ects || 'Check official admission regulations for subject credit details.'}
@@ -114,21 +120,24 @@ export function RequirementsModal({
           <div>
             <dt className="text-[#526075] dark:text-[#96A5BA]">IELTS</dt>
             <dd className="mt-0.5 font-semibold">
-              {program.ielts != null ? program.ielts.toFixed(1) : 'See English note'}
+              {program.ielts != null ? program.ielts.toFixed(1) : 'Unknown'}
+              <NotConfirmed program={program} field="ielts" />
             </dd>
           </div>
           <div>
             <dt className="text-[#526075] dark:text-[#96A5BA]">GRE</dt>
-            <dd className="mt-0.5 font-semibold">{program.gre}</dd>
+            <dd className="mt-0.5 font-semibold">{program.gre ?? 'Unknown'}<NotConfirmed program={program} field="gre" /></dd>
           </div>
           <div>
             <dt className="text-[#526075] dark:text-[#96A5BA]">Exam / interview</dt>
-            <dd className="mt-0.5 font-semibold">{program.exam_interview}</dd>
+            <dd className="mt-0.5 font-semibold">{program.exam_interview ?? 'Unknown'}<NotConfirmed program={program} field="exam" /></dd>
           </div>
           <div>
-            <dt className="text-[#526075] dark:text-[#96A5BA]">Tuition / App fee</dt>
+            <dt className="text-[#526075] dark:text-[#96A5BA]">Tuition per semester / App fee</dt>
             <dd className="mt-0.5 font-semibold">
-              {formatEuro(program.tuition)} / {formatEuro(program.fee)}
+              {formatEuro(program.tuition_semester)}
+              <NotConfirmed program={program} field="tuition" inline /> / {formatEuro(program.fee)}
+              <NotConfirmed program={program} field="fee" inline />
             </dd>
           </div>
         </dl>
@@ -138,7 +147,7 @@ export function RequirementsModal({
           {program.academic_requirements && (
             <div>
               <h3 className="text-xs font-semibold text-[#526075] dark:text-[#96A5BA]">
-                Official academic admission requirements
+                Academic admission requirements<span className="font-normal"> (from older data, not confirmed)</span>
               </h3>
               <p className="mt-1 whitespace-pre-line text-[13.5px] leading-relaxed text-[#101828] dark:text-[#EEF2F7]">
                 {program.academic_requirements}
@@ -149,7 +158,7 @@ export function RequirementsModal({
           {program.english_requirement_detail && (
             <div>
               <h3 className="text-xs font-semibold text-[#526075] dark:text-[#96A5BA]">
-                English language proof
+                English language proof<span className="font-normal"> (from older data, not confirmed)</span>
               </h3>
               <p className="mt-0.5 text-[13.5px] text-[#101828] dark:text-[#EEF2F7]">
                 {program.english_requirement_detail}
@@ -160,7 +169,7 @@ export function RequirementsModal({
           {program.exam_interview_detail && program.exam_interview !== 'None' && (
             <div>
               <h3 className="text-xs font-semibold text-[#526075] dark:text-[#96A5BA]">
-                Aptitude / exam / interview
+                Aptitude / exam / interview<span className="font-normal"> (from older data, not confirmed)</span>
               </h3>
               <p className="mt-0.5 text-[13.5px] text-[#101828] dark:text-[#EEF2F7]">
                 {program.exam_interview_detail}

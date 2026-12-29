@@ -91,7 +91,10 @@ export function evaluateEligibility(
 
   if (profile.hasGre === 'no') {
     totalChecked++;
-    if (p.gre === 'Required') {
+    if (p.gre == null) {
+      softCheck = true;
+      reasons.push('GRE rule unknown');
+    } else if (p.gre === 'Required') {
       hardFail = true;
       reasons.push('GRE required');
     } else if (p.gre === 'Conditional') {
@@ -114,9 +117,6 @@ export function evaluateEligibility(
         reasons.push('Annual tuition or fees not specified');
       } else if (p.tuition <= maxBudget) {
         passedCount++;
-      } else if (p.tuition_min_annual != null && p.tuition_min_annual <= maxBudget) {
-        softCheck = true;
-        reasons.push('The listed fees exceed your budget. Check whether you qualify for an exemption or reduced rate.');
       } else {
         hardFail = true;
         reasons.push(`Tuition or fees of ${formatEuro(p.tuition)}/yr exceed budget`);
@@ -138,6 +138,9 @@ export function evaluateEligibility(
     totalChecked++;
     if (p.restricted === 'No-NC') {
       passedCount++;
+    } else if (p.restricted == null) {
+      softCheck = true;
+      reasons.push('Admission restriction unknown');
     } else {
       hardFail = true;
       reasons.push('Admission restricted (NC)');
@@ -148,6 +151,9 @@ export function evaluateEligibility(
     totalChecked++;
     if (p.vpd_required === 'No') {
       passedCount++;
+    } else if (p.vpd_required == null) {
+      softCheck = true;
+      reasons.push('VPD rule for your group needs checking');
     } else if (p.vpd_required === 'Conditional') {
       softCheck = true;
       reasons.push('VPD conditional');

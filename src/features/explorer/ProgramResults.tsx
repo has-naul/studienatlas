@@ -38,7 +38,6 @@ export function ProgramResults({
       {resultGroups.filter((group) => group.programs.length > 0).map((group) => {
           const viewProps = {
             programs: group.programs,
-            deadlineNeedsConfirmation: group.needsConfirmation,
             shortlist,
             onToggleShortlist,
             onSelectProgram,
@@ -54,7 +53,7 @@ export function ProgramResults({
                     Deadline needs confirmation
                   </h2>
                   <p className="mt-1 text-xs text-[#526075] dark:text-[#C3CFDF]">
-                    The stored deadline has no intake label. Check the university’s application dates for your intake.
+                    The university gives no general date for your applicant group. Check its application dates.
                   </p>
                 </div>
               )}

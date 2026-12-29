@@ -1,11 +1,10 @@
-export type ApplicationRoute =
-  | 'Uni portal without VPD'
-  | 'VPD + Uni own portal'
-  | 'Uni-assist'
-  | 'Uni-assist + VPD'
-  | 'Uni portal + conditional uni-assist';
+import type {
+  ApplicationRoute, Confidence, Program as ProgramRecord, VpdStatus,
+} from './data/schema';
+import type { NextDeadline, ResolvedDeadline, StudentGroup } from './rules/deadlines';
+import type { FeeResult } from './rules/fees';
 
-export type VpdStatus = 'Yes' | 'No' | 'Conditional';
+export type { ApplicationRoute, VpdStatus };
 export type RestrictionStatus = 'NC' | 'No-NC';
 export type GreStatus = 'Not required' | 'Conditional' | 'Required';
 export type ExamInterviewType =
@@ -22,48 +21,59 @@ export type GpaType =
 
 export type GpaFlexibility = 'strict' | 'alternative_route' | 'tiered';
 
-export interface ApplicationDeadline {
-  date: string;
-  intake: 'winter' | 'summer' | null;
-  audience?: string;
-}
+/** Values that can be shown with the words "Not confirmed". */
+export type CheckedField =
+  | 'route' | 'vpd' | 'restricted' | 'ielts' | 'gre' | 'gpa' | 'exam' | 'ects' | 'duration'
+  | 'tuition' | 'fee' | 'gpa_detail';
 
+/**
+ * A program as one student sees it: the deadline, fees and route are already those for the student's
+ * group and intake. `forStudent()` in utils/programs/data.ts makes it, and every screen reads from it.
+ */
 export interface Program {
   id: string;
-  slug?: string;
   name: string;
   verify_with_university?: boolean;
   track?: string | null;
   university: string;
+  /** All cities as one text. */
   city: string;
-  mark?: string;
+  cities: string[];
   degree: string;
-  is_masters?: boolean;
-  intakeMonth?: number | null;
   intakeMonths: number[];
   duration: number | null;
   ects: number | null;
+
+  /** Next closing date in Germany. Never in the past. Use `next` to show it. */
   deadline: string | null;
-  deadline_detail?: string | null;
-  application_deadlines?: ApplicationDeadline[];
-  deadline_status?: 'unpublished' | 'retired';
+  deadline_status?: 'retired';
+  next: NextDeadline;
+  /** Every deadline this student can use, earliest first. */
+  deadlines: ResolvedDeadline[];
+  /** Deadlines that only some students of the group can use. */
+  extraDeadlines: ResolvedDeadline[];
+
+  /** EUR per semester, and the same for a year. Null = unknown, never free. */
   tuition_semester: number | null;
   tuition: number | null;
-  tuition_label?: string | null;
-  tuition_min_annual?: number | null;
-  semester_contribution?: string | null;
+  tuitionFee: FeeResult;
+  contribution: FeeResult;
+  /** Application fee in EUR. */
+  fee: number | null;
+
   ielts: number | null;
   english_requirement_detail?: string | null;
-  gre: GreStatus;
-  fee: number | null;
-  application_route: ApplicationRoute;
+  gre: GreStatus | null;
+  /** Null = the rule for the student's group needs checking. */
+  application_route: ApplicationRoute | null;
+  route_note: { text: string; confidence: Confidence } | null;
   portal_name: string;
   portal_url: string;
-  vpd_required: VpdStatus;
+  vpd_required: VpdStatus | null;
   vpd_detail?: string | null;
-  restricted: RestrictionStatus;
+  restricted: RestrictionStatus | null;
   restriction_detail?: string | null;
-  exam_interview: ExamInterviewType;
+  exam_interview: ExamInterviewType | null;
   exam_interview_detail?: string | null;
   min_gpa?: number | null;
   min_gpa_direct?: number | null;
@@ -79,6 +89,11 @@ export interface Program {
   contact_email?: string | null;
   isCustom?: boolean;
   isEdited?: boolean;
+
+  /** Known values that no recent check confirms. */
+  unconfirmed: ReadonlySet<CheckedField>;
+  group: StudentGroup;
+  record: ProgramRecord;
 }
 
 export interface UniversityRank {

@@ -1,4 +1,6 @@
+import { NotConfirmed } from '../../components/NotConfirmed';
 import { ProgramName } from '../../components/ProgramName';
+import { NEEDS_CHECKING } from '../../rules/text';
 import { ArrowDown, ArrowUp, ArrowUpDown, Bookmark, ExternalLink, FileText } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { DeadlineText } from '../deadlines/DeadlineText';
@@ -48,7 +50,6 @@ export const ALL_TOGGLEABLE_COLUMNS: Array<{ id: ToggleableColumnId; label: stri
 
 interface ProgramTableProps {
   programs: Program[];
-  deadlineNeedsConfirmation?: boolean;
   sortKey: SortKey;
   sortDir: 1 | -1;
   onSort: (key: SortKey) => void;
@@ -82,9 +83,12 @@ const MIDDLE_COLUMNS: Array<{
   { id: 'fee', key: 'fee', label: 'App fee', className: 'min-w-[78px]' },
 ];
 
+/** Neutral, so that an unconfirmed value never looks like good or bad news. */
+const GREY_CHIP =
+  'bg-[#F1F4F9] text-[#526075] dark:border dark:border-[#36425B] dark:bg-[#1E2536] dark:text-[#D5DFEC]';
+
 export function ProgramTable({
   programs,
-  deadlineNeedsConfirmation = false,
   sortKey,
   sortDir,
   onSort,
@@ -364,8 +368,8 @@ export function ProgramTable({
                     </button>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11.5px] text-[#526075] dark:text-[#C3CFDF]">
                       <span>{shortDegree(p.degree)}</span>
-                      {p.duration && <span>· {p.duration} sem</span>}
-                      {p.ects && <span>· {p.ects} ECTS</span>}
+                      {p.duration && <span>· {p.duration} sem<NotConfirmed program={p} field="duration" inline /></span>}
+                      {p.ects && <span>· {p.ects} ECTS<NotConfirmed program={p} field="ects" inline /></span>}
                       {(p.isCustom || p.isEdited) && (
                         <span className="rounded bg-[#EEF3FF] px-1 text-[10px] font-semibold text-[#1E40AF] dark:bg-[#231F4D] dark:text-[#C4BDFF]">
                           {p.isCustom ? 'Custom' : 'Edited'}
@@ -382,15 +386,16 @@ export function ProgramTable({
 
                   {!hiddenColumns.has('deadline') && (
                     <td className="whitespace-nowrap px-3 py-3 text-[12.5px] font-medium">
-                      <DeadlineText program={p} needsConfirmation={deadlineNeedsConfirmation} />
+                      <DeadlineText program={p} />
                     </td>
                   )}
 
                   {!hiddenColumns.has('route') && (
                     <td className="px-3 py-3">
                       <span className="inline-block rounded-md bg-[#EEF3FF] px-2 py-0.5 text-[11px] font-semibold text-[#1E40AF] dark:border dark:border-[#4B42A3] dark:bg-[#231F4D] dark:text-[#C4BDFF] whitespace-nowrap">
-                        {p.application_route}
+                        {p.application_route ?? NEEDS_CHECKING}
                       </span>
+                      <NotConfirmed program={p} field="route" />
                       <div className="mt-1">
                         <a
                           href={p.portal_url || p.url}
@@ -409,15 +414,18 @@ export function ProgramTable({
                     <td className="whitespace-nowrap px-3 py-3">
                       <span
                         className={`inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold ${
-                          p.vpd_required === 'Yes'
+                          p.unconfirmed.has('vpd')
+                            ? GREY_CHIP
+                            : p.vpd_required === 'Yes'
                             ? 'bg-[#FEF3E2] text-[#9A4D09] dark:border dark:border-[#785515] dark:bg-[#3A280B] dark:text-[#FDE047]'
                             : p.vpd_required === 'No'
                               ? 'bg-[#E9F7EF] text-[#157347] dark:border dark:border-[#1E6B53] dark:bg-[#0F3329] dark:text-[#6EE7B7]'
-                              : 'bg-[#F1F4F9] text-[#526075] dark:border dark:border-[#36425B] dark:bg-[#1E2536] dark:text-[#D5DFEC]'
+                              : GREY_CHIP
                         }`}
                       >
-                        {p.vpd_required}
+                        {p.vpd_required ?? NEEDS_CHECKING}
                       </span>
+                      <NotConfirmed program={p} field="vpd" />
                     </td>
                   )}
 
@@ -425,19 +433,23 @@ export function ProgramTable({
                     <td className="whitespace-nowrap px-3 py-3">
                       <span
                         className={`inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold ${
-                          p.restricted === 'NC'
+                          p.unconfirmed.has('restricted') || p.restricted == null
+                            ? GREY_CHIP
+                            : p.restricted === 'NC'
                             ? 'bg-[#FEF3E2] text-[#9A4D09] dark:border dark:border-[#785515] dark:bg-[#3A280B] dark:text-[#FDE047]'
                             : 'bg-[#E9F7EF] text-[#157347] dark:border dark:border-[#1E6B53] dark:bg-[#0F3329] dark:text-[#6EE7B7]'
                         }`}
                       >
-                        {p.restricted}
+                        {p.restricted ?? 'Unknown'}
                       </span>
+                      <NotConfirmed program={p} field="restricted" />
                     </td>
                   )}
 
                   {!hiddenColumns.has('ielts') && (
                     <td className="whitespace-nowrap px-3 py-3 text-[12.5px] font-medium">
-                      {p.ielts != null ? p.ielts.toFixed(1) : '—'}
+                      {p.ielts != null ? p.ielts.toFixed(1) : 'Unknown'}
+                      <NotConfirmed program={p} field="ielts" />
                     </td>
                   )}
 
@@ -445,15 +457,18 @@ export function ProgramTable({
                     <td className="whitespace-nowrap px-3 py-3">
                       <span
                         className={`inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold ${
-                          p.gre === 'Required'
+                          p.unconfirmed.has('gre')
+                            ? GREY_CHIP
+                            : p.gre === 'Required'
                             ? 'bg-[#FEF3E2] text-[#9A4D09] dark:border dark:border-[#785515] dark:bg-[#3A280B] dark:text-[#FDE047]'
                             : p.gre === 'Conditional'
                               ? 'bg-[#EEF3FF] text-[#1E40AF] dark:border dark:border-[#4B42A3] dark:bg-[#231F4D] dark:text-[#C4BDFF]'
-                              : 'bg-[#F1F4F9] text-[#526075] dark:border dark:border-[#36425B] dark:bg-[#1E2536] dark:text-[#D5DFEC]'
+                              : GREY_CHIP
                         }`}
                       >
-                        {p.gre}
+                        {p.gre ?? 'Unknown'}
                       </span>
+                      <NotConfirmed program={p} field="gre" />
                     </td>
                   )}
 
@@ -467,7 +482,9 @@ export function ProgramTable({
                       >
                         <span
                           className={`inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold ${
-                            p.min_gpa != null
+                            p.unconfirmed.has('gpa')
+                              ? GREY_CHIP
+                              : p.min_gpa != null
                               ? 'bg-[#EEF3FF] text-[#1E40AF] dark:border dark:border-[#4B42A3] dark:bg-[#231F4D] dark:text-[#C4BDFF]'
                               : p.gpa_type === 'Points / Aptitude'
                                 ? 'bg-[#FEF3E2] text-[#9A4D09] dark:border dark:border-[#785515] dark:bg-[#3A280B] dark:text-[#FDE047]'
@@ -486,6 +503,7 @@ export function ProgramTable({
                                 ? 'Check site'
                                 : 'No min'}
                         </span>
+                        <NotConfirmed program={p} field="gpa" />
                         <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1E40AF] group-hover:underline dark:text-[#B8B0FF]">
                           <FileText className="h-3 w-3" />
                           View reqs
@@ -498,13 +516,16 @@ export function ProgramTable({
                     <td className="px-3 py-3">
                       <span
                         className={`inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
-                          p.exam_interview === 'None'
+                          p.unconfirmed.has('exam') || p.exam_interview == null
+                            ? GREY_CHIP
+                            : p.exam_interview === 'None'
                             ? 'bg-[#E9F7EF] text-[#157347] dark:border dark:border-[#1E6B53] dark:bg-[#0F3329] dark:text-[#6EE7B7]'
                             : 'bg-[#FEF3E2] text-[#9A4D09] dark:border dark:border-[#785515] dark:bg-[#3A280B] dark:text-[#FDE047]'
                         }`}
                       >
-                        {p.exam_interview}
+                        {p.exam_interview ?? 'Unknown'}
                       </span>
+                      <NotConfirmed program={p} field="exam" />
                       {p.exam_interview !== 'None' && p.exam_interview_detail && (
                         <div className="mt-1 line-clamp-2 max-w-[190px] text-[11px] leading-tight text-[#526075] dark:text-[#C3CFDF]">
                           {p.exam_interview_detail}
@@ -522,6 +543,7 @@ export function ProgramTable({
                   {!hiddenColumns.has('fee') && (
                     <td className="whitespace-nowrap px-3 py-3 text-[12.5px] font-medium">
                       {formatEuro(p.fee)}
+                      <NotConfirmed program={p} field="fee" />
                     </td>
                   )}
 

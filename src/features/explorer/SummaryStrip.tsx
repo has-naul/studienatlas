@@ -1,3 +1,4 @@
+import type { CheckedField, Program } from '../../types';
 import type { Results } from './useResults';
 
 /** Live counts above the results. */
@@ -14,8 +15,12 @@ export function SummaryStrip({ results }: { results: Results }) {
     goToPage,
   } = results;
   const freeCount = sorted.filter((p) => p.tuition === 0).length;
-  const noNcCount = sorted.filter((p) => p.restricted === 'No-NC').length;
-  const noVpdCount = sorted.filter((p) => p.vpd_required === 'No').length;
+  const noNc = sorted.filter((p) => p.restricted === 'No-NC');
+  const noVpd = sorted.filter((p) => p.vpd_required === 'No');
+  const notConfirmed = (programs: Program[], field: CheckedField) => {
+    const count = programs.filter((p) => p.unconfirmed.has(field)).length;
+    return count > 0 ? ` (${count} not confirmed)` : '';
+  };
 
   return (
     <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#526075] dark:text-[#96A5BA] tabular-nums">
@@ -46,10 +51,12 @@ export function SummaryStrip({ results }: { results: Results }) {
           Free tuition: <strong className="text-[#101828] dark:text-[#EEF2F7]">{freeCount}</strong>
         </span>
         <span>
-          No-NC: <strong className="text-[#101828] dark:text-[#EEF2F7]">{noNcCount}</strong>
+          No-NC: <strong className="text-[#101828] dark:text-[#EEF2F7]">{noNc.length}</strong>
+          {notConfirmed(noNc, 'restricted')}
         </span>
         <span>
-          No VPD: <strong className="text-[#101828] dark:text-[#EEF2F7]">{noVpdCount}</strong>
+          No VPD: <strong className="text-[#101828] dark:text-[#EEF2F7]">{noVpd.length}</strong>
+          {notConfirmed(noVpd, 'vpd')}
         </span>
       </div>
       <span>Click any course title for full requirements, portal links &amp; notes · 2027 QS / THE ranks</span>
