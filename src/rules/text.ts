@@ -108,7 +108,7 @@ export function summarize(next: NextDeadline, group: StudentGroup): DeadlineSumm
     detail:
       deadline.label === 'open_now' ? daysLeftText(deadline.daysLeft)
         : deadline.label === 'opens_later' ? openingText(deadline)
-          : null,
+          : deadline.daysLeft <= 14 ? daysLeftText(deadline.daysLeft) : null,
   };
 }
 

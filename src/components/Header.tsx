@@ -36,6 +36,12 @@ export function Header({
   const [actionsMenuOpen, setActionsMenuOpen] = useState(false);
   const actionsMenuRef = useRef<HTMLDivElement>(null);
   useClickOutside(actionsMenuRef, actionsMenuOpen, () => setActionsMenuOpen(false));
+  /** The form returns the focus to the menu button, because its own entry is gone by then. */
+  const openForm = (open: () => void) => {
+    actionsMenuRef.current?.querySelector('button')?.focus();
+    setActionsMenuOpen(false);
+    open();
+  };
 
   return (
     <header className="no-print sticky top-0 z-30 border-b-2 border-[#17162E] bg-white/95 backdrop-blur dark:border-[#7666EE] dark:bg-[#141328]/95">
@@ -145,10 +151,7 @@ export function Header({
               <div className="absolute right-0 z-50 mt-2 w-56 rounded-xl border-2 border-[#17162E] bg-white p-2 shadow-[4px_4px_0px_#17162E] dark:border-[#3B3870] dark:bg-[#141824] dark:shadow-xl dark:shadow-black/50">
                 <button
                   type="button"
-                  onClick={() => {
-                    setActionsMenuOpen(false);
-                    onSuggest();
-                  }}
+                  onClick={() => openForm(onSuggest)}
                   className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-extrabold text-[#17162E] hover:bg-[#E6FCF5] dark:text-[#F8FAFC] dark:hover:bg-[#1C2336]"
                 >
                   <Plus className="h-4 w-4 text-[#2BB896]" />
@@ -156,10 +159,7 @@ export function Header({
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setActionsMenuOpen(false);
-                    onReport();
-                  }}
+                  onClick={() => openForm(onReport)}
                   className="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs font-extrabold text-[#17162E] hover:bg-[#FFF0F0] dark:text-[#F8FAFC] dark:hover:bg-[#1C2336]"
                 >
                   <Flag className="h-4 w-4 text-[#E5484D] dark:text-[#FF7A7E]" />

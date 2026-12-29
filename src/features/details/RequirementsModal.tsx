@@ -2,12 +2,13 @@ import { NotConfirmed } from '../../components/NotConfirmed';
 import { ProgramName } from '../../components/ProgramName';
 import { feeWarning, summaryLine, UNKNOWN } from '../../rules/text';
 import { Bookmark, ExternalLink, GraduationCap, X } from 'lucide-react';
-import { useEffect } from 'react';
+import { useRef } from 'react';
+import { useDialogKeys } from '../../hooks/useDialogKeys';
 import type { Program } from '../../types';
 import { formatEuro, gpaText, intakeSeason, shortDegree } from '../../utils/programs';
 
 interface RequirementsModalProps {
-  program: Program | null;
+  program: Program;
   onClose: () => void;
   isSaved: boolean;
   onToggleShortlist: (id: string) => void;
@@ -21,16 +22,8 @@ export function RequirementsModal({
   onToggleShortlist,
   onOpenFullDrawer,
 }: RequirementsModalProps) {
-  useEffect(() => {
-    if (!program) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [program, onClose]);
-
-  if (!program) return null;
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogKeys(panelRef, onClose);
 
   return (
     <div
@@ -41,7 +34,9 @@ export function RequirementsModal({
       aria-labelledby="reqs-modal-title"
     >
       <div
-        className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#E2E7F0] bg-white p-6 shadow-2xl dark:border-[#263549] dark:bg-[#151F2E]"
+        ref={panelRef}
+        tabIndex={-1}
+        className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl focus:outline-none border border-[#E2E7F0] bg-white p-6 shadow-2xl dark:border-[#263549] dark:bg-[#151F2E]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

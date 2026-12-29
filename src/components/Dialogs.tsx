@@ -69,13 +69,13 @@ export function Dialogs({ dialogs, programById, shortlist, profile, showToast }:
       )}
 
       {/* Requirements Pop-up Modal */}
-      <RequirementsModal
+      {requirementsProgram && <RequirementsModal
         program={requirementsProgram}
         onClose={() => setRequirementsProgramId(null)}
-        isSaved={requirementsProgram ? shortlistSet.has(requirementsProgram.id) : false}
+        isSaved={shortlistSet.has(requirementsProgram.id)}
         onToggleShortlist={toggleShortlist}
         onOpenFullDrawer={(p) => setSelectedProgramId(p.id)}
-      />
+      />}
 
       {/* Side-by-side Compare Modal */}
       {showCompare && compareList.length >= 2 && (

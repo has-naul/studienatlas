@@ -56,7 +56,7 @@ export function Toolbar({
             aria-label="Programs per page"
             value={pageSize}
             onChange={(e) => setPageSize(Number(e.target.value))}
-            className="bg-transparent font-extrabold text-[#5B4CE6] focus:outline-none dark:text-[#FFD426]"
+            className="bg-transparent font-extrabold text-[#5B4CE6] dark:text-[#FFD426]"
           >
             <option value={20}>20</option>
             <option value={25}>25</option>

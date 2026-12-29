@@ -32,7 +32,7 @@ import { useTheme } from './hooks/useTheme';
 import { useToast } from './hooks/useToast';
 import type { ActiveTab, Program } from './types';
 import { chosenIntake, cities } from './utils/programs';
-import { isPhone } from './utils/screen';
+import { isLowScreen, isPhone } from './utils/screen';
 
 function readInitialTab(): ActiveTab {
   const h = window.location.hash.slice(1);
@@ -42,8 +42,8 @@ function readInitialTab(): ActiveTab {
 export default function App() {
   const [tab, setTab] = useState<ActiveTab>(readInitialTab);
   const [viewMode, setViewMode] = useState<ViewMode>(() => (isPhone() ? 'cards' : 'table'));
-  const [filtersOpen, setFiltersOpen] = useState(() => !isPhone());
-  const [profileOpen, setProfileOpen] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useState(() => !isPhone() && !isLowScreen());
+  const [profileOpen, setProfileOpen] = useState(() => !isLowScreen());
 
   const { dark, toggleDark } = useTheme();
   const { toast, showToast } = useToast();
@@ -152,6 +152,7 @@ export default function App() {
               />
             ) : (
               <ProgramResults
+                key={tab} // starts each list at its left edge
                 {...{ tab, results, columns, viewMode, profile, compareIds }}
                 shortlist={shortlistSet}
                 onToggleShortlist={toggleShortlist}
