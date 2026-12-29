@@ -2,8 +2,7 @@
 import { act, fireEvent, renderHook, screen, within } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { useToast } from '../src/hooks/useToast';
-import { basePrograms } from '../src/utils/programs';
-import { button, count, filterBox, openApp, summary } from './helpers';
+import { basePrograms, button, count, filterBox, openApp, summary } from './helpers';
 
 it('links a card to the portal and to the web page of the program', async () => {
   const { user } = openApp('/?q=munchen');

@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { StrictMode } from 'react';
 import { vi } from 'vitest';
 import App from '../src/App';
+import { programsFor } from '../src/utils/programs';
+import { NOW } from './setup';
 
 export const PREFIX = 'studienatlas-react:';
 
@@ -94,7 +96,10 @@ export function blobText(blob: Blob): Promise<string> {
   });
 }
 
-// Programs used by the tests, from data/studienatlas_masters.json.
+/** All programs as a non-EU student sees them at the fixed test time, for any intake. */
+export const basePrograms = programsFor({ group: 'non_eu', intake: 'all' }, new Date(NOW));
+
+// Programs used by the tests, from data/programs.json.
 export const AALEN_MARKETING = {
   id: '9129',
   name: 'Master of Arts in Marketing and Artificial Intelligence',
@@ -104,3 +109,4 @@ export const AALEN_ELECTRICAL = {
   name: 'Master of Engineering in Electrical Engineering',
 };
 export const RETIRED = { id: '4556', name: 'Management & Data Science' };
+export const CLOSED = { id: '9841', name: 'Automotive Software Engineering, MEng' };

@@ -1,14 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { FilterState, Program, SortKey, StudentProfile } from '../src/types';
 import {
-  applicationDeadlines,
-  basePrograms,
-  daysUntil,
   evaluateEligibility,
   filterPrograms,
   formatDate,
   formatEuro,
-  formatProgramDeadline,
   hasActiveProfile,
   intakeSeason,
   normalizeSearch,
@@ -16,6 +12,8 @@ import {
   shortDegree,
   sortPrograms,
 } from '../src/utils/programs';
+import { summaryLine } from '../src/rules/text';
+import { basePrograms } from './helpers';
 
 const noFilters: FilterState = {
   query: '', intake: [], route: [], restricted: [], vpd: [], exam: [], city: [],
@@ -29,7 +27,7 @@ const byId = (id: string) => basePrograms.find((p) => p.id === id)!;
 const countWith = (f: Partial<FilterState>, p: Partial<StudentProfile> = {}) =>
   filterPrograms(basePrograms, { ...noFilters, ...f }, { ...noProfile, ...p }).length;
 const program = (over: Partial<Program>): Program => ({
-  ...byId('9129'), application_deadlines: undefined, ...over,
+  ...byId('9129'), ...over,
 });
 
 describe('data', () => {
@@ -42,11 +40,11 @@ describe('data', () => {
 
 describe('format', () => {
   it('writes money, dates, degrees and ranks', () => {
-    expect(formatEuro(null)).toBe('—');
+    expect(formatEuro(null)).toBe('Unknown');
     expect(formatEuro(0)).toBe('Free (€0)');
     expect(formatEuro(3000)).toBe('€3,000');
     expect(formatEuro(1500.5)).toBe('€1,500.50');
-    expect(formatDate(null)).toBe('Rolling / Check');
+    expect(formatDate(null)).toBe('Unknown');
     expect(formatDate('soon')).toBe('soon');
     expect(formatDate('2027-03-15')).toBe('15 Mar 2027');
     expect(shortDegree('Master of Science')).toBe('M.Sc.');
@@ -61,48 +59,21 @@ describe('format', () => {
     expect(intakeSeason(program({ intakeMonths: [3, 10] }))).toBe('Winter & Summer');
     expect(intakeSeason(program({ intakeMonths: [9] }))).toBe('Winter');
     expect(intakeSeason(program({ intakeMonths: [4] }))).toBe('Summer');
-    expect(intakeSeason(program({ intakeMonths: [], intakeMonth: null }))).toBe('Check site');
+    expect(intakeSeason(program({ intakeMonths: [] }))).toBe('Check site');
     expect(intakeSeason(program({ deadline_status: 'retired' }))).toBe('Program replaced');
   });
 });
 
 describe('deadlines', () => {
-  it('counts whole days from today', () => {
-    expect(daysUntil('2026-12-29')).toBe(0);
-    expect(daysUntil('2027-01-15')).toBe(17);
-    expect(daysUntil('2026-12-15')).toBe(-14);
-    expect(daysUntil(null)).toBeNull();
+  it('shows the next date when the last one has passed', () => {
+    expect(summaryLine(byId('10532').next, 'non_eu'))
+      .toBe('15 Jun 2027 · Opening date unknown · Winter 2027/28 start');
   });
 
-  it('labels a single date with the intake only when the program has one intake', () => {
-    expect(applicationDeadlines(program({ deadline: '2027-03-15', intakeMonths: [10] })))
-      .toEqual([{ date: '2027-03-15', intake: 'winter' }]);
-    expect(applicationDeadlines(program({ deadline: '2027-03-15', intakeMonths: [3, 10] })))
-      .toEqual([{ date: '2027-03-15', intake: null }]);
-    expect(formatProgramDeadline(program({ deadline: '2027-03-15', intakeMonths: [10] })))
-      .toBe('15 Mar 2027 · Winter');
-    expect(formatProgramDeadline(program({ deadline_status: 'retired' }))).toBe('Program replaced');
-    expect(formatProgramDeadline(program({ deadline_status: 'unpublished' })))
-      .toBe('Date to be confirmed');
-  });
-
-  // Existing fault, fixed in T3: a date that has passed is shown like an open one.
-  it('shows a passed date with no sign that it has passed', () => {
-    expect(formatProgramDeadline(byId('10532'))).toBe('15 Dec 2026');
-  });
-
-  // Existing fault, fixed in T3: the first date is shown even when a later one is still open.
-  it('shows the first of several dates even when it has passed', () => {
-    expect(applicationDeadlines(byId('6274')).some((d) => d.date >= '2026-12-29')).toBe(true);
-    expect(formatProgramDeadline(byId('6274')))
-      .toBe('1 Dec 2026 · Summer · International bachelor’s');
-  });
-
-  // Existing fault, fixed in T3: "on or before" also returns dates that have already passed.
-  it('matches passed dates in the deadline filter', () => {
-    expect(countWith({ deadlineBy: '2026-12-28' })).toBeGreaterThan(0);
-    expect(countWith({ deadlineBy: '2026-12-31' })).toBe(60);
-    expect(countWith({ deadlineBy: '2027-01-15' })).toBe(113);
+  it('leaves passed and later dates out of the deadline filter', () => {
+    expect(countWith({ deadlineBy: '2026-12-28' })).toBe(3); // no general date for non-EU: to be checked
+    expect(countWith({ deadlineBy: '2026-12-31' })).toBe(8);
+    expect(countWith({ deadlineBy: '2027-01-15' })).toBe(53);
   });
 });
 
@@ -112,30 +83,32 @@ describe('filters', () => {
     [{ query: 'munchen' }, 16],
     [{ query: 'MÜNCHEN' }, 16],
     [{ query: 'TUMonline data' }, 2],
-    [{ intake: ['winter'] }, 267],
-    [{ intake: ['summer'] }, 168],
+    [{ intake: ['winter'] }, 266],
+    [{ intake: ['summer'] }, 172],
     [{ intake: ['winter', 'summer'] }, 282],
     [{ route: ['Uni-assist'] }, 73],
     [{ route: ['Uni-assist', 'VPD + Uni own portal'] }, 135],
-    [{ restricted: ['NC'] }, 76],
-    [{ vpd: ['Conditional'] }, 3],
+    [{ restricted: ['NC'] }, 75],
+    [{ vpd: ['Conditional'] }, 40],
     [{ exam: ['Test + Interview'] }, 18],
     [{ city: ['Berlin', 'Aachen'] }, 21],
     [{ city: ['Atlantis'] }, 0],
-    [{ tuition: ['0'] }, 183],
+    [{ tuition: ['0'] }, 160],
     [{ tuition: ['1500'] }, 11],
     [{ tuition: ['3000'] }, 39],
-    [{ tuition: ['6000'] }, 8],
-    [{ tuition: ['12000'] }, 37],
-    [{ tuition: ['over12000'] }, 14],
-    [{ fee: ['0'] }, 111],
-    [{ fee: ['75'] }, 161],
-    [{ fee: ['over75'] }, 11],
-    [{ ielts: ['6'] }, 141],
-    [{ ielts: ['6.5'] }, 225],
-    [{ ielts: ['7'] }, 273],
-    [{ ielts: ['na'] }, 9],
-    [{ gre: ['Conditional'] }, 61],
+    [{ tuition: ['6000'] }, 6],
+    [{ tuition: ['12000'] }, 26],
+    [{ tuition: ['over12000'] }, 25],
+    [{ tuition: ['unknown'] }, 16],
+    [{ fee: ['0'] }, 32],
+    [{ fee: ['75'] }, 159],
+    [{ fee: ['over75'] }, 8],
+    [{ fee: ['unknown'] }, 84],
+    [{ ielts: ['6'] }, 143],
+    [{ ielts: ['6.5'] }, 229],
+    [{ ielts: ['7'] }, 278],
+    [{ ielts: ['na'] }, 4],
+    [{ gre: ['Conditional'] }, 46],
     [{ gre: ['Required'] }, 0],
     [{ restricted: ['NC'], vpd: ['Yes'], city: ['Aalen'] }, 3],
   ])('%j finds %i', (filters, expected) => {
@@ -152,18 +125,17 @@ describe('sorting', () => {
     ['name', ['6318', '6527', '9988'], ['4655', '4384', '3827']],
     ['intake', ['4556', '4399', '9841'], ['9129', '10532', '11240']],
     ['route', ['3613', '9894', '9892'], ['9129', '10532', '11240']],
-    ['vpd', ['10374', '10372', '3960'], ['9129', '10532', '11240']],
+    ['vpd', ['4399', '4632', '4724'], ['9129', '10532', '11240']],
     ['restricted', ['9129', '10532', '9737'], ['11240', '4238', '8265']],
-    ['ielts', ['7055', '7945', '7944'], ['11013', '4600', '6399']],
-    ['gre', ['9129', '10532', '11240'], ['10360', '9024', '7691']],
-    ['gpa', ['6445', '5244', '10470'], ['10360', '6274', '9024']],
+    ['ielts', ['7055', '8911', '7945'], ['11013', '4600', '6399']],
+    ['gre', ['9129', '10532', '11240'], ['8911', '11051', '7657']],
+    ['gpa', ['6445', '5351', '3903'], ['6274', '9024', '9841']],
     ['exam', ['9995', '10470', '8265'], ['9024', '7691', '5378']],
-    ['tuition', ['10470', '4238', '8265'], ['7169', '9643', '9642']],
-    ['fee', ['9995', '9646', '8406'], ['11083', '8977', '11178']],
+    ['tuition', ['4238', '8265', '4660'], ['7169', '9643', '9642']],
+    ['fee', ['11013', '9040', '3747'], ['11178', '7945', '7944']],
     ['qs', ['6527', '10676', '9617'], ['3629', '9666', '4486']],
     ['the', ['6527', '10676', '9617'], ['8322', '4785', '10451']],
-    // Existing fault, fixed in T3: passed dates come first when sorting by deadline.
-    ['deadline', ['9941', '6236', '9909'], ['9841', '9890', '3737']],
+    ['deadline', ['4399', '9043', '9042'], ['9673', '7852', '11291']],
   ])('by %s, both directions', (key, up, down) => {
     expect(first(key, 1)).toEqual(up);
     expect(first(key, -1)).toEqual(down);
@@ -186,15 +158,15 @@ describe('matching', () => {
 
   it.each<[Partial<StudentProfile>, number[]]>([
     [{}, [0, 0, 0, 283]],
-    [{ germanGpa: '2.5' }, [181, 83, 19, 0]],
-    [{ ielts: '6.5' }, [225, 9, 49, 0]],
-    [{ hasGre: 'no' }, [222, 61, 0, 0]],
+    [{ germanGpa: '2.5' }, [183, 78, 22, 0]],
+    [{ ielts: '6.5' }, [229, 4, 50, 0]],
+    [{ hasGre: 'no' }, [236, 47, 0, 0]],
     [{ hasGre: 'yes' }, [283, 0, 0, 0]],
-    [{ maxTuition: '0' }, [173, 11, 99, 0]],
-    [{ maxTuition: '3000' }, [223, 1, 59, 0]],
-    [{ intake: 'summer' }, [168, 0, 115, 0]],
-    [{ preferNoNc: true }, [207, 0, 76, 0]],
-    [{ preferNoVpd: true }, [220, 3, 60, 0]],
+    [{ maxTuition: '0' }, [160, 16, 107, 0]],
+    [{ maxTuition: '3000' }, [210, 16, 57, 0]],
+    [{ intake: 'summer' }, [172, 0, 111, 0]],
+    [{ preferNoNc: true }, [208, 0, 75, 0]],
+    [{ preferNoVpd: true }, [221, 40, 22, 0]],
   ])('%j gives match/check/mismatch/none %j', (profile, expected) => {
     expect(tally(profile)).toEqual(expected);
   });
@@ -207,7 +179,7 @@ describe('matching', () => {
 
   it('gives reasons', () => {
     const p = program({
-      min_gpa: 2.5, gpa_flexibility: 'strict', ielts: 7, tuition: 3000, tuition_min_annual: null,
+      min_gpa: 2.5, gpa_flexibility: 'strict', ielts: 7, tuition: 3000,
       vpd_required: 'Yes', restricted: 'NC', gre: 'Required', intakeMonths: [10],
     });
     expect(evaluateEligibility(p, {
@@ -237,7 +209,7 @@ describe('matching', () => {
   });
 
   it('hides only mismatches when asked', () => {
-    expect(countWith({}, { ielts: '6.5', eligibleOnly: true })).toBe(234);
+    expect(countWith({}, { ielts: '6.5', eligibleOnly: true })).toBe(233);
     expect(countWith({}, { eligibleOnly: true })).toBe(283);
   });
 
@@ -248,10 +220,10 @@ describe('matching', () => {
       .toEqual({ status: 'eligible', reasons: ['Matches all set criteria'], passedCount: 1, totalChecked: 1 });
   });
 
-  // Existing fault, fixed in T6: a program whose only deadline has passed is a full match.
+  // Existing fault, fixed in T6: a program that is closed for the coming start is a full match.
   it('matches a program that is closed for applications', () => {
-    expect(applicationDeadlines(byId('10532')).every((d) => d.date < '2026-12-29')).toBe(true);
-    expect(evaluateEligibility(byId('10532'), { ...noProfile, hasGre: 'yes' }).status)
+    expect(byId('9841').next.label).toBe('closed');
+    expect(evaluateEligibility(byId('9841'), { ...noProfile, hasGre: 'yes' }).status)
       .toBe('eligible');
   });
 });

@@ -1,9 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { basePrograms } from '../src/utils/programs';
 import {
-  AALEN_ELECTRICAL, AALEN_MARKETING, PREFIX, blobText, button, captureDownloads, count, nav,
+  AALEN_ELECTRICAL, AALEN_MARKETING, PREFIX, basePrograms, blobText, button, captureDownloads, count, nav,
   openApp, rowOf, rows, store, stored, summary,
 } from './helpers';
 
@@ -75,12 +74,12 @@ describe('compare', () => {
     expect(heads[2]).toContain(AALEN_MARKETING.name);
     expect([...dialog.querySelectorAll('tbody th')].map((h) => h.textContent)).toEqual([
       'City', 'Degree & ECTS', 'Intake', 'Deadline', 'Application route', 'Portal', 'VPD required',
-      'Restricted', 'IELTS', 'GRE', 'Exam / interview', 'Annual tuition', 'Application fee',
+      'Restricted', 'IELTS', 'GRE', 'Exam / interview', 'Tuition per semester', 'Application fee',
       'QS / THE Rank',
     ]);
-    // Existing fault, fixed in T3: the first date here has already passed.
     expect(dialog.querySelectorAll('tbody tr')[3].textContent)
-      .toBe('Deadline15 Dec 202615 Mar 2027');
+      .toBe('Deadline15 Jun 2027 · Opening date unknown · Winter 2027/28 start' +
+        '15 Mar 2027 · Opening date unknown · Winter 2027/28 start');
 
     await user.click(button('Close comparison'));
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -108,8 +107,8 @@ describe('CSV export', () => {
     expect(files[0].blob.type).toBe('text/csv;charset=utf-8');
 
     const text = await blobText(files[0].blob);
-    expect(text.startsWith('\uFEFF"University","City","Course","Degree","ECTS","Duration (sem)","Intake","Deadline",' +
-      '"Application Route","Portal Name","Portal URL","VPD Required","Restricted","IELTS","GRE",' +
+    expect(text.startsWith('\uFEFF"University","City","Course","Degree","ECTS","Duration (sem)","Intake","Applicant Group",' +
+      '"Deadline","Deadline Status","Deadline Note","Start of Studies","Application Route","Portal Name","Portal URL","VPD Required","Restricted","IELTS","GRE",' +
       '"Exam / Interview","Exam Details","Tuition / Sem (EUR)","Annual Tuition (EUR)",' +
       '"Application Fee (EUR)","QS Rank","THE Rank","Course URL","DAAD URL","Personal Notes"\r\n')).toBe(true);
     const lines = text.split('\r\n');
@@ -117,8 +116,9 @@ describe('CSV export', () => {
     const url = 'https://www.hs-aalen.de/en/study-programmes/economy-management/master/marketing-and-artificial-intelligence/';
     expect(lines[1]).toBe(
       `"Aalen University","Aalen","${AALEN_MARKETING.name}","Master of Arts","90","3","Winter & Summer",` +
-      `"2027-03-15","VPD + Uni own portal","Aalen Application Portal","${url}","Yes","NC","6",` +
-      `"Not required","None","None (document and grade review)","1500","3000","75","","","${url}",` +
+      `"Non-EU","2027-03-15","Opening date unknown","","winter 2027/28",` +
+      `"VPD + Uni own portal (not confirmed)","Aalen Application Portal","${url}","Yes","NC","6",` +
+      `"Not required (not confirmed)","None (not confirmed)","None (document and grade review)","1500","3000","75","","","${url}",` +
       '"https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/9129/",' +
       '"Say ""hello"", twice"'
     );
@@ -197,8 +197,9 @@ describe('saved data', () => {
   it('uses these keys and no others', () => {
     openApp();
     expect(Object.keys(localStorage).sort()).toEqual(
-      ['dark', 'hiddenColumns', 'notes', 'pageSize', 'profile', 'shortlist'].map((k) => PREFIX + k)
+      ['applicantGroup', 'dark', 'hiddenColumns', 'notes', 'pageSize', 'profile', 'shortlist'].map((k) => PREFIX + k)
     );
+    expect(stored('applicantGroup')).toBe('non_eu');
     expect(stored('shortlist')).toEqual([]);
     expect(stored('notes')).toEqual({});
     expect(stored('pageSize')).toBe(25);
@@ -216,7 +217,7 @@ describe('saved data', () => {
     store('hiddenColumns', ['gre']);
     store('profile', { germanGpa: '', ielts: '6.5', hasGre: 'any', maxTuition: '', intake: 'all', preferNoNc: false, preferNoVpd: false, eligibleOnly: true });
     openApp();
-    expect(summary()).toBe('Showing 1–50 of 234 programs');
+    expect(summary()).toBe('Showing 1–50 of 233 programs');
     expect(nav('Shortlist').textContent).toBe('Shortlist2');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
     expect(button('+ GRE')).toBeTruthy();

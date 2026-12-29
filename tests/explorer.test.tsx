@@ -11,9 +11,9 @@ describe('explorer list', () => {
     expect(rows()).toHaveLength(25);
     expect(rows()[0].textContent).toContain('Aalen University');
     expect(within(rows()[0]).getByRole('button', { name: AALEN_MARKETING.name })).toBeTruthy();
-    expect(document.body.textContent).toContain('Free tuition: 173');
-    expect(document.body.textContent).toContain('No-NC: 207');
-    expect(document.body.textContent).toContain('No VPD: 220');
+    expect(document.body.textContent).toContain('Free tuition: 160');
+    expect(document.body.textContent).toContain('No-NC: 208 (77 not confirmed)');
+    expect(document.body.textContent).toContain('No VPD: 221 (104 not confirmed)');
     expect(document.querySelector('footer')!.textContent).toContain(
       'Studienatlas · 283 Master’s Programs'
     );
@@ -79,14 +79,14 @@ describe('search', () => {
 describe('filters', () => {
   it.each([
     ['Application route', 'Uni-assist', 73, 'route=Uni-assist'],
-    ['Admission restriction', 'NC (Restricted)', 76, 'restricted=NC'],
-    ['VPD required', 'Conditional', 3, 'vpd=Conditional'],
+    ['Admission restriction', 'NC (Restricted)', 75, 'restricted=NC'],
+    ['VPD required', 'Conditional', 40, 'vpd=Conditional'],
     ['Exam / interview', 'Test + Interview', 18, 'exam=Test+%2B+Interview'],
     ['City', 'Berlin', 13, 'city=Berlin'],
-    ['Annual tuition / fees', '€0 per year (including possible exemptions)', 183, 'tuitionBand=0'],
-    ['Application fee', 'Free (€0)', 111, 'fee=0'],
-    ['IELTS requirement', '6.0 or lower', 141, 'ielts=6'],
-    ['GRE requirement', 'Conditional', 61, 'gre=Conditional'],
+    ['Annual tuition / fees', '€0 per year', 160, 'tuitionBand=0'],
+    ['Application fee', 'Free (€0)', 32, 'fee=0'],
+    ['IELTS requirement', '6.0 or lower', 143, 'ielts=6'],
+    ['GRE requirement', 'Conditional', 46, 'gre=Conditional'],
   ])('%s: %s', async (label, option, expected, query) => {
     const { user } = openApp();
     await user.click(within(filterBox(label)).getByLabelText(option));
@@ -106,7 +106,7 @@ describe('filters', () => {
     await user.click(within(filterBox('Admission restriction')).getByLabelText('NC (Restricted)'));
     expect(count()).toBeLessThan(21);
     await user.click(within(filterBox('City')).getByText('Clear selection'));
-    expect(count()).toBe(76);
+    expect(count()).toBe(75);
   });
 
   it('searches the city options', async () => {
@@ -121,7 +121,7 @@ describe('filters', () => {
   it('filters by intake from the banner', async () => {
     const { user } = openApp();
     await user.click(button('Summer (Mar/Apr)'));
-    expect(count()).toBe(168);
+    expect(count()).toBe(172);
     await user.click(button('Winter (Sep/Oct)'));
     expect(count()).toBe(282);
     await user.click(button('All intakes'));
@@ -131,21 +131,20 @@ describe('filters', () => {
   it('keeps the banner intake when the other filters are cleared', async () => {
     const { user } = openApp('/?intake=summer&city=Berlin');
     await user.click(button('Clear all filters'));
-    expect(count()).toBe(168);
+    expect(count()).toBe(172);
     expect(window.location.search).toBe('?intake=summer');
   });
 
-  // Existing fault, fixed in T3: the result includes deadlines that have already passed.
   it('filters by known deadline', () => {
     openApp();
     fireEvent.change(screen.getByLabelText('Known deadline on or before'), {
       target: { value: '2026-12-31' },
     });
-    expect(count()).toBe(60);
+    expect(count()).toBe(8);
     expect(window.location.search).toBe('?deadline=2026-12-31');
   });
 
-  it('puts programs whose date has no intake label in a separate group', async () => {
+  it('puts programs without a general date for the student’s group in a separate group', async () => {
     const { user } = openApp('/?intake=summer&deadline=2027-01-15');
     const text = document.querySelector('main')!.textContent!;
     const toConfirm = Number(text.match(/(\d+) with a deadline to confirm/)![1]);
@@ -155,7 +154,7 @@ describe('filters', () => {
       await user.click(button('View group'));
     }
     expect(screen.getByRole('heading', { name: 'Deadline needs confirmation' })).toBeTruthy();
-    expect(rows().at(-1)!.textContent).toContain('Check intake deadline');
+    expect(rows().at(-1)!.textContent).toContain('Needs checking');
   });
 });
 
@@ -174,11 +173,10 @@ describe('sorting', () => {
     expect(rows()[0].textContent).not.toContain('Aalen University');
   });
 
-  // Existing fault, fixed in T3: sorting by deadline starts with dates that have passed.
-  it('starts with passed dates when sorting by deadline', async () => {
+  it('starts with the nearest coming date when sorting by deadline', async () => {
     const { user } = openApp();
     await user.click(within(document.querySelector('thead')!).getByRole('button', { name: 'Deadline' }));
-    expect(rows()[0].textContent).toContain('30 Nov 2026');
+    expect(rows()[0].textContent).toContain('Expected 31 Dec 2026');
   });
 });
 
@@ -230,8 +228,8 @@ describe('details', () => {
     expect(drawer.textContent).toContain('Aalen University · Aalen');
     expect(drawer.textContent).toContain('M.A. · Winter & Summer · 3 semesters · 90 ECTS');
     expect(drawer.textContent).toContain('Deadline15 Mar 2027');
-    expect(drawer.textContent).toContain('€3,000');
-    expect(drawer.textContent).toContain('Full deadline schedule');
+    expect(drawer.textContent).toContain('Tuition per semester€1,500for winter 2027/28 start');
+    expect(drawer.textContent).toContain('Deadlines for non-EU applicants');
     expect(within(drawer).getByRole('link', { name: 'zulassungsamt@hs-aalen.de' }))
       .toHaveProperty('href', 'mailto:zulassungsamt@hs-aalen.de');
 
