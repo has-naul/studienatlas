@@ -1,0 +1,50 @@
+[
+  {
+    "id": 4617,
+    "name": "Master of Science in Precision Medicine Diagnostics (PMD)",
+    "university": "Furtwangen University",
+    "reason": "It is a laboratory diagnostics degree with only one bioinformatics course and one data analysis course."
+  },
+  {
+    "id": 9813,
+    "name": "Master of Science in Epidemiology",
+    "university": "Johannes Gutenberg University Mainz",
+    "reason": "The modules are epidemiology, study design and statistics, with no computer science module listed."
+  },
+  {
+    "id": 11016,
+    "name": "Master of Science in Evolutionary Biology",
+    "university": "Johannes Gutenberg University Mainz",
+    "reason": "It is a biology degree where computational biology and modelling are only two of several optional modules."
+  },
+  {
+    "id": 4507,
+    "name": "Medical Life Sciences",
+    "university": "Kiel University",
+    "reason": "It is a biomedical research degree with one compulsory bioinformatics module."
+  },
+  {
+    "id": 10395,
+    "name": "MSc Battery Science and Technology in Engineering",
+    "university": "RWTH Aachen University",
+    "reason": "It is about battery chemistry, design and production, with one optional modelling and machine learning module."
+  },
+  {
+    "id": 6527,
+    "name": "Agricultural Biosciences",
+    "university": "Technical University of Munich",
+    "reason": "This is a plant and animal biology degree with only one compulsory data module."
+  },
+  {
+    "id": 6257,
+    "name": "Immunobiology: From Molecules to Integrative Systems",
+    "university": "University of Bonn",
+    "reason": "This is a laboratory-based immunology degree with one bioinformatics lecture."
+  },
+  {
+    "id": 11293,
+    "name": "Cognition, Brain, and Behaviour (MSc)",
+    "university": "University of Göttingen",
+    "reason": "This is a psychology, neuroscience and behaviour degree with little computing."
+  }
+]

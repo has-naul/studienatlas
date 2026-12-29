@@ -1,6 +1,6 @@
 import { NotConfirmed } from '../../components/NotConfirmed';
 import { ProgramName } from '../../components/ProgramName';
-import { NEEDS_CHECKING } from '../../rules/text';
+import { NEEDS_CHECKING, UNKNOWN } from '../../rules/text';
 import { ArrowDown, ArrowUp, ArrowUpDown, Bookmark, ExternalLink, FileText } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { DeadlineText } from '../deadlines/DeadlineText';
@@ -12,6 +12,7 @@ import {
   formatEuro,
   hasActiveProfile,
   intakeSeason,
+  ranksText,
   shortDegree,
 } from '../../utils/programs';
 
@@ -440,7 +441,7 @@ export function ProgramTable({
                             : 'bg-[#E9F7EF] text-[#157347] dark:border dark:border-[#1E6B53] dark:bg-[#0F3329] dark:text-[#6EE7B7]'
                         }`}
                       >
-                        {p.restricted ?? 'Unknown'}
+                        {p.restricted ?? UNKNOWN}
                       </span>
                       <NotConfirmed program={p} field="restricted" />
                     </td>
@@ -448,7 +449,7 @@ export function ProgramTable({
 
                   {!hiddenColumns.has('ielts') && (
                     <td className="whitespace-nowrap px-3 py-3 text-[12.5px] font-medium">
-                      {p.ielts != null ? p.ielts.toFixed(1) : 'Unknown'}
+                      {p.ielts != null ? p.ielts.toFixed(1) : UNKNOWN}
                       <NotConfirmed program={p} field="ielts" />
                     </td>
                   )}
@@ -466,7 +467,7 @@ export function ProgramTable({
                               : GREY_CHIP
                         }`}
                       >
-                        {p.gre ?? 'Unknown'}
+                        {p.gre ?? UNKNOWN}
                       </span>
                       <NotConfirmed program={p} field="gre" />
                     </td>
@@ -500,7 +501,7 @@ export function ProgramTable({
                             : p.gpa_type === 'Points / Aptitude'
                               ? 'Points'
                               : p.gpa_type === 'Check site'
-                                ? 'Check site'
+                                ? UNKNOWN
                                 : 'No min'}
                         </span>
                         <NotConfirmed program={p} field="gpa" />
@@ -523,7 +524,7 @@ export function ProgramTable({
                             : 'bg-[#FEF3E2] text-[#9A4D09] dark:border dark:border-[#785515] dark:bg-[#3A280B] dark:text-[#FDE047]'
                         }`}
                       >
-                        {p.exam_interview ?? 'Unknown'}
+                        {p.exam_interview ?? UNKNOWN}
                       </span>
                       <NotConfirmed program={p} field="exam" />
                       {p.exam_interview !== 'None' && p.exam_interview_detail && (
@@ -550,15 +551,9 @@ export function ProgramTable({
                   {showQsThe && (
                     <td
                       className="whitespace-nowrap px-3 py-3 text-[12.5px]"
-                      title={`2027 World Ranks — QS: ${p.qs_rank || 'Unranked'}, THE: ${p.the_rank || 'Unranked'}`}
+                      title={`2027 World Ranks — QS: ${p.qs_rank || UNKNOWN}, THE: ${p.the_rank || UNKNOWN}`}
                     >
-                      <span className="font-semibold text-[#101828] dark:text-[#F8FAFC]">
-                        {p.qs_rank || '—'}
-                      </span>
-                      <span className="mx-1 text-[#94A3B8]">/</span>
-                      <span className="text-[#526075] dark:text-[#C3CFDF]">
-                        {p.the_rank || '—'}
-                      </span>
+                      {ranksText(p)}
                     </td>
                   )}
 

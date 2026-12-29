@@ -149,6 +149,9 @@ export const COMING_CONTRIBUTION = {
   9016: 159.52, 4728: 192, ...Object.fromEntries(DEGGENDORF.map((id) => [id, 92])),
 };
 
+/** Programs that are not computing, with the reason in `review`. Hasnaul approved the removal on 29 December 2026. */
+export const REMOVED = ['4617', '9813', '11016', '4507', '10395', '6527', '6257', '11293'];
+
 /**
  * One-time dates, such as an extension. Value: the usual day in other years, or null if no page gives it.
  * TU Dortmund: "Friday before lectures start" is another day each year.

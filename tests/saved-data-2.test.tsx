@@ -84,7 +84,7 @@ describe('two tabs', () => {
   });
 
   it('keeps newer typing in the app, and takes the other notes', async () => {
-    const { user } = openApp();
+    const { user } = openApp('/?q=aalen');
     await user.click(button(AALEN_MARKETING.name));
     const box = document.querySelector('textarea')!;
     fireEvent.change(box, { target: { value: 'Hel' } });
@@ -243,7 +243,7 @@ describe('storage that is nearly full', () => {
 
   it('can still shorten a note', () => {
     store('notes', { [A]: long });
-    openApp();
+    openApp('/?q=aalen');
     limitStorage(0);
     fireEvent.click(button(AALEN_MARKETING.name));
     fireEvent.change(document.querySelector('textarea')!, { target: { value: 'Short' } });
@@ -342,6 +342,7 @@ describe('work that is not saved', () => {
       if (broken) throw new Error('Test fault');
       return <App />;
     };
+    window.history.replaceState(null, '', '/?q=aalen');
     const { rerender } = render(<ErrorBoundary><Page /></ErrorBoundary>);
     fireEvent.click(within(rowOf(AALEN_MARKETING.name)).getByRole('button', { name: 'Shortlist' }));
     rerender(<ErrorBoundary><Page broken /></ErrorBoundary>);

@@ -15,12 +15,12 @@
 // Decisions made by hand are in convert-decisions.mjs.
 
 import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
   CLOSING_TIMES, CONTRIBUTION_NOTES, FEE_NOTES, INTAKES, LIMITED, NEWER_CONTRIBUTION, REWORDED,
   SPLIT_BY_DEGREE, SRH_PROGRAMS, START_TERMS, UNSETTLED,
-  COMING_CONTRIBUTION, EARLIER_EU, EARLIER_FOR_ALL, LMU_PROGRAMS, ONE_TIME, SRH_MAYBE, TUITION_NOTES,
+  COMING_CONTRIBUTION, EARLIER_EU, EARLIER_FOR_ALL, LMU_PROGRAMS, ONE_TIME, REMOVED, SRH_MAYBE, TUITION_NOTES,
 } from './convert-decisions.mjs';
 
 const { values: args } = parseArgs({
@@ -624,7 +624,10 @@ for (const [name, rows] of Object.entries({ old: oldById, second: secondById, ca
 }
 for (const id of secondOpinions.keys()) if (!ids.has(id)) throw new Error(`Unknown id ${id} in second opinions`);
 
-const programs = firstCheck.programs.map((p) => buildProgram(p, secondById.get(p.id), oldById.get(p.id)));
+const allPrograms = firstCheck.programs.map((p) => buildProgram(p, secondById.get(p.id), oldById.get(p.id)));
+const programs = allPrograms.filter((p) => !REMOVED.includes(String(p.id)));
+const removed = allPrograms.filter((p) => REMOVED.includes(String(p.id)))
+  .map(({ id, name, university, review }) => ({ id, name, university, reason: review.reason }));
 for (const key of unused) console.warn(`Not used, please check: "${key}"`);
 
 /** Indented JSON, with each small record on one line so that changes are easy to review. */
@@ -648,6 +651,8 @@ const file = {
   programs,
 };
 writeFileSync(args.out, `${format(file)}\n`);
+// So that a student who saved one of them can be told why it is gone.
+writeFileSync(join(dirname(args.out), 'removed-programs.json'), `${JSON.stringify(removed, null, 2)}\n`);
 const count = (list) => programs.reduce((sum, p) => sum + list(p).length, 0);
 console.log(`${args.out}: ${programs.length} programs, ${count((p) => p.deadlines)} deadlines, `
   + `${count((p) => p.tuition)} tuition records, ${count((p) => p.conflicts)} conflicts`);

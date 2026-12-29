@@ -4,7 +4,7 @@
 
 ## Rules
 
-1. **`null` means unknown.** Show "Not stated, check the program page". Never replace it with a default.
+1. **`null` means unknown.** Show "Unknown", or "Needs checking" for a rule of the student's group. Both words are in `src/rules/text.ts`. Never replace it with a default.
 2. **Every important value has a confidence.**
    - `checked_twice`: two independent checks of official pages agree, or they differed and a third reading confirmed one of them.
    - `checked_once`: read once on an official page, or official pages disagree and this is the earlier date.
@@ -38,6 +38,7 @@ There is one record for each date. An empty list means the university publishes 
 - **Closed** means that the next closing date is for a later start than the coming one. On 29 December 2026, a summer deadline of 30 November is closed for summer 2027. A winter deadline of 15 July is not closed, because it is for winter 2027/28.
 - If the round for the later start has already opened, the label is "Open now", with that start beside it.
 - With both intakes chosen, a program is closed only if no intake with dates is left.
+- The Explorer hides closed programs behind "Show closed". It never hides one that may still be open, because official pages disagree or another intake has no published date.
 - A closed deadline on which official pages disagree also names the other day while that day is still ahead.
 
 ### Start term

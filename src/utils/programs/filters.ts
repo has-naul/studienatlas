@@ -1,5 +1,5 @@
 import type { EligibilityResult, FilterState, Program, SortKey, StudentProfile } from '../../types';
-import { deadlineFilterStatus } from './deadlines';
+import { compareOpenFirst, deadlineFilterStatus } from './deadlines';
 import { feeBands, tuitionBands } from './fees';
 import { intakeSeason, matchesIntake, normalizeSearch, parseRankNumber } from './format';
 import { evaluateEligibility, hasActiveProfile, openQuestions } from './matching';
@@ -51,6 +51,10 @@ export function filterPrograms(
     if (filters.restricted.length > 0 && !filters.restricted.includes(p.restricted ?? 'unknown')) return false;
     if (filters.vpd.length > 0 && !filters.vpd.includes(p.vpd_required ?? 'unknown')) return false;
     if (filters.exam.length > 0 && !filters.exam.includes(p.exam_interview ?? 'unknown')) return false;
+    if (filters.category.length > 0) {
+      const own = p.record.category ? [p.record.category, ...p.record.extra_categories] : ['none'];
+      if (!own.some((category) => filters.category.includes(category))) return false;
+    }
     if (cities.size > 0 && !p.cities.some((city) => cities.has(city))) return false;
     if (filters.gre.length > 0 && !filters.gre.includes(p.gre ?? 'unknown')) return false;
 
@@ -96,6 +100,10 @@ export function sortPrograms(
   direction: 1 | -1,
   profile: StudentProfile
 ): Program[] {
+  const byName = (a: Program, b: Program) =>
+    a.university.localeCompare(b.university) || a.name.localeCompare(b.name);
+  if (sortKey === 'open') return [...programs].sort((a, b) => compareOpenFirst(a, b) || byName(a, b));
+
   const getVal = (p: Program): string | number | null => {
     switch (sortKey) {
       case 'university':
@@ -146,10 +154,6 @@ export function sortPrograms(
       typeof va === 'string' && typeof vb === 'string'
         ? va.localeCompare(vb)
         : Number(va) - Number(vb);
-    return (
-      direction * diff ||
-      a.university.localeCompare(b.university) ||
-      a.name.localeCompare(b.name)
-    );
+    return direction * diff || byName(a, b);
   });
 }

@@ -10,7 +10,7 @@ const TWO = [AALEN_MARKETING.id, AALEN_ELECTRICAL.id];
 
 describe('shortlist', () => {
   it('adds from the list, counts in the header, and removes', async () => {
-    const { user } = openApp();
+    const { user } = openApp('/?q=aalen');
     await user.click(within(rowOf(AALEN_MARKETING.name)).getByRole('button', { name: 'Shortlist' }));
     expect(screen.getByRole('status').textContent).toBe('Added to shortlist');
     expect(stored('shortlist')).toEqual([AALEN_MARKETING.id]);
@@ -26,11 +26,11 @@ describe('shortlist', () => {
     expect(stored('shortlist')).toEqual([]);
     expect(screen.getByText('Your shortlist is empty')).toBeTruthy();
     await user.click(button('Browse all programs'));
-    expect(count()).toBe(283);
+    expect(count()).toBe(4);
   });
 
   it('adds from the details', async () => {
-    const { user } = openApp();
+    const { user } = openApp('/?q=aalen');
     await user.click(button(AALEN_MARKETING.name));
     await user.click(button('Add to shortlist'));
     expect(button('Saved to shortlist')).toBeTruthy();
@@ -107,7 +107,7 @@ describe('CSV export', () => {
   it('exports every result, not only the page shown', async () => {
     const files = captureDownloads();
     store('notes', { [AALEN_MARKETING.id]: 'Say "hello", twice' });
-    const { user } = openApp();
+    const { user } = openApp('/?closed=show');
     await user.click(button('Export CSV'));
     expect(screen.getByRole('status').textContent).toBe('CSV exported');
     expect(files.map((f) => f.name)).toEqual(['studienatlas-programs.csv']);
@@ -121,7 +121,7 @@ describe('CSV export', () => {
     const lines = text.split('\r\n');
     expect(lines).toHaveLength(284);
     const url = 'https://www.hs-aalen.de/en/study-programmes/economy-management/master/marketing-and-artificial-intelligence/';
-    expect(lines[1]).toBe(
+    expect(lines.find((line) => line.includes(AALEN_MARKETING.name))).toBe(
       `"Aalen University","Aalen","${AALEN_MARKETING.name}","Master of Arts","90","3","Winter & Summer",` +
       `"Non-EU","2027-03-15","Opening date unknown","","winter 2027/28",` +
       `"VPD + Uni own portal (not confirmed)","Aalen Application Portal","${url}","Yes","NC","6",` +
@@ -164,8 +164,8 @@ describe('saved data', () => {
     store('dark', true);
     store('hiddenColumns', ['gre']);
     store('profile', { germanGpa: '', ielts: '6.5', hasGre: 'any', maxTuition: '', intake: 'all', preferNoNc: false, preferNoVpd: false, eligibleOnly: true });
-    openApp();
-    expect(summary()).toBe('Showing 1–50 of 221 programs');
+    openApp('/?closed=show');
+    expect(summary()).toBe('Showing 1–50 of 222 programs');
     expect(nav('Shortlist').textContent).toBe('Shortlist2');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
     expect(button('+ GRE')).toBeTruthy();
@@ -232,7 +232,7 @@ describe('links', () => {
 
   it('ignores an unknown tab', () => {
     openApp('/#nowhere');
-    expect(count()).toBe(283);
+    expect(count()).toBe(271);
     expect(window.location.hash).toBe('');
   });
 

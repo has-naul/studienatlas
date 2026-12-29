@@ -1,5 +1,6 @@
 import { feeWarning, groupName, summaryLine } from '../../rules/text';
 import type { CheckedField, EligibilityResult, Program, Requirement, StudentProfile } from '../../types';
+import { isSurelyClosed } from './deadlines';
 import { formatEuro, intakeSeason, matchesIntake } from './format';
 
 export function hasActiveProfile(profile: StudentProfile): boolean {
@@ -27,11 +28,10 @@ function numberOf(value: string | undefined): number | null {
 const metIf = (met: boolean): Requirement['state'] => (met ? 'met' : 'not_met');
 
 function deadlineRequirement(p: Program): Requirement {
-  const { label, deadline, replaced } = p.next;
+  const { label } = p.next;
   let state: Requirement['state'] = 'met';
   if (label === 'no_date') state = 'unknown';
-  // Another official page still gives a later day, so the program is not surely closed.
-  else if (label === 'closed') state = !replaced && deadline?.maybeOpenUntil ? 'check' : 'not_met';
+  else if (label === 'closed') state = isSurelyClosed(p) ? 'not_met' : 'check';
   return {
     label: 'Deadline',
     state,

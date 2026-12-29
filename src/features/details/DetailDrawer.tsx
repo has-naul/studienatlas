@@ -1,10 +1,11 @@
 import { NotConfirmed } from '../../components/NotConfirmed';
 import { ProgramName } from '../../components/ProgramName';
-import { NEEDS_CHECKING, confidenceText } from '../../rules/text';
-import { Bookmark, ExternalLink, Mail, Pencil, X } from 'lucide-react';
-import { useEffect } from 'react';
+import { NEEDS_CHECKING, UNKNOWN, confidenceText } from '../../rules/text';
+import { Bookmark, ExternalLink, Link, Mail, Pencil, X } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { DeadlineSchedule, DeadlineText } from '../deadlines/DeadlineText';
 import { DetailsTuition, FeeDetails } from '../fees/Tuition';
+import { SourcesAndLanguage } from './SourcesAndLanguage';
 import { MatchNotice } from '../matching/MatchBadge';
 import type { Program, StudentProfile } from '../../types';
 import {
@@ -12,8 +13,10 @@ import {
   formatEuro,
   hasActiveProfile,
   intakeSeason,
+  ranksText,
   shortDegree,
 } from '../../utils/programs';
+import { programLink } from '../../utils/programLink';
 
 interface DetailDrawerProps {
   program: Program | null;
@@ -24,6 +27,7 @@ interface DetailDrawerProps {
   onNoteChange: (id: string, text: string) => void;
   onEdit: (program: Program) => void;
   profile: StudentProfile;
+  showToast: (msg: string) => void;
 }
 
 export function DetailDrawer({
@@ -35,6 +39,7 @@ export function DetailDrawer({
   onNoteChange,
   onEdit,
   profile,
+  showToast,
 }: DetailDrawerProps) {
   useEffect(() => {
     if (!program) return;
@@ -45,7 +50,27 @@ export function DetailDrawer({
     return () => window.removeEventListener('keydown', onKey);
   }, [program, onClose]);
 
+  const panelRef = useRef<HTMLDivElement>(null);
+  const openId = program?.id;
+  useEffect(() => {
+    if (!openId) return;
+    const opener = document.activeElement;
+    panelRef.current?.focus();
+    return () => {
+      if (opener instanceof HTMLElement) opener.focus();
+    };
+  }, [openId]);
+
   if (!program) return null;
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(programLink(program.id));
+      showToast('Link copied');
+    } catch {
+      showToast('Your browser did not allow copying. Copy the address of this page instead.');
+    }
+  };
 
   const elig = hasActiveProfile(profile) ? evaluateEligibility(program, profile) : null;
 
@@ -58,7 +83,9 @@ export function DetailDrawer({
       aria-labelledby="drawer-title"
     >
       <div
-        className="flex h-full w-full max-w-2xl flex-col overflow-y-auto border-l border-[#E2E7F0] bg-white p-6 shadow-2xl dark:border-[#263549] dark:bg-[#151F2E]"
+        ref={panelRef}
+        tabIndex={-1}
+        className="flex h-full w-full max-w-2xl flex-col overflow-y-auto focus:outline-none border-l border-[#E2E7F0] bg-white p-6 shadow-2xl dark:border-[#263549] dark:bg-[#151F2E]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-[#E2E7F0] pb-4 dark:border-[#263549]">
@@ -74,11 +101,11 @@ export function DetailDrawer({
             </h2>
             <p className="mt-1 text-xs text-[#526075] dark:text-[#96A5BA]">
               {shortDegree(program.degree)} · {intakeSeason(program)} ·{' '}
-              {program.duration ? `${program.duration} semesters` : 'Check duration'}
+              {program.duration ? `${program.duration} semesters` : `Duration: ${UNKNOWN}`}
               <NotConfirmed program={program} field="duration" inline /> ·{' '}
-              {program.ects ? `${program.ects} ECTS` : 'Check ECTS'}
-              <NotConfirmed program={program} field="ects" inline /> · QS{' '}
-              {program.qs_rank || '—'} / THE {program.the_rank || '—'}
+              {program.ects ? `${program.ects} ECTS` : `ECTS: ${UNKNOWN}`}
+              <NotConfirmed program={program} field="ects" inline /> · QS / THE:{' '}
+              {ranksText(program)}
             </p>
           </div>
           <button
@@ -139,8 +166,17 @@ export function DetailDrawer({
 
           <button
             type="button"
-            onClick={() => onEdit(program)}
+            onClick={copyLink}
             className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-[#D8DFE9] px-3 py-2 text-xs font-semibold text-[#526075] hover:bg-[#F1F4F9] dark:border-[#2A3950] dark:text-[#C3CFDF] dark:hover:bg-[#1E2B3E]"
+          >
+            <Link className="h-3.5 w-3.5" />
+            Copy link
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onEdit(program)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8DFE9] px-3 py-2 text-xs font-semibold text-[#526075] hover:bg-[#F1F4F9] dark:border-[#2A3950] dark:text-[#C3CFDF] dark:hover:bg-[#1E2B3E]"
           >
             <Pencil className="h-3.5 w-3.5" />
             Suggest correction
@@ -167,8 +203,8 @@ export function DetailDrawer({
           <div>
             <dt className="text-[#526075] dark:text-[#96A5BA]">IELTS / GRE</dt>
             <dd className="mt-0.5 font-semibold">
-              {program.ielts != null ? program.ielts.toFixed(1) : 'Unknown'}
-              <NotConfirmed program={program} field="ielts" inline /> / {program.gre ?? 'Unknown'}
+              {program.ielts != null ? program.ielts.toFixed(1) : UNKNOWN}
+              <NotConfirmed program={program} field="ielts" inline /> / {program.gre ?? UNKNOWN}
               <NotConfirmed program={program} field="gre" inline />
             </dd>
           </div>
@@ -182,17 +218,18 @@ export function DetailDrawer({
           </div>
           <div>
             <dt className="text-[#526075] dark:text-[#96A5BA]">Restricted</dt>
-            <dd className="mt-0.5 font-semibold">{program.restricted ?? 'Unknown'}<NotConfirmed program={program} field="restricted" /></dd>
+            <dd className="mt-0.5 font-semibold">{program.restricted ?? UNKNOWN}<NotConfirmed program={program} field="restricted" /></dd>
           </div>
           <div>
             <dt className="text-[#526075] dark:text-[#96A5BA]">Exam / interview</dt>
-            <dd className="mt-0.5 font-semibold">{program.exam_interview ?? 'Unknown'}<NotConfirmed program={program} field="exam" /></dd>
+            <dd className="mt-0.5 font-semibold">{program.exam_interview ?? UNKNOWN}<NotConfirmed program={program} field="exam" /></dd>
           </div>
         </dl>
 
         <div className="mt-5 space-y-3 text-sm">
           <DeadlineSchedule program={program} />
           <FeeDetails program={program} />
+          <SourcesAndLanguage program={program} />
 
           {program.route_note && (
             <div>

@@ -1,3 +1,4 @@
+import { UNKNOWN } from '../../rules/text';
 import type { Program } from '../../types';
 
 const euroFmt = new Intl.NumberFormat('en-IE', {
@@ -21,13 +22,13 @@ const dateFmt = new Intl.DateTimeFormat('en-GB', {
 });
 
 export function formatEuro(amount: number | null | undefined): string {
-  if (amount == null) return 'Unknown';
+  if (amount == null) return UNKNOWN;
   if (amount === 0) return 'Free (€0)';
   return Number.isInteger(amount) ? euroFmt.format(amount) : euroCentsFmt.format(amount);
 }
 
 export function formatDate(iso: string | null | undefined): string {
-  if (!iso) return 'Unknown';
+  if (!iso) return UNKNOWN;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return dateFmt.format(d);
@@ -52,7 +53,7 @@ export function intakeSeason(p: Program): string {
   if (hasW && hasS) return 'Winter & Summer';
   if (hasW) return 'Winter';
   if (hasS) return 'Summer';
-  return 'Check site';
+  return UNKNOWN;
 }
 
 export function matchesIntake(p: Program, intake: 'all' | 'winter' | 'summer'): boolean {
@@ -62,6 +63,21 @@ export function matchesIntake(p: Program, intake: 'all' | 'winter' | 'summer'): 
   if (intake === 'winter') return ms.some((m) => m === 9 || m === 10);
   if (intake === 'summer') return ms.some((m) => m === 3 || m === 4);
   return true;
+}
+
+/** The world ranks, QS first. */
+export function ranksText({ qs_rank, the_rank }: Program): string {
+  return !qs_rank && !the_rank ? UNKNOWN : `${qs_rank || UNKNOWN} / ${the_rank || UNKNOWN}`;
+}
+
+/** The minimum GPA, or how the university judges grades. */
+export function gpaText(p: Program): string {
+  if (p.min_gpa == null) {
+    return !p.gpa_type || p.gpa_type === 'Check site' ? UNKNOWN : p.gpa_type;
+  }
+  const limit = p.min_gpa.toFixed(1);
+  if (p.gpa_flexibility === 'tiered' && p.min_gpa_direct != null) return `≤ ${p.min_gpa_direct.toFixed(1)}–${limit}`;
+  return p.gpa_flexibility === 'alternative_route' ? `≤ ${limit} (or alt. route)` : `≤ ${limit}`;
 }
 
 export function parseRankNumber(rank: string | null | undefined): number | null {

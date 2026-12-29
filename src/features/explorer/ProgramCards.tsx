@@ -1,6 +1,6 @@
 import { NotConfirmed } from '../../components/NotConfirmed';
 import { ProgramName } from '../../components/ProgramName';
-import { NEEDS_CHECKING } from '../../rules/text';
+import { NEEDS_CHECKING, UNKNOWN } from '../../rules/text';
 import { Bookmark, ExternalLink } from 'lucide-react';
 import { DeadlineText } from '../deadlines/DeadlineText';
 import { CardTuition } from '../fees/Tuition';
@@ -11,6 +11,7 @@ import {
   formatEuro,
   hasActiveProfile,
   intakeSeason,
+  ranksText,
   shortDegree,
 } from '../../utils/programs';
 
@@ -74,7 +75,7 @@ export function ProgramCards({
                       : 'bg-[#E9F7EF] text-[#157347] dark:bg-[#12352A] dark:text-[#6EE7B7]'
                   }`}
                 >
-                  {p.restricted ?? 'NC: Unknown'}
+                  {p.restricted ?? `NC: ${UNKNOWN}`}
                   <NotConfirmed program={p} field="restricted" inline />
                 </span>
                 <span className="rounded-md bg-[#F1F4F9] px-2 py-0.5 text-[#526075] dark:bg-[#1E2B3E] dark:text-[#96A5BA]">
@@ -82,7 +83,7 @@ export function ProgramCards({
                   <NotConfirmed program={p} field="vpd" inline />
                 </span>
                 <span className="rounded-md bg-[#F1F4F9] px-2 py-0.5 text-[#526075] dark:bg-[#1E2B3E] dark:text-[#96A5BA]">
-                  {shortDegree(p.degree)} · {p.ects ?? '—'} ECTS
+                  {shortDegree(p.degree)} · {p.ects ? `${p.ects} ECTS` : `ECTS: ${UNKNOWN}`}
                   <NotConfirmed program={p} field="ects" inline />
                 </span>
               </div>
@@ -105,9 +106,9 @@ export function ProgramCards({
                 <div>
                   <dt className="text-[#526075] dark:text-[#96A5BA]">IELTS / GRE</dt>
                   <dd className="mt-0.5 font-semibold">
-                    {p.ielts != null ? p.ielts.toFixed(1) : 'Unknown'}
+                    {p.ielts != null ? p.ielts.toFixed(1) : UNKNOWN}
                     <NotConfirmed program={p} field="ielts" inline /> /{' '}
-                    {p.gre === 'Not required' ? 'No GRE' : p.gre ?? 'Unknown'}
+                    {p.gre === 'Not required' ? 'No GRE' : p.gre ?? UNKNOWN}
                     <NotConfirmed program={p} field="gre" inline />
                   </dd>
                 </div>
@@ -118,7 +119,7 @@ export function ProgramCards({
                 <div>
                   <dt className="text-[#526075] dark:text-[#96A5BA]">QS / THE</dt>
                   <dd className="mt-0.5 font-semibold">
-                    {p.qs_rank || '—'} / {p.the_rank || '—'}
+                    {ranksText(p)}
                   </dd>
                 </div>
               </dl>

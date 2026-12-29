@@ -127,12 +127,12 @@ it('shows the time in Germany and moves on at midnight without a reload', () => 
   vi.useFakeTimers({ now: new Date('2027-01-15T22:58:30Z') });
   openApp('/?q=bioinformatics');
   const clock = () => document.querySelector('header time')!.textContent;
-  expect(clock()).toBe('23:58');
+  expect(clock()).toBe('15 Jan, 23:58');
   expect(rowOf(BIOINFORMATICS.name).textContent).toContain('Expected 15 Jan 2027');
   act(() => vi.advanceTimersByTime(30_000));
-  expect(clock()).toBe('23:59');
+  expect(clock()).toBe('15 Jan, 23:59');
   expect(rowOf(BIOINFORMATICS.name).textContent).toContain('Expected 15 Jan 2027');
   act(() => vi.advanceTimersByTime(60_000));
-  expect(clock()).toBe('00:00');
+  expect(clock()).toBe('16 Jan, 00:00');
   expect(rowOf(BIOINFORMATICS.name).textContent).toContain('Expected 15 Jul 2027');
 });

@@ -16,7 +16,7 @@ import { summaryLine } from '../src/rules/text';
 import { basePrograms } from './helpers';
 
 const noFilters: FilterState = {
-  query: '', intake: [], route: [], restricted: [], vpd: [], exam: [], city: [],
+  query: '', showClosed: false, category: [], intake: [], route: [], restricted: [], vpd: [], exam: [], city: [],
   tuition: [], fee: [], ielts: [], gre: [], deadlineBy: '',
 };
 const noProfile: StudentProfile = {
@@ -59,7 +59,7 @@ describe('format', () => {
     expect(intakeSeason(program({ intakeMonths: [3, 10] }))).toBe('Winter & Summer');
     expect(intakeSeason(program({ intakeMonths: [9] }))).toBe('Winter');
     expect(intakeSeason(program({ intakeMonths: [4] }))).toBe('Summer');
-    expect(intakeSeason(program({ intakeMonths: [] }))).toBe('Check site');
+    expect(intakeSeason(program({ intakeMonths: [] }))).toBe('Unknown');
     expect(intakeSeason(program({ deadline_status: 'retired' }))).toBe('Program replaced');
   });
 });
@@ -159,15 +159,15 @@ describe('matching', () => {
   // One value alone is never a full match: the others are unknown.
   it.each<[Partial<StudentProfile>, number[]]>([
     [{}, [0, 0, 0, 283]],
-    [{ germanGpa: '2.5' }, [0, 247, 36, 0]],
-    [{ ielts: '6.5' }, [0, 221, 62, 0]],
-    [{ hasGre: 'no' }, [0, 269, 14, 0]],
-    [{ hasGre: 'yes' }, [0, 269, 14, 0]],
-    [{ maxTuition: '0' }, [0, 170, 113, 0]],
-    [{ maxTuition: '3000' }, [0, 213, 70, 0]],
-    [{ intake: 'summer' }, [0, 159, 124, 0]],
-    [{ preferNoNc: true }, [0, 198, 85, 0]],
-    [{ preferNoVpd: true }, [0, 247, 36, 0]],
+    [{ germanGpa: '2.5' }, [0, 249, 34, 0]],
+    [{ ielts: '6.5' }, [0, 222, 61, 0]],
+    [{ hasGre: 'no' }, [0, 271, 12, 0]],
+    [{ hasGre: 'yes' }, [0, 271, 12, 0]],
+    [{ maxTuition: '0' }, [0, 171, 112, 0]],
+    [{ maxTuition: '3000' }, [0, 215, 68, 0]],
+    [{ intake: 'summer' }, [0, 161, 122, 0]],
+    [{ preferNoNc: true }, [0, 200, 83, 0]],
+    [{ preferNoVpd: true }, [0, 249, 34, 0]],
   ])('%j gives match/check/mismatch/none %j', (profile, expected) => {
     expect(tally(profile)).toEqual(expected);
   });
@@ -208,7 +208,7 @@ describe('matching', () => {
   });
 
   it('hides only mismatches when asked', () => {
-    expect(countWith({}, { ielts: '6.5', eligibleOnly: true })).toBe(221);
+    expect(countWith({}, { ielts: '6.5', eligibleOnly: true })).toBe(222);
     expect(countWith({}, { eligibleOnly: true })).toBe(283);
   });
 

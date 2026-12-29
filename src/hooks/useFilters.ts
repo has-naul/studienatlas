@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import type { ActiveTab, FilterState } from '../types';
 import { tuitionBands } from '../utils/programs';
+import { linkedProgramId } from '../utils/programLink';
 
 export const DEFAULT_FILTERS: FilterState = {
   query: '',
+  showClosed: false,
+  category: [],
   intake: [],
   route: [],
   restricted: [],
@@ -29,6 +32,8 @@ function readInitialFilters(): FilterState {
   ).map(({ value }) => value);
   return {
     query: p.get('q') ?? '',
+    showClosed: p.get('closed') === 'show',
+    category: [...new Set(p.getAll('category').filter(Boolean))],
     intake: [...new Set(intake)],
     route: [...new Set(p.getAll('route').filter(Boolean))],
     restricted: [...new Set(p.getAll('restricted').filter(Boolean))],
@@ -49,22 +54,32 @@ export function useFilters(tab: ActiveTab) {
 
   // Sync shareable URL query params
   useEffect(() => {
-    const url = new URL(window.location.href);
-    url.search = '';
-    if (filters.query) url.searchParams.set('q', filters.query);
-    for (const value of filters.intake) url.searchParams.append('intake', value);
-    for (const value of filters.route) url.searchParams.append('route', value);
-    for (const value of filters.restricted) url.searchParams.append('restricted', value);
-    for (const value of filters.vpd) url.searchParams.append('vpd', value);
-    for (const value of filters.exam) url.searchParams.append('exam', value);
-    for (const value of filters.city) url.searchParams.append('city', value);
-    for (const value of filters.tuition) url.searchParams.append('tuitionBand', value);
-    for (const value of filters.fee) url.searchParams.append('fee', value);
-    for (const value of filters.ielts) url.searchParams.append('ielts', value);
-    for (const value of filters.gre) url.searchParams.append('gre', value);
-    if (filters.deadlineBy) url.searchParams.set('deadline', filters.deadlineBy);
-    url.hash = tab === 'explorer' ? '' : tab;
-    window.history.replaceState(null, '', url);
+    const writeAddress = () => {
+      const program = linkedProgramId();
+      const url = new URL(window.location.href);
+      url.search = '';
+      if (filters.query) url.searchParams.set('q', filters.query);
+      for (const value of filters.intake) url.searchParams.append('intake', value);
+      for (const value of filters.route) url.searchParams.append('route', value);
+      for (const value of filters.restricted) url.searchParams.append('restricted', value);
+      for (const value of filters.vpd) url.searchParams.append('vpd', value);
+      for (const value of filters.exam) url.searchParams.append('exam', value);
+      for (const value of filters.city) url.searchParams.append('city', value);
+      for (const value of filters.tuition) url.searchParams.append('tuitionBand', value);
+      for (const value of filters.fee) url.searchParams.append('fee', value);
+      for (const value of filters.ielts) url.searchParams.append('ielts', value);
+      for (const value of filters.gre) url.searchParams.append('gre', value);
+      if (filters.deadlineBy) url.searchParams.set('deadline', filters.deadlineBy);
+      for (const value of filters.category) url.searchParams.append('category', value);
+      if (filters.showClosed) url.searchParams.set('closed', 'show');
+      if (program) url.searchParams.set('program', program);
+      url.hash = tab === 'explorer' ? '' : tab;
+      window.history.replaceState(window.history.state, '', url);
+    };
+    writeAddress();
+    // Back and Forward only open and close a program. The filters stay as they are now.
+    window.addEventListener('popstate', writeAddress);
+    return () => window.removeEventListener('popstate', writeAddress);
   }, [filters, tab]);
 
   return { filters, setFilters };

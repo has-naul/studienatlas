@@ -131,6 +131,9 @@ export interface EligibilityResult {
 
 export interface FilterState {
   query: string;
+  /** Also list programs that are closed for the coming start. */
+  showClosed: boolean;
+  category: string[];
   intake: ('winter' | 'summer')[];
   route: string[];
   restricted: string[];
@@ -145,6 +148,8 @@ export interface FilterState {
 }
 
 export type SortKey =
+  /** Open programs first. */
+  | 'open'
   | 'university'
   | 'name'
   | 'intake'

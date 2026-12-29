@@ -1,3 +1,4 @@
+import { useNow } from '../hooks/useNow';
 import { germanMoment } from '../rules/germanTime';
 import { dateText } from '../rules/text';
 import type { StudentGroup } from '../rules/deadlines';
@@ -5,23 +6,29 @@ import type { StudentGroup } from '../rules/deadlines';
 interface GroupSwitchProps {
   group: StudentGroup;
   onGroupChange: (group: StudentGroup) => void;
-  now: Date;
+}
+
+/** On its own, so that only the clock is drawn again every minute. */
+function GermanClock() {
+  const { date, time } = germanMoment(useNow());
+  return (
+    <div
+      className="whitespace-nowrap text-right text-[11px] font-bold leading-tight text-[#17162E] tabular-nums max-[359px]:text-[10px] dark:text-[#F4F3FF]"
+      title="Deadlines are judged by the time in Germany"
+    >
+      <span className="block font-semibold text-[#545270] dark:text-[#B9B7D3]">Germany</span>
+      <time dateTime={`${date}T${time}`}>
+        {dateText(date).slice(0, -5)}, {time}
+      </time>
+    </div>
+  );
 }
 
 /** The applicant group, which changes deadlines, fees and route everywhere, and the time in Germany. */
-export function GroupSwitch({ group, onGroupChange, now }: GroupSwitchProps) {
-  const { date, time } = germanMoment(now);
+export function GroupSwitch({ group, onGroupChange }: GroupSwitchProps) {
   return (
     <div className="flex shrink-0 items-center gap-2 max-[359px]:gap-1 min-[1360px]:gap-3">
-      <div
-        className="whitespace-nowrap text-right text-[11px] font-bold leading-tight text-[#17162E] tabular-nums dark:text-[#F4F3FF]"
-        title="Deadlines are judged by the time in Germany"
-      >
-        <span className="block font-semibold text-[#545270] dark:text-[#B9B7D3]">
-          Germany<span className="hidden min-[1360px]:inline"> · {dateText(date)}</span>
-        </span>
-        <time dateTime={`${date}T${time}`}>{time}</time>
-      </div>
+      <GermanClock />
       <div
         role="group"
         aria-label="Your applicant group"

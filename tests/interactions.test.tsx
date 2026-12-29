@@ -16,7 +16,7 @@ it('links a card to the portal and to the web page of the program', async () => 
 
 it('reads the exam filter from a link', () => {
   openApp('/?exam=Test+%2B+Interview');
-  expect(count()).toBe(18);
+  expect(count()).toBe(17);
   expect(within(filterBox('Exam / interview')).getByLabelText('Test + Interview')).toHaveProperty('checked', true);
   expect(window.location.search).toBe('?exam=Test+%2B+Interview');
 });
@@ -44,9 +44,9 @@ it('goes back to page 1 when the sorting or its direction changes', () => {
   const sort = () => within(document.querySelector('thead')!).getByRole('button', { name: 'QS' });
   for (let i = 0; i < 2; i++) {
     fireEvent.click(button('Next'));
-    expect(summary()).toBe('Showing 26–50 of 283 programs');
+    expect(summary()).toBe('Showing 26–50 of 271 programs');
     fireEvent.click(sort());
-    expect(summary()).toBe('Showing 1–25 of 283 programs');
+    expect(summary()).toBe('Showing 1–25 of 271 programs');
   }
 });
 

@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { Situation } from '../src/rules/deadlines';
 import type { Program, StudentProfile } from '../src/types';
-import { evaluateEligibility, programsFor, sortPrograms } from '../src/utils/programs';
+import { evaluateEligibility, isSurelyClosed, programsFor, sortPrograms } from '../src/utils/programs';
 import { basePrograms, button, openApp, rowOf, rows, store } from './helpers';
 import { NOW } from './setup';
 
@@ -33,7 +33,7 @@ describe('closed programs', () => {
       for (const p of programsFor({ group, intake }, now)) {
         const { status } = evaluateEligibility(p, profile);
         if (p.next.label !== 'closed') continue;
-        const doubtful = p.next.deadline?.maybeOpenUntil;
+        const doubtful = !isSurelyClosed(p); // another page says later, or another intake has no published date
         // A closed program is a mismatch. With a doubt it can be shown, but never as a match.
         if (!doubtful) expect(status, p.id).toBe('ineligible');
         else expect(status, p.id).not.toBe('eligible');
@@ -116,7 +116,7 @@ describe('on screen', () => {
 
   it('names the open points in the list and every requirement in the details', async () => {
     store('profile', { ...empty, ielts: '7.0' });
-    const { user } = openApp();
+    const { user } = openApp('/?q=aalen');
     expect(rowOf(NAME).textContent).toContain('Unknown: German grade');
     await user.click(button(NAME));
     const drawer = screen.getByRole('dialog').textContent;

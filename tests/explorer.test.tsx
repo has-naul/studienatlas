@@ -5,12 +5,17 @@ import {
 } from './helpers';
 
 describe('explorer list', () => {
-  it('opens on 25 of 283 programs, ordered by university', () => {
+  it('opens on 25 of 283 programs, open ones first and closed ones hidden', () => {
     openApp();
-    expect(summary()).toBe('Showing 1–25 of 283 programs');
+    expect(summary()).toBe('Showing 1–25 of 271 programs');
+    expect(document.body.textContent).toContain('12 closed programs are hidden Show closed (12)');
     expect(rows()).toHaveLength(25);
-    expect(rows()[0].textContent).toContain('Aalen University');
-    expect(within(rows()[0]).getByRole('button', { name: AALEN_MARKETING.name })).toBeTruthy();
+    expect(rows().every((row) => row.textContent!.includes('Open now'))).toBe(true);
+  });
+
+  it('counts free, unrestricted and VPD-free programs', () => {
+    openApp('/?closed=show');
+    expect(summary()).toBe('Showing 1–25 of 283 programs');
     expect(document.body.textContent).toContain('Free tuition: 160');
     expect(document.body.textContent).toContain('No-NC: 208 (77 not confirmed)');
     expect(document.body.textContent).toContain('No VPD: 221 (104 not confirmed)');
@@ -71,34 +76,36 @@ describe('search', () => {
     expect(screen.getByText('No programs match your current filters')).toBeTruthy();
     expect(button('Export CSV')).toHaveProperty('disabled', true);
     await user.click(button('Reset filters'));
-    expect(count()).toBe(283);
+    expect(count()).toBe(271);
     expect(box()).toHaveProperty('value', '');
   });
 });
 
 describe('filters', () => {
   it.each([
-    ['Application route', 'Uni-assist', 73, 'route=Uni-assist'],
-    ['Admission restriction', 'NC (Restricted)', 75, 'restricted=NC'],
-    ['VPD required', 'Conditional', 40, 'vpd=Conditional'],
-    ['Exam / interview', 'Test + Interview', 18, 'exam=Test+%2B+Interview'],
-    ['City', 'Berlin', 13, 'city=Berlin'],
-    ['Annual tuition / fees', '€0 per year', 160, 'tuitionBand=0'],
-    ['Application fee', 'Free (€0)', 32, 'fee=0'],
-    ['IELTS requirement', '6.0 or lower', 143, 'ielts=6'],
-    ['GRE requirement', 'Conditional', 46, 'gre=Conditional'],
-  ])('%s: %s', async (label, option, expected, query) => {
+    ['Application route', 'Uni-assist', 71, 73, 'route=Uni-assist'],
+    ['Admission restriction', 'NC (Restricted)', 71, 75, 'restricted=NC'],
+    ['VPD required', 'Conditional', 39, 40, 'vpd=Conditional'],
+    ['Exam / interview', 'Test + Interview', 17, 18, 'exam=Test+%2B+Interview'],
+    ['City', 'Berlin', 13, 13, 'city=Berlin'],
+    ['Annual tuition / fees', '€0 per year', 155, 160, 'tuitionBand=0'],
+    ['Application fee', 'Free (€0)', 30, 32, 'fee=0'],
+    ['IELTS requirement', '6.0 or lower', 135, 143, 'ielts=6'],
+    ['GRE requirement', 'Conditional', 46, 46, 'gre=Conditional'],
+  ])('%s: %s', async (label, option, notClosed, all, query) => {
     const { user } = openApp();
     await user.click(within(filterBox(label)).getByLabelText(option));
-    expect(count()).toBe(expected);
+    expect(count()).toBe(notClosed);
     expect(window.location.search).toBe(`?${query}`);
+    if (notClosed < all) await user.click(button(`Show closed (${all - notClosed})`));
+    expect(count()).toBe(all);
     await user.click(button('Clear all filters'));
-    expect(count()).toBe(283);
-    expect(window.location.search).toBe('');
+    expect(count()).toBe(notClosed < all ? 283 : 271);
+    expect(window.location.search).toBe(notClosed < all ? '?closed=show' : '');
   });
 
   it('adds up several choices in one filter and narrows across filters', async () => {
-    const { user } = openApp();
+    const { user } = openApp('/?closed=show');
     await user.click(within(filterBox('City')).getByLabelText('Berlin'));
     await user.click(within(filterBox('City')).getByLabelText('Aachen'));
     expect(count()).toBe(21);
@@ -119,7 +126,7 @@ describe('filters', () => {
   });
 
   it('filters by intake from the banner', async () => {
-    const { user } = openApp();
+    const { user } = openApp('/?closed=show');
     await user.click(button('Summer (Mar/Apr)'));
     expect(count()).toBe(172);
     await user.click(button('Winter (Sep/Oct)'));
@@ -129,10 +136,10 @@ describe('filters', () => {
   });
 
   it('keeps the banner intake when the other filters are cleared', async () => {
-    const { user } = openApp('/?intake=summer&city=Berlin');
+    const { user } = openApp('/?intake=summer&city=Berlin&closed=show');
     await user.click(button('Clear all filters'));
     expect(count()).toBe(172);
-    expect(window.location.search).toBe('?intake=summer');
+    expect(window.location.search).toBe('?intake=summer&closed=show');
   });
 
   it('filters by known deadline', () => {
@@ -184,7 +191,7 @@ describe('pagination', () => {
   const pager = () => within(screen.getByRole('navigation', { name: 'Pagination' }));
 
   it('moves between pages and stops at both ends', async () => {
-    const { user } = openApp();
+    const { user } = openApp('/?closed=show');
     expect(pager().getAllByRole('button').map((b) => b.textContent)).toEqual([
       'Prev', '1', '2', '12', 'Next',
     ]);
@@ -199,7 +206,7 @@ describe('pagination', () => {
   });
 
   it('changes and remembers the page size, going back to page 1', async () => {
-    const { user } = openApp();
+    const { user } = openApp('/?closed=show');
     await user.click(pager().getByRole('button', { name: 'Next' }));
     await user.selectOptions(screen.getByLabelText('Programs per page'), '50');
     expect(summary()).toBe('Showing 1–50 of 283 programs');
@@ -213,13 +220,13 @@ describe('pagination', () => {
     const { user } = openApp();
     await user.click(pager().getByRole('button', { name: 'Next' }));
     await user.click(within(filterBox('Application route')).getByLabelText('Uni-assist'));
-    expect(summary()).toBe('Showing 1–25 of 73 programs');
+    expect(summary()).toBe('Showing 1–25 of 71 programs');
   });
 });
 
 describe('details', () => {
   it('opens from the title and closes by button, Escape and backdrop', async () => {
-    const { user } = openApp();
+    const { user } = openApp('/?q=aalen');
     const open = async () => {
       await user.click(within(rowOf(AALEN_MARKETING.name)).getByRole('button', { name: AALEN_MARKETING.name }));
       return screen.getByRole('dialog', { name: AALEN_MARKETING.name });
@@ -243,14 +250,14 @@ describe('details', () => {
   });
 
   it('saves notes as they are typed', async () => {
-    const { user } = openApp();
+    const { user } = openApp('/?q=aalen');
     await user.click(button(AALEN_MARKETING.name));
     await user.type(screen.getByLabelText(/^Personal notes/), 'Ask');
     expect(stored('notes')).toEqual({ [AALEN_MARKETING.id]: 'Ask' });
   });
 
   it('opens the requirements, and the details from there', async () => {
-    const { user } = openApp();
+    const { user } = openApp('/?q=aalen');
     await user.click(within(rowOf(AALEN_MARKETING.name)).getByRole('button', { name: /View reqs/ }));
     const modal = screen.getByRole('dialog', { name: AALEN_MARKETING.name });
     expect(modal.textContent).toContain('Minimum GPA (German scale)≤ 2.5');
@@ -261,7 +268,7 @@ describe('details', () => {
   });
 
   it('opens a correction form filled with the program', async () => {
-    const { user } = openApp();
+    const { user } = openApp('/?q=aalen');
     await user.click(button(AALEN_MARKETING.name));
     await user.click(button('Suggest correction'));
     const form = screen.getByRole('dialog', { name: 'Suggest a correction' });

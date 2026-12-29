@@ -1,11 +1,11 @@
 import { ProgramName } from '../../components/ProgramName';
 import { ExternalLink, X } from 'lucide-react';
 import type { CheckedField, Program } from '../../types';
-import { feeWarning, NEEDS_CHECKING, summaryLine, termText } from '../../rules/text';
-import { formatEuro, intakeSeason, shortDegree } from '../../utils/programs';
+import { feeWarning, NEEDS_CHECKING, summaryLine, termText, UNKNOWN } from '../../rules/text';
+import { formatEuro, intakeSeason, ranksText, shortDegree } from '../../utils/programs';
 
 /** The value, with the words "not confirmed" if no recent check confirms it. */
-const known = (p: Program, field: CheckedField, value: string | 0 | null, missing = 'Unknown') =>
+const known = (p: Program, field: CheckedField, value: string | 0 | null, missing = UNKNOWN) =>
   !value ? missing : p.unconfirmed.has(field) ? `${value} (not confirmed)` : value;
 
 interface CompareModalProps {
@@ -35,7 +35,7 @@ export function CompareModal({ programs, onClose }: CompareModalProps) {
       ].filter(Boolean).join(' · '),
     },
     { label: 'Application fee', render: (p) => known(p, 'fee', formatEuro(p.fee)) },
-    { label: 'QS / THE Rank', render: (p) => `QS ${p.qs_rank || '—'} / THE ${p.the_rank || '—'}` },
+    { label: 'QS / THE Rank', render: ranksText },
   ];
 
   return (

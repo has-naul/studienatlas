@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
-import { NEEDS_CHECKING } from '../../rules/text';
+import type { Category } from '../../data/schema';
+import { NEEDS_CHECKING, UNKNOWN } from '../../rules/text';
 import type { FilterState } from '../../types';
 import { feeBands, tuitionBands } from '../../utils/programs';
 import { MultiSelectFilter } from './MultiSelectFilter';
@@ -14,6 +15,21 @@ const routes = [
 
 /** For programs whose rule for the student's group is not known. */
 const needsChecking = { value: 'unknown', label: NEEDS_CHECKING };
+
+const unknown = { value: 'unknown', label: UNKNOWN };
+
+const categories: Category[] = [
+  'Computer Science',
+  'Artificial Intelligence and Machine Learning',
+  'Data Science and Analytics',
+  'Cybersecurity',
+  'Software Engineering and Web',
+  'Information Systems and Business Informatics',
+  'Human-Computer Interaction, Media and Games',
+  'Computer Engineering and Embedded Systems',
+  'Robotics and Autonomous Systems',
+  'Bio-, Health and Geoinformatics',
+];
 
 interface FilterPanelProps {
   filters: FilterState;
@@ -33,6 +49,7 @@ export function FilterPanel({
   onReset,
 }: FilterPanelProps) {
   const activeCount = [
+    filters.category.length,
     filters.route.length,
     filters.restricted.length,
     filters.vpd.length,
@@ -60,12 +77,14 @@ export function FilterPanel({
         <button
           type="button"
           onClick={onToggleOpen}
+          aria-expanded={open}
           className="font-editorial inline-flex items-center gap-2 text-base font-extrabold text-[#17162E] dark:text-[#6EE7B7]"
         >
           <span>Filters</span>
           {activeCount > 0 && (
             <span className="rounded-md border border-[#17162E] bg-[#FFD426] px-1.5 py-0.5 font-sans text-xs font-extrabold text-[#17162E] tabular-nums">
               {activeCount}
+              <span className="sr-only"> set</span>
             </span>
           )}
           {open ? (
@@ -90,6 +109,18 @@ export function FilterPanel({
       {open && (
         <div className="mt-3 grid grid-cols-2 gap-3 border-t-2 border-[#17162E]/15 pt-3 dark:border-[#2A3347] sm:grid-cols-3 xl:grid-cols-5">
           <MultiSelectFilter
+            label="Subject"
+            placeholder="All subjects"
+            className={inputClass}
+            options={[
+              ...categories.map((value) => ({ value, label: value })),
+              { value: 'none', label: 'Other or related subject' },
+            ]}
+            value={filters.category}
+            onChange={(value) => set('category', value)}
+          />
+
+          <MultiSelectFilter
             label="Application route"
             placeholder="All routes"
             className={inputClass}
@@ -105,6 +136,7 @@ export function FilterPanel({
             options={[
               { value: 'No-NC', label: 'No-NC (Unrestricted)' },
               { value: 'NC', label: 'NC (Restricted)' },
+              unknown,
             ]}
             value={filters.restricted}
             onChange={(value) => set('restricted', value)}
@@ -133,6 +165,7 @@ export function FilterPanel({
               { value: 'Interview', label: 'Interview' },
               { value: 'Written / Online test', label: 'Written / Online test' },
               { value: 'Test + Interview', label: 'Test + Interview' },
+              unknown,
             ]}
             value={filters.exam}
             onChange={(value) => set('exam', value)}
@@ -174,7 +207,7 @@ export function FilterPanel({
               { value: '6', label: '6.0 or lower' },
               { value: '6.5', label: '6.5 or lower' },
               { value: '7', label: '7.0 or lower' },
-              { value: 'na', label: 'Not specified' },
+              { value: 'na', label: UNKNOWN },
             ]}
             value={filters.ielts}
             onChange={(value) => set('ielts', value)}
@@ -188,6 +221,7 @@ export function FilterPanel({
               { value: 'Not required', label: 'Not required' },
               { value: 'Conditional', label: 'Conditional' },
               { value: 'Required', label: 'Required' },
+              unknown,
             ]}
             value={filters.gre}
             onChange={(value) => set('gre', value)}

@@ -9,6 +9,9 @@ const dateFmt = new Intl.DateTimeFormat('en-GB', {
 });
 const dayFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 
+/** The word for every value that is missing. */
+export const UNKNOWN = 'Unknown';
+/** For a rule that is not known for the student's group, though it may be for the other group. */
 export const NEEDS_CHECKING = 'Needs checking';
 
 export const groupName = (group: StudentGroup) => (group === 'eu' ? 'EU' : 'non-EU');
