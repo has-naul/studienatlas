@@ -1,5 +1,7 @@
+import { UNKNOWN } from '../../rules/text';
+
 /** The filter option for programs whose value is not known. NaN keeps it out of every amount comparison. */
-const unknown = { value: 'unknown', label: 'Unknown', upper: NaN };
+const unknown = { value: 'unknown', label: UNKNOWN, upper: NaN };
 
 export const tuitionBands = [
   { value: '0', label: '€0 per year', upper: 0 },

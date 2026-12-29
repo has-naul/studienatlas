@@ -1,4 +1,5 @@
 import { DetailDrawer } from '../features/details/DetailDrawer';
+import { UnknownProgram } from '../features/details/UnknownProgram';
 import { RequirementsModal } from '../features/details/RequirementsModal';
 import { CompareModal } from '../features/shortlist/CompareModal';
 import type { Dialogs as DialogState } from '../hooks/useDialogs';
@@ -51,7 +52,11 @@ export function Dialogs({ dialogs, programById, shortlist, profile, showToast }:
         onNoteChange={setNote}
         onEdit={(p) => setSuggestTarget(p)}
         profile={profile}
+        showToast={showToast}
       />
+      {selectedProgramId && !selectedProgram && (
+        <UnknownProgram onClose={() => setSelectedProgramId(null)} />
+      )}
 
       {/* Requirements Pop-up Modal */}
       <RequirementsModal

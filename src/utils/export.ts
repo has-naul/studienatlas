@@ -1,4 +1,4 @@
-import { feeWarning, NEEDS_CHECKING, openingText, summarize, termText } from '../rules/text';
+import { feeWarning, NEEDS_CHECKING, UNKNOWN, openingText, summarize, termText } from '../rules/text';
 import type { CheckedField, Program, UniversityRank } from '../types';
 import { triggerDownload } from './download';
 import { intakeSeason } from './programs';
@@ -53,8 +53,8 @@ export function exportProgramsCSV(
     'Personal Notes',
   ];
 
-  /** The value, "Unknown", or the value with the words "not confirmed". */
-  const known = (p: Program, field: CheckedField, value: string | number | null, missing = 'Unknown') =>
+  /** The value, the word for a missing value, or the value with the words "not confirmed". */
+  const known = (p: Program, field: CheckedField, value: string | number | null, missing = UNKNOWN) =>
     value === null ? missing : p.unconfirmed.has(field) ? `${value} (not confirmed)` : value;
 
   const rows = programs.map((p) => [

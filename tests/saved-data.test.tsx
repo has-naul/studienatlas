@@ -154,8 +154,8 @@ describe('loading saved data', () => {
     vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
       throw new DOMException('blocked', 'SecurityError');
     });
-    const { user } = openApp();
-    expect(count()).toBe(283);
+    const { user } = openApp('/?q=aalen');
+    expect(count()).toBe(4);
     expect(screen.getByRole('alert').textContent).toContain('not saving your changes');
     await user.click(within(rowOf(AALEN_MARKETING.name)).getByRole('button', { name: 'Shortlist' }));
     await user.click(button('Download backup'));
@@ -169,7 +169,7 @@ describe('loading saved data', () => {
   it('opens and warns when storage is full, and leaves saved data alone', async () => {
     store('shortlist', [A]);
     fillStorage();
-    const { user } = openApp();
+    const { user } = openApp('/?q=aalen');
     expect(nav('Shortlist').textContent).toBe('Shortlist1');
     await user.click(within(rowOf(AALEN_ELECTRICAL.name)).getByRole('button', { name: 'Shortlist' }));
     expect(nav('Shortlist').textContent).toBe('Shortlist2');

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSavedState } from '../../hooks/useSavedData';
 import type { ActiveTab, FilterState, Program, SortKey, StudentProfile } from '../../types';
-import { deadlineFilterStatus, filterPrograms, sortPrograms } from '../../utils/programs';
+import { deadlineFilterStatus, filterPrograms, isSurelyClosed, sortPrograms } from '../../utils/programs';
 
 interface ResultsOptions {
   programs: Program[];
@@ -12,7 +12,7 @@ interface ResultsOptions {
 
 /** Filters, sorts and pages the given programs. */
 export function useResults({ programs, filters, profile, tab }: ResultsOptions) {
-  const [sortKey, setSortKey] = useState<SortKey>('university');
+  const [sortKey, setSortKey] = useState<SortKey>('open');
   const [sortDir, setSortDir] = useState<1 | -1>(1);
   const [pageSize, setPageSize] = useSavedState<number>('pageSize', 25);
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -23,10 +23,16 @@ export function useResults({ programs, filters, profile, tab }: ResultsOptions) 
     setCurrentPage(1);
   }, [filters, profile, tab, sortKey, sortDir, pageSize]);
 
-  const filtered = useMemo(
-    () => filterPrograms(programs, filters, profile),
-    [programs, filters, profile]
-  );
+  const { filtered, closedCount } = useMemo(() => {
+    const found = filterPrograms(programs, filters, profile);
+    // Saved programs never disappear from the shortlist.
+    if (tab === 'shortlist') return { filtered: found, closedCount: 0 };
+    const notClosed = found.filter((p) => !isSurelyClosed(p));
+    return {
+      filtered: filters.showClosed ? found : notClosed,
+      closedCount: found.length - notClosed.length,
+    };
+  }, [programs, filters, profile, tab]);
 
   const { sorted, confirmationCount } = useMemo(() => {
     const ordered = sortPrograms(filtered, sortKey, sortDir, profile);
@@ -93,6 +99,8 @@ export function useResults({ programs, filters, profile, tab }: ResultsOptions) 
 
   return {
     sorted,
+    /** Closed programs among the results, shown or not. Always 0 in the shortlist. */
+    closedCount,
     confirmationCount,
     resultGroups,
     matchCount,

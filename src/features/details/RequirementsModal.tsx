@@ -1,10 +1,10 @@
 import { NotConfirmed } from '../../components/NotConfirmed';
 import { ProgramName } from '../../components/ProgramName';
-import { feeWarning, summaryLine } from '../../rules/text';
+import { feeWarning, summaryLine, UNKNOWN } from '../../rules/text';
 import { Bookmark, ExternalLink, GraduationCap, X } from 'lucide-react';
 import { useEffect } from 'react';
 import type { Program } from '../../types';
-import { formatEuro, intakeSeason, shortDegree } from '../../utils/programs';
+import { formatEuro, gpaText, intakeSeason, shortDegree } from '../../utils/programs';
 
 interface RequirementsModalProps {
   program: Program | null;
@@ -60,9 +60,9 @@ export function RequirementsModal({
               <ProgramName program={program} />
             </h2>
             <p className="mt-1 text-xs text-[#526075] dark:text-[#96A5BA]">
-              {shortDegree(program.degree)} · {program.duration ?? '—'} sem
+              {shortDegree(program.degree)} · {program.duration ? `${program.duration} semesters` : `Duration: ${UNKNOWN}`}
               <NotConfirmed program={program} field="duration" inline /> ·{' '}
-              {program.ects ?? '—'} ECTS
+              {program.ects ? `${program.ects} ECTS` : `ECTS: ${UNKNOWN}`}
               <NotConfirmed program={program} field="ects" inline /> · {intakeSeason(program)} · Deadline:{' '}
               {summaryLine(program.next, program.group)}
             </p>
@@ -85,13 +85,7 @@ export function RequirementsModal({
               Minimum GPA (German scale)
             </div>
             <div className="mt-1.5 text-xl font-bold text-[#101828] tabular-nums dark:text-[#EEF2F7]">
-              {program.min_gpa != null
-                ? program.gpa_flexibility === 'tiered' && program.min_gpa_direct != null
-                  ? `≤ ${program.min_gpa_direct.toFixed(1)}–${program.min_gpa.toFixed(1)}`
-                  : program.gpa_flexibility === 'alternative_route'
-                    ? `≤ ${program.min_gpa.toFixed(1)} (or alt. route)`
-                    : `≤ ${program.min_gpa.toFixed(1)}`
-                : program.gpa_type || 'Unknown'}
+              {gpaText(program)}
               <NotConfirmed program={program} field="gpa" />
             </div>
             {program.gpa_detail && (
@@ -120,17 +114,17 @@ export function RequirementsModal({
           <div>
             <dt className="text-[#526075] dark:text-[#96A5BA]">IELTS</dt>
             <dd className="mt-0.5 font-semibold">
-              {program.ielts != null ? program.ielts.toFixed(1) : 'Unknown'}
+              {program.ielts != null ? program.ielts.toFixed(1) : UNKNOWN}
               <NotConfirmed program={program} field="ielts" />
             </dd>
           </div>
           <div>
             <dt className="text-[#526075] dark:text-[#96A5BA]">GRE</dt>
-            <dd className="mt-0.5 font-semibold">{program.gre ?? 'Unknown'}<NotConfirmed program={program} field="gre" /></dd>
+            <dd className="mt-0.5 font-semibold">{program.gre ?? UNKNOWN}<NotConfirmed program={program} field="gre" /></dd>
           </div>
           <div>
             <dt className="text-[#526075] dark:text-[#96A5BA]">Exam / interview</dt>
-            <dd className="mt-0.5 font-semibold">{program.exam_interview ?? 'Unknown'}<NotConfirmed program={program} field="exam" /></dd>
+            <dd className="mt-0.5 font-semibold">{program.exam_interview ?? UNKNOWN}<NotConfirmed program={program} field="exam" /></dd>
           </div>
           <div>
             <dt className="text-[#526075] dark:text-[#96A5BA]">Tuition per semester / App fee</dt>

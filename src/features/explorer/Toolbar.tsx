@@ -36,7 +36,7 @@ export function Toolbar({
   children,
 }: ToolbarProps) {
   return (
-    <div ref={resultsTopRef} className="no-print mt-4 mb-3 flex flex-wrap items-center justify-between gap-3 scroll-mt-20">
+    <div ref={resultsTopRef} className="no-print mt-3 mb-3 flex sm:mt-4 flex-wrap items-center justify-between gap-3 scroll-mt-20">
       <div className="relative min-w-[260px] flex-1 max-w-xl">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#526075]" />
         <input

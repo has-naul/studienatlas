@@ -16,7 +16,7 @@ import { summaryLine } from '../src/rules/text';
 import { basePrograms } from './helpers';
 
 const noFilters: FilterState = {
-  query: '', intake: [], route: [], restricted: [], vpd: [], exam: [], city: [],
+  query: '', showClosed: false, category: [], intake: [], route: [], restricted: [], vpd: [], exam: [], city: [],
   tuition: [], fee: [], ielts: [], gre: [], deadlineBy: '',
 };
 const noProfile: StudentProfile = {
@@ -59,7 +59,7 @@ describe('format', () => {
     expect(intakeSeason(program({ intakeMonths: [3, 10] }))).toBe('Winter & Summer');
     expect(intakeSeason(program({ intakeMonths: [9] }))).toBe('Winter');
     expect(intakeSeason(program({ intakeMonths: [4] }))).toBe('Summer');
-    expect(intakeSeason(program({ intakeMonths: [] }))).toBe('Check site');
+    expect(intakeSeason(program({ intakeMonths: [] }))).toBe('Unknown');
     expect(intakeSeason(program({ deadline_status: 'retired' }))).toBe('Program replaced');
   });
 });

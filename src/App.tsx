@@ -30,6 +30,7 @@ import { useTheme } from './hooks/useTheme';
 import { useToast } from './hooks/useToast';
 import type { ActiveTab, Program } from './types';
 import { cities } from './utils/programs';
+import { isPhone } from './utils/screen';
 
 function readInitialTab(): ActiveTab {
   const h = window.location.hash.slice(1);
@@ -39,7 +40,7 @@ function readInitialTab(): ActiveTab {
 export default function App() {
   const [tab, setTab] = useState<ActiveTab>(readInitialTab);
   const [viewMode, setViewMode] = useState<ViewMode>('table');
-  const [filtersOpen, setFiltersOpen] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useState(() => !isPhone());
   const [profileOpen, setProfileOpen] = useState(true);
 
   const { dark, toggleDark } = useTheme();
@@ -59,6 +60,7 @@ export default function App() {
   );
   const results = useResults({ programs, filters, profile, tab });
   const matchStats = useMatchStats(programs, profile);
+  const showClosed = (show: boolean) => setFilters((f) => ({ ...f, showClosed: show }));
   const openDetails = (p: Program) => dialogs.setSelectedProgramId(p.id);
 
   return (
@@ -76,7 +78,7 @@ export default function App() {
 
       <SavedDataPanel backup={backup} />
 
-      <main className="mx-auto w-full px-4 py-5 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full px-4 py-3 sm:px-6 sm:py-5 lg:px-8">
         <Hero tab={tab} programCount={student.programs.length}>
           {tab === 'explorer' && <IntakeSwitch filters={filters} setFilters={setFilters} />}
         </Hero>
@@ -105,7 +107,7 @@ export default function App() {
               open={filtersOpen}
               onToggleOpen={() => setFiltersOpen((o) => !o)}
               onChange={setFilters}
-              onReset={() => setFilters({ ...DEFAULT_FILTERS, intake: filters.intake })}
+              onReset={() => setFilters({ ...DEFAULT_FILTERS, intake: filters.intake, showClosed: filters.showClosed })}
             />
             <Toolbar
               {...{ tab, filters, setFilters, results, columns, viewMode, setViewMode, showToast }}
@@ -115,7 +117,7 @@ export default function App() {
                 <ShortlistActions printDisabled={results.sorted.length === 0} backup={backup} />
               )}
             </Toolbar>
-            <SummaryStrip results={results} />
+            <SummaryStrip results={results} showClosed={filters.showClosed} onShowClosed={showClosed} />
             {tab === 'shortlist' && shownCount > 0 && (
               <CompareBar
                 compareIds={compareIds}
@@ -127,6 +129,8 @@ export default function App() {
             {results.sorted.length === 0 ? (
               <EmptyState
                 shortlistEmpty={tab === 'shortlist' && shownCount === 0}
+                hiddenClosed={results.closedCount}
+                onShowClosed={() => showClosed(true)}
                 onBrowse={() => setTab('explorer')}
                 onReset={() => {
                   setFilters(DEFAULT_FILTERS);

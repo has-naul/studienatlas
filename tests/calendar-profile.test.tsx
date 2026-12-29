@@ -52,12 +52,13 @@ describe('calendar', () => {
 
 describe('profile', () => {
   it('shows matches once a value is set, hides mismatches on request, and clears', async () => {
-    const { user } = openApp();
+    const { user } = openApp('/?closed=show');
     const bar = within(screen.getByRole('region', { name: 'My eligibility profile' }));
     expect(document.querySelector('thead')!.textContent).not.toContain('Match');
     await user.selectOptions(bar.getByLabelText('Your IELTS score (optional)'), '6.5');
     expect(bar.getByText(/229 match/).textContent).toBe('229 match · 4 check / 283');
     expect(document.querySelector('thead')!.textContent).toContain('Match');
+    await user.click(within(document.querySelector('thead')!).getByRole('button', { name: 'University' }));
     expect(within(rowOf(AALEN_MARKETING.name)).getByText('Matches profile')).toBeTruthy();
     expect(stored('profile').ielts).toBe('6.5');
     expect(count()).toBe(283);
@@ -90,7 +91,7 @@ describe('profile', () => {
   });
 
   it('explains a mismatch in the details', async () => {
-    const { user } = openApp();
+    const { user } = openApp('/?q=aalen');
     await user.selectOptions(screen.getByLabelText('German GPA (optional)'), '3.0');
     expect(within(rowOf(AALEN_MARKETING.name)).getByText('Mismatch')).toBeTruthy();
     await user.click(button(AALEN_MARKETING.name));

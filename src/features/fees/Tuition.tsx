@@ -1,5 +1,5 @@
 import { NotConfirmed } from '../../components/NotConfirmed';
-import { confidenceText, dateText, feeNote, groupName, termText } from '../../rules/text';
+import { confidenceText, dateText, feeNote, groupName, termText, UNKNOWN } from '../../rules/text';
 import type { FeeResult } from '../../rules/fees';
 import type { Program } from '../../types';
 import { formatEuro } from '../../utils/programs';
@@ -39,7 +39,7 @@ export function TableTuition({ program: p }: { program: Program }) {
           </div>
         </div>
       ) : (
-        'Unknown'
+        UNKNOWN
       )}
       <TuitionNotes program={p} />
     </>

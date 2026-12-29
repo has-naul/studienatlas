@@ -107,7 +107,7 @@ export function Header({
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <GroupSwitch group={student.group} onGroupChange={student.setGroup} now={student.now} />
+          <GroupSwitch group={student.group} onGroupChange={student.setGroup} />
           {/* Full right-side action buttons on wide desktop (>= 1280px) */}
           <div className="hidden items-center gap-2 xl:flex">
             <button
@@ -181,11 +181,11 @@ export function Header({
       </div>
 
       {/* Fallback second nav row ONLY when screen is too narrow (< 900px) */}
-      <div className="flex items-center gap-2 border-t border-[#E7E4F5] px-4 py-2 dark:border-[#262442] min-[900px]:hidden">
+      <div className="flex items-center gap-2 border-t border-[#E7E4F5] px-4 py-2 max-[359px]:gap-1.5 max-[359px]:px-2 dark:border-[#262442] min-[900px]:hidden">
         <button
           type="button"
           onClick={() => onTabChange('explorer')}
-          className={`inline-flex flex-1 justify-center whitespace-nowrap items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold ${
+          className={`inline-flex flex-1 justify-center whitespace-nowrap items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs max-[359px]:px-1.5 font-bold ${
             tab === 'explorer'
               ? 'border-2 border-[#17162E] bg-[#FFD426] text-[#17162E] shadow-[2px_2px_0px_#17162E]'
               : 'border-2 border-[#FFD426] bg-white text-[#17162E] dark:bg-[#1C1A36] dark:text-[#F4F3FF]'
@@ -198,7 +198,7 @@ export function Header({
         <button
           type="button"
           onClick={() => onTabChange('shortlist')}
-          className={`inline-flex flex-1 justify-center whitespace-nowrap items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold ${
+          className={`inline-flex flex-1 justify-center whitespace-nowrap items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs max-[359px]:px-1.5 font-bold ${
             tab === 'shortlist'
               ? 'border-2 border-[#17162E] bg-[#FFD426] text-[#17162E] shadow-[2px_2px_0px_#17162E]'
               : 'border-2 border-[#FFD426] bg-white text-[#17162E] dark:bg-[#1C1A36] dark:text-[#F4F3FF]'
@@ -214,7 +214,7 @@ export function Header({
         <button
           type="button"
           onClick={() => onTabChange('calendar')}
-          className={`inline-flex flex-1 justify-center whitespace-nowrap items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold ${
+          className={`inline-flex flex-1 justify-center whitespace-nowrap items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs max-[359px]:px-1.5 font-bold ${
             tab === 'calendar'
               ? 'border-2 border-[#17162E] bg-[#FFD426] text-[#17162E] shadow-[2px_2px_0px_#17162E]'
               : 'border-2 border-[#FFD426] bg-white text-[#17162E] dark:bg-[#1C1A36] dark:text-[#F4F3FF]'
