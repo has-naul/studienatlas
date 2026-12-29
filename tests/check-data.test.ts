@@ -201,6 +201,30 @@ describe('lost, repeated and impossible data', () => {
     expect(errors(brokenDeadline(over)).join()).toContain(message);
   });
 
+  it('refuses a stated date when the same day has passed again since', () => {
+    // Like program 8353: a summer deadline without a start term, typed as 2025 instead of 2026.
+    const on = (closes_date: string) => errors(program({ deadlines: [deadline({
+      intake: 'summer', opens_md: null, opens_date: null, closes_md: closes_date.slice(5), closes_date, start_term: null,
+    })] }));
+    expect(on('2025-12-15')).toEqual([expect.stringContaining('2025-12-15 is more than a year ago; is the year right?')]);
+    expect(on('2025-12-28')).toHaveLength(1);
+    expect(on('2025-12-29')).toEqual([]);
+    expect(on('2026-12-15')).toEqual([]);
+  });
+
+  it('warns when no link leads to the page that gives the shown day', () => {
+    const conflict = (shown: string | null, field = 'deadlines.winter.eu') =>
+      ({ field, options: [{ value: ['07-15'], source_url: shown }, { value: ['09-15'], source_url: PAGE }], note: null });
+    const found = (c: ReturnType<typeof conflict>, over: Partial<Deadline> = {}) =>
+      warnings(program({ deadlines: [deadline({ group: 'eu', ...over })], conflicts: [c] })).filter((w) => w.includes('has no link'));
+    expect(found(conflict(null))).toEqual([expect.stringContaining('shown closing day 07-15 has no link (winter, eu)')]);
+    expect(found(conflict(null, 'deadlines.winter.all'))).toHaveLength(1);
+    expect(found(conflict(PAGE))).toEqual([]);
+    expect(found(conflict(null, 'deadlines.winter.non_eu'))).toEqual([]);
+    expect(found(conflict(null, 'deadlines.winter.eu.opens'))).toEqual([]);
+    expect(found(conflict(null), { limited_to: 'german_degree' })).toEqual([]);
+  });
+
   it('refuses a repeated deadline, overlapping fees and a check date in the future', () => {
     expect(errors(program({ deadlines: [deadline(), deadline()] })).join()).toContain('same deadline');
     expect(errors(program({ tuition: [fee({ amount_eur: 0 }), fee({ group: 'eu', amount_eur: 500 })] })).join()).toContain('same students');

@@ -331,6 +331,17 @@ function programWarnings(p, today, warn) {
     warn('.deadlines', `every deadline with a stated year has passed (the last was ${stated.at(-1)})`);
   }
   for (const c of list(p.conflicts)) warn('.conflicts', `sources disagree on ${show(c?.field)}; a person has to decide`);
+  for (const d of list(p.deadlines).filter(isRecord)) {
+    // Matched like conflictsOf in src/rules/deadlines.ts.
+    if (d.limited_to && d.limited_to !== 'no_visa_needed') continue;
+    const naming = list(p.conflicts)
+      .filter((c) => [d.group, 'all'].some((group) => c?.field === `deadlines.${d.intake}.${group}`))
+      .flatMap((c) => list(c.options))
+      .filter((o) => [o?.value].flat().some((day) => String(day).slice(-5) === d.closes_md));
+    if (naming.length && !naming.some((o) => o.source_url)) {
+      warn('.conflicts', `official pages disagree, and the page that gives the shown closing day ${d.closes_md} has no link (${d.intake}, ${d.group})`);
+    }
+  }
   if (isDate(p.last_checked)) {
     const days = Math.round((Date.parse(today) - Date.parse(p.last_checked)) / 86_400_000);
     if (days > OLD_CHECK_DAYS) warn('.last_checked', `was last checked ${days} days ago, on ${p.last_checked}`);
@@ -352,8 +363,9 @@ function programErrors(p, today, report) {
       const gap = Number(d.start_term.slice(0, 4)) - Number(d.closes_date.slice(0, 4));
       if (gap < 0 || gap > 1) report(`${at}.start_term`, `${d.start_term} does not fit the closing date ${d.closes_date}`);
     }
-    if (isDate(d.closes_date) && Date.parse(today) - Date.parse(d.closes_date) > 400 * 86_400_000) {
-      report(`${at}.closes_date`, `${d.closes_date} is more than a year ago; the program must be checked again`);
+    // The same day has passed again since then, so this is a wrong year or a page nobody updates.
+    if (isDate(d.closes_date) && `${Number(d.closes_date.slice(0, 4)) + 1}${d.closes_date.slice(4)}` < today) {
+      report(`${at}.closes_date`, `${d.closes_date} is more than a year ago; is the year right? The program must be checked again`);
     }
     const key = JSON.stringify([d.intake, d.group, d.limited_to, d.opens_md, d.closes_md]);
     if (seen.has(key)) report(at, 'is the same deadline as an earlier one');

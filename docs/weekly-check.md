@@ -22,17 +22,20 @@ Every Monday a script visits the official pages behind `data/programs.json` and 
 | Moved | The link works but leads to another address | Check the new page and update the address. After closing it is only counted |
 | Unreachable | Failed in two weekly runs (no answer, or 5xx) | Try it in a browser |
 | Blocked | Refuses automatic visits: 401, 403, 429, robot check or `robots.txt` | Check by hand. We do not work around blocks |
-| Other text | Only text without dates, fees or deadline words changed | Usually nothing |
+| Other text | The text changed, but the check did not recognise a date, fee or deadline in it. It can miss one | Have a quick look |
+| Not checked | Nothing, or not everything, is known about changes: see below | Check by hand from time to time |
 
 Blocked and unreachable pages that were reviewed stay on the list but do not cause a new issue by themselves.
 
 ## What is checked
 
 - The program page, the portal, and the source of every deadline and fee: 667 addresses on 247 servers in December 2026. A fee without its own `source_url` is not covered unless its page is on this list for another reason.
-- Only the main text counts. Scripts, menus, header, footer, cookie boxes, news boxes and "last updated" dates are left out. Side boxes count, because deadlines often stand there.
+- Only the main text counts. Scripts, menus, header, footer, cookie boxes, news boxes and "last updated" dates are left out. Side boxes count, because deadlines often stand there. Inside the main part, a box with a name like `nav-content` is left out only if its content looks like a menu too.
+- An amount without a currency is recognised when the heading of its table names the euro, as in "Fee (EUR)".
+- On pages with more than 300 lines about dates and fees, changes after line 300 are counted but not shown.
 - PDFs are compared as whole files. The report can only say "this file is another one", not what changed.
-- Not compared: pages whose text is built by a script in the browser (many portals), and the part of a page after 5 MB. The issue gives the numbers.
-- The visits are polite: one request at a time per server with a pause, six servers at once, `robots.txt` is followed, and the script says what it is.
+- The issue lists as **not checked**: pages with too little text to judge (many portals build it in the browser), files over 25 MB, pages over 5 MB (only the first part is compared), pages that failed for the first time, pages not reached in time, and servers that ask for a pause of more than a minute. This list alone does not cause an issue.
+- The visits are polite: one request at a time per server with a pause, six servers at once, `robots.txt` is followed, and the script says what it is. If a server asks for a pause (`Retry-After`), the script waits up to a minute; if it asks for more, the script does not visit it again in that run.
 
 A quiet week is not proof that nothing changed. The dates in our data still need their regular check.
 
