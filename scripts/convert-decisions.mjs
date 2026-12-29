@@ -117,6 +117,7 @@ export const SRH_PROGRAMS = [3981, 4886, 9077, 9691];
  */
 const RPTU = 'The general RPTU page gives the earlier day for foreign certificates.';
 const RWTH = "RWTH's page for applicants with a German degree says 5 January, the other page 15 January.";
+const RWTH_PAGE = 'https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/bewerbung-um-einen-studienplatz/~dedx/master-bewerbung?lidx=1';
 const TRIER = 'The page on English-taught masters has an undated table with the earlier day; the dated list gives the later one.';
 const DRESDEN = 'The page gives 15 July in its table and 15 June in its text for EU applicants.';
 export const EARLIER_FOR_ALL = ['3841 winter'];
@@ -131,8 +132,8 @@ export const EARLIER_EU = {
   '10354 summer': ['11-30', '01-15', 'The faculty page applies the earlier day to everyone with a foreign school-leaving certificate.'],
   '3629 winter': ['07-15', '09-15', RPTU], '3629 summer': ['01-15', '03-15', RPTU],
   '8911 winter': ['06-15', '07-15', DRESDEN], '11051 winter': ['06-15', '07-15', DRESDEN],
-  '6318 summer': ['01-05', '01-15', RWTH], '10388 summer': ['01-05', '01-15', RWTH],
-  '5226 summer': ['01-05', '01-15', RWTH], '7636 summer': ['01-05', '01-15', RWTH],
+  '6318 summer': ['01-05', '01-15', RWTH, RWTH_PAGE], '10388 summer': ['01-05', '01-15', RWTH, RWTH_PAGE],
+  '5226 summer': ['01-05', '01-15', RWTH, RWTH_PAGE], '7636 summer': ['01-05', '01-15', RWTH, RWTH_PAGE],
   '8518 summer': ['11-30', '01-15', 'The program page gives 30 November for everyone; the university table gives 15 January with an EU degree.'],
   '8336 summer': ['03-30', '03-31', 'The English program page says 30 March, the German one 31 March.'],
 };

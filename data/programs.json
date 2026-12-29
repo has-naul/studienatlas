@@ -10193,7 +10193,7 @@
     {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "03-01", "closes_date": null, "basis": "expected", "start_term": null, "note": "open-admission rule; holders of a relevant German degree or current RWTH students: 15 Jul", "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist?lidx=1", "confidence": "checked_twice"},
     {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "05-01", "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "EU/EEA", "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist?lidx=1", "confidence": "checked_twice"},
     {"intake": "summer", "group": "non_eu", "limited_to": null, "opens_md": "06-01", "opens_date": null, "closes_md": "09-01", "closes_date": null, "basis": "expected", "start_term": null, "note": "holders of a relevant German degree or current RWTH students: 15 Jan", "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist?lidx=1", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-05", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. RWTH's page for applicants with a German degree says 5 January, the other page 15 January.", "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist?lidx=1", "confidence": "checked_once"}
+    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-05", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. RWTH's page for applicants with a German degree says 5 January, the other page 15 January.", "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/bewerbung-um-einen-studienplatz/~dedx/master-bewerbung?lidx=1", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/bewerbung/zulassungsvoraussetzungen/~bqmn/finanzierung?lidx=1", "confidence": "checked_twice"},
@@ -10249,7 +10249,7 @@
      "options": [
       {
        "value": ["01-05"],
-       "source_url": null
+       "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/bewerbung-um-einen-studienplatz/~dedx/master-bewerbung?lidx=1"
       },
       {
        "value": ["01-15"],
@@ -10295,7 +10295,7 @@
     {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "03-01", "closes_date": null, "basis": "expected", "start_term": null, "note": "open-admission rule; holders of a relevant German degree or current RWTH students: 15 Jul", "source_url": "https://www.fgeo.rwth-aachen.de/cms/geowissenschaften-und-geographie/Studium/Studiengaenge/Master-courses-of-study/Angewandte-Geowissenschaften/~cajo/Kurzprofil-des-Studiengangs/lidx/1/", "confidence": "checked_twice"},
     {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "05-01", "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "EU/EEA", "source_url": "https://www.fgeo.rwth-aachen.de/cms/geowissenschaften-und-geographie/Studium/Studiengaenge/Master-courses-of-study/Angewandte-Geowissenschaften/~cajo/Kurzprofil-des-Studiengangs/lidx/1/", "confidence": "checked_twice"},
     {"intake": "summer", "group": "non_eu", "limited_to": null, "opens_md": "06-01", "opens_date": null, "closes_md": "09-01", "closes_date": null, "basis": "expected", "start_term": null, "note": "holders of a relevant German degree or current RWTH students: 15 Jan", "source_url": "https://www.fgeo.rwth-aachen.de/cms/geowissenschaften-und-geographie/Studium/Studiengaenge/Master-courses-of-study/Angewandte-Geowissenschaften/~cajo/Kurzprofil-des-Studiengangs/lidx/1/", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-05", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. RWTH's page for applicants with a German degree says 5 January, the other page 15 January.", "source_url": "https://www.fgeo.rwth-aachen.de/cms/geowissenschaften-und-geographie/Studium/Studiengaenge/Master-courses-of-study/Angewandte-Geowissenschaften/~cajo/Kurzprofil-des-Studiengangs/lidx/1/", "confidence": "checked_once"}
+    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-05", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. RWTH's page for applicants with a German degree says 5 January, the other page 15 January.", "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/bewerbung-um-einen-studienplatz/~dedx/master-bewerbung?lidx=1", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/bewerbung/zulassungsvoraussetzungen/~bqmn/finanzierung?lidx=1", "confidence": "checked_twice"},
@@ -10347,7 +10347,7 @@
      "options": [
       {
        "value": ["01-05"],
-       "source_url": null
+       "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/bewerbung-um-einen-studienplatz/~dedx/master-bewerbung?lidx=1"
       },
       {
        "value": ["01-15"],
@@ -10393,7 +10393,7 @@
     {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "03-01", "closes_date": null, "basis": "expected", "start_term": null, "note": "open-admission rule; holders of a relevant German degree or current RWTH students: 15 Jul", "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist?lidx=1", "confidence": "checked_twice"},
     {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "05-01", "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "EU/EEA", "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist?lidx=1", "confidence": "checked_twice"},
     {"intake": "summer", "group": "non_eu", "limited_to": null, "opens_md": "06-01", "opens_date": null, "closes_md": "09-01", "closes_date": null, "basis": "expected", "start_term": null, "note": "holders of a relevant German degree or current RWTH students: 15 Jan", "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist?lidx=1", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-05", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. RWTH's page for applicants with a German degree says 5 January, the other page 15 January.", "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist?lidx=1", "confidence": "checked_once"}
+    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-05", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. RWTH's page for applicants with a German degree says 5 January, the other page 15 January.", "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/bewerbung-um-einen-studienplatz/~dedx/master-bewerbung?lidx=1", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/bewerbung/zulassungsvoraussetzungen/~bqmn/finanzierung?lidx=1", "confidence": "checked_twice"},
@@ -10451,7 +10451,7 @@
      "options": [
       {
        "value": ["01-05"],
-       "source_url": null
+       "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/bewerbung-um-einen-studienplatz/~dedx/master-bewerbung?lidx=1"
       },
       {
        "value": ["01-15"],
@@ -10497,7 +10497,7 @@
     {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "03-01", "closes_date": null, "basis": "expected", "start_term": null, "note": "open-admission rule; holders of a relevant German degree or current RWTH students: 15 Jul", "source_url": "https://www.informatik.rwth-aachen.de/go/id/bwpnil?lidx=1", "confidence": "checked_twice"},
     {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "05-01", "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "EU/EEA", "source_url": "https://www.informatik.rwth-aachen.de/go/id/bwpnil?lidx=1", "confidence": "checked_twice"},
     {"intake": "summer", "group": "non_eu", "limited_to": null, "opens_md": "06-01", "opens_date": null, "closes_md": "09-01", "closes_date": null, "basis": "expected", "start_term": null, "note": "holders of a relevant German degree or current RWTH students: 15 Jan", "source_url": "https://www.informatik.rwth-aachen.de/go/id/bwpnil?lidx=1", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-05", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. RWTH's page for applicants with a German degree says 5 January, the other page 15 January.", "source_url": "https://www.informatik.rwth-aachen.de/go/id/bwpnil?lidx=1", "confidence": "checked_once"}
+    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-05", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. RWTH's page for applicants with a German degree says 5 January, the other page 15 January.", "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/bewerbung-um-einen-studienplatz/~dedx/master-bewerbung?lidx=1", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/bewerbung/zulassungsvoraussetzungen/~bqmn/finanzierung?lidx=1", "confidence": "checked_twice"},
@@ -10552,7 +10552,7 @@
      "options": [
       {
        "value": ["01-05"],
-       "source_url": null
+       "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/bewerbung-um-einen-studienplatz/~dedx/master-bewerbung?lidx=1"
       },
       {
        "value": ["01-15"],

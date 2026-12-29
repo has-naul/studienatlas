@@ -247,18 +247,18 @@ function mergeDeadlines(id, first, second, conflicts) {
     const earlier = EARLIER_EU[`${id} ${intake}`];
     for (const group of earlier ? GROUPS : []) {
       if (group === 'non_eu' && !EARLIER_FOR_ALL.includes(`${id} ${intake}`)) continue;
-      const [day, later, why] = earlier;
+      const [day, later, why, page = null] = earlier;
       const i = found[group].findIndex((d) => d.closes_md === later && !d.limited_to);
       if (i < 0) throw new Error(`${id} ${intake}: no ${group} deadline on ${later}`);
       const before = found[group][i];
-      // The page with the earlier day is named in the note; its address was not recorded.
+      // Without an address, the page with the earlier day is only named in the note.
       issues[group].push({
         field: `deadlines.${intake}.${group}`, note: why,
-        options: [{ value: [day], source_url: null }, { value: [later], source_url: before.source_url }],
+        options: [{ value: [day], source_url: page }, { value: [later], source_url: before.source_url }],
       });
       const opensAfterwards = before.opens_md && daysBetween(before.opens_md, day) > 270;
       found[group][i] = {
-        ...before, closes_md: day, closes_date: null, basis: 'expected', start_term: null,
+        ...before, closes_md: day, closes_date: null, basis: 'expected', start_term: null, source_url: page ?? before.source_url,
         ...(opensAfterwards && { opens_md: null, opens_date: null }),
         note: `Official pages disagree. ${why}`, confidence: 'checked_once',
       };
