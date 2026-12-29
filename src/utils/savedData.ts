@@ -88,13 +88,14 @@ export function cleanNotes(x: unknown): Cleaned<Notes> {
     if (id === null || (typeof text !== 'string' && typeof text !== 'number')) return [];
     return [[id, String(text)]];
   }).slice(0, MAX_ENTRIES);
-  const value: Notes = {};
+  const value = new Map<string, string>();
   for (const [id, text] of good) {
     // Notes on two entries that became one are both kept.
-    const first = Object.hasOwn(value, id) ? value[id] : '';
-    value[id] = first.trim() && text.trim() && first !== text ? `${first}\n\n${text}` : first.trim() ? first : text;
+    const first = value.get(id) ?? '';
+    if (!first.trim()) value.set(id, text);
+    else if (text.trim() && first !== text) value.set(id, `${first}\n\n${text}`);
   }
-  return { value, skipped: all.length - good.length };
+  return { value: Object.fromEntries(value), skipped: all.length - good.length };
 }
 
 export function cleanProfile(x: unknown): Cleaned<Partial<StudentProfile>> {
