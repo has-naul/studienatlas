@@ -124,7 +124,7 @@ export default function App() {
               notes={shortlist.notes}
             >
               {tab === 'shortlist' && (
-                <ShortlistActions printDisabled={results.sorted.length === 0} backup={backup} />
+                <ShortlistActions printDisabled={results.sorted.length === 0 && missingIds.length === 0} backup={backup} />
               )}
             </Toolbar>
             {tab === 'shortlist' && (

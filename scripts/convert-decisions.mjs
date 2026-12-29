@@ -149,8 +149,13 @@ export const COMING_CONTRIBUTION = {
   9016: 159.52, 4728: 192, ...Object.fromEntries(DEGGENDORF.map((id) => [id, 92])),
 };
 
-/** Trier, EU, summer: 5 January 2027 is a one-time opening after an outage, so it is no yearly day. */
+/**
+ * 5 January 2027 is a one-time opening after an outage. It is expected, not confirmed, and no yearly day.
+ * Value: a sentence for the note, or null if the note already says it.
+ */
 export const ONE_TIME_OPENING = {
+  '5351 summer non_eu': null,
+  '6304 summer non_eu': null,
   '6304 summer eu': 'In summer 2027 the portal is expected to open on 5 January after an outage. Usually it opens on 15 December.',
 };
 

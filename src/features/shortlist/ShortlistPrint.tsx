@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { ProgramName } from '../../components/ProgramName';
 import type { Situation } from '../../rules/deadlines';
 import { germanMoment } from '../../rules/germanTime';
 import { dateText, feeWarning, groupName, NEEDS_CHECKING, summaryLine, termText } from '../../rules/text';
@@ -18,7 +17,7 @@ function PrintedProgram({ program: p, note }: { program: Program; note?: string 
   const rounds = [...p.deadlines, ...p.extraDeadlines];
   return (
     <li className="print-break-inside-avoid border-t border-black py-2">
-      <p className="text-sm font-bold"><ProgramName program={p} /></p>
+      <p className="text-sm font-bold">{p.name}{p.verify_with_university && ' (check with the university for updates)'}</p>
       <p>
         {p.university}, {p.city} · {shortDegree(p.degree)} · {intakeSeason(p)} ·{' '}
         ECTS: {known(p, 'ects', p.ects)} · Semesters: {known(p, 'duration', p.duration)}

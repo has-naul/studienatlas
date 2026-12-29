@@ -21,7 +21,10 @@ export const DEFAULT_FILTERS: FilterState = {
 };
 
 const isDate = (value: string | null) =>
-  /^\d{4}-\d{2}-\d{2}$/.test(value ?? '') && !Number.isNaN(Date.parse(value!));
+{
+  const time = Date.parse(value ?? '');
+  return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === value;
+};
 
 function readInitialFilters(): FilterState {
   const p = new URLSearchParams(window.location.search);

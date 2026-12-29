@@ -2,7 +2,7 @@ import type { ResolvedDeadline } from '../rules/deadlines';
 import type { FeeResult } from '../rules/fees';
 import {
   closingText, confidenceText, conflictText, dayText, feeWarning, limitedToText, NEEDS_CHECKING, noteText,
-  openingText, statusOf, summarize, termText, UNKNOWN,
+  openingText, passedText, statusOf, summarize, termText, UNKNOWN,
 } from '../rules/text';
 import type { Program, UniversityRank } from '../types';
 import { triggerDownload } from './download';
@@ -15,6 +15,8 @@ function deadlineNote({ next, group }: Program): string {
   const { detail, conflict } = summarize(next, group);
   if (!deadline) return detail ?? '';
   return [
+    // For open programs the columns beside this one already say it.
+    next.label === 'closed' && detail,
     deadline.expected && 'Expected, year not published',
     deadline.opensOn && openingText(deadline),
     conflict && 'Official pages disagree, earliest day shown',
@@ -59,7 +61,7 @@ const COLUMNS: [name: string, value: (p: Program, note: string) => string | numb
   ['Deadline Note', deadlineNote],
   ['Applications Open', (p) => p.next.deadline?.opensOn],
   ['Start of Studies', (p) => p.next.deadline?.term && termText(p.next.deadline.term)],
-  ['All Deadlines', (p) => roundsText(p.deadlines)],
+  ['All Deadlines', (p) => [roundsText(p.deadlines), ...p.passedDeadlines.map(passedText)].filter(Boolean).join(' | ')],
   ['Deadlines for Some Applicants', (p) => roundsText(p.extraDeadlines)],
   ['Application Route', (p) => known(p, 'route', p.application_route, NEEDS_CHECKING)],
   ['Portal Name', (p) => p.portal_name],

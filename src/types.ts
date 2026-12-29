@@ -1,4 +1,5 @@
 import type {
+  Deadline,
   ApplicationRoute, Confidence, Program as ProgramRecord, VpdStatus,
 } from './data/schema';
 import type { NextDeadline, ResolvedDeadline, Situation, StudentGroup } from './rules/deadlines';
@@ -54,6 +55,8 @@ export interface Program {
   deadlines: ResolvedDeadline[];
   /** Deadlines that only some students of the group can use. */
   extraDeadlines: ResolvedDeadline[];
+  /** One-time dates that are over, with no later date published. */
+  passedDeadlines: Deadline[];
 
   /** EUR per semester, and the same for a year. Null = unknown, never free. */
   tuition_semester: number | null;

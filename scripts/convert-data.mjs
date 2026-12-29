@@ -88,14 +88,14 @@ const plain = (note) => note
 function deadlineRecord(id, intake, group, values) {
   const { closes_md, closes_date = null } = values;
   const oneTime = `${id} ${intake} ${closes_date}`;
-  const openingNote = ONE_TIME_OPENING[`${id} ${intake} ${group}`];
+  const opening = `${id} ${intake} ${group}`;
   const start_term = closes_date
     ? START_TERMS[`${id} ${intake} ${closes_date}`] ?? values.start_term ?? null : null;
   return {
     intake,
     group,
     limited_to: values.limited_to ?? null,
-    opens_md: openingNote ? null : values.opens_md ?? null,
+    opens_md: opening in ONE_TIME_OPENING ? null : values.opens_md ?? null,
     opens_date: null,
     closes_md,
     closes_date,
@@ -103,7 +103,7 @@ function deadlineRecord(id, intake, group, values) {
     ...(oneTime in ONE_TIME && { later_years_md: ONE_TIME[oneTime] }),
     start_term,
     ...CLOSING_TIMES[`${id} ${intake} ${closes_md}`],
-    note: sentences(plain(values.note), openingNote),
+    note: sentences(plain(values.note), ONE_TIME_OPENING[opening]),
     source_url: values.source_url ?? null,
     confidence: values.confidence,
   };

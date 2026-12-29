@@ -1,7 +1,7 @@
 import { ExternalLink } from 'lucide-react';
 import type { ResolvedDeadline } from '../../rules/deadlines';
 import {
-  closingText, confidenceText, conflictText, cutoffTexts, dateText, dayText, feeWarning, groupName, limitedToText, noteText,
+  closingText, confidenceText, conflictText, cutoffTexts, dateText, dayText, feeWarning, groupName, limitedToText, noteText, passedText,
   openingText, statusOf, summarize, termText,
 } from '../../rules/text';
 import type { Program } from '../../types';
@@ -156,7 +156,16 @@ export function DeadlineSchedule({ program }: { program: Program }) {
     <>
       <div>
         <h3 className={heading}>Deadlines for {group} applicants</h3>
-        {deadlines.length > 0 ? entries(deadlines) : (
+        {deadlines.length > 0 ? (
+          <>
+            {entries(deadlines)}
+            {program.passedDeadlines.map((d) => (
+              <p key={d.closes_date} className="mt-1 text-[#101828] dark:text-[#EEF2F7]">
+                {passedText(d)} <PageLink href={d.source_url ?? program.url}>Source page</PageLink>
+              </p>
+            ))}
+          </>
+        ) : (
           <p className="mt-0.5 text-[#101828] dark:text-[#EEF2F7]">
             {next.closedOn
               ? `${summarize(next, program.group).status}. The last round closed on ${dateText(next.closedOn)}. The next date is not published. Ask the university.`

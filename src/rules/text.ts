@@ -112,6 +112,10 @@ export function summarize(next: NextDeadline, group: StudentGroup): DeadlineSumm
   };
 }
 
+/** A one-time date that is over. */
+export const passedText = ({ intake, closes_date }: Deadline) =>
+  `The ${intake} round closed on ${dateText(closes_date!)}. The next date is not published.`;
+
 export function openingText({ opensOn, label, expected }: ResolvedDeadline): string {
   if (!opensOn) return 'Opening date unknown';
   const verb = label === 'open_now' ? 'Opened' : 'Opens';
@@ -157,8 +161,8 @@ export function conflictText({ about, others }: DeadlineConflict): string {
 }
 
 /** A record's note without the parts that the app shows in its own words. */
-export function noteText({ record, rolledOver }: ResolvedDeadline): string | null {
-  const note = record.note?.replace(/^Official pages disagree\.?\s*/, '');
+export function noteText({ record, rolledOver, conflicts }: ResolvedDeadline): string | null {
+  const note = conflicts.length > 0 ? record.note?.replace(/^Official pages disagree[.:]?\s*/, '') : record.note;
   return note ? `${rolledOver ? 'Note from the last round: ' : ''}${note}` : null;
 }
 

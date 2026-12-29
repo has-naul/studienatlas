@@ -69,7 +69,11 @@ export function ProgramResults({
                   onToggleCompare={onToggleCompare}
                 />
               ) : (
-                <ProgramCards {...viewProps} />
+                <ProgramCards
+                  {...viewProps}
+                  selectedForCompare={compareIds}
+                  onToggleCompare={tab === 'shortlist' ? onToggleCompare : undefined}
+                />
               )}
             </section>
           );

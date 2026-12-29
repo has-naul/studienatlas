@@ -66,6 +66,7 @@ export function forStudent(record: ProgramRecord, situation: Situation, now: Dat
     next,
     deadlines: deadlines.main,
     extraDeadlines: deadlines.extra,
+    passedDeadlines: deadlines.over,
 
     tuition_semester: tuitionFee.amount,
     tuition: tuitionFee.amount === null ? null : tuitionFee.amount * 2,

@@ -1,10 +1,11 @@
 // Faults that the independent check of 29 December 2026 found in T3, T6 and T7.
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { Situation } from '../src/rules/deadlines';
-import { statusOf, summaryLine } from '../src/rules/text';
+import { passedText, statusOf, summaryLine } from '../src/rules/text';
 import type { StudentProfile } from '../src/types';
 import { evaluateEligibility, isSurelyClosed, programsFor, sortPrograms } from '../src/utils/programs';
-import { openApp, summary } from './helpers';
+import { blobText, button, captureDownloads, openApp, summary } from './helpers';
 
 const find = (id: string, day = '2026-12-29', situation: Partial<Situation> = {}) =>
   programsFor({ group: 'non_eu', intake: 'all', ...situation }, new Date(`${day}T12:00:00Z`)).find((p) => p.id === id)!;
@@ -43,6 +44,12 @@ it('says if some applicants can still apply to a closed program', () => {
     .toContain('Some applicants can still apply, see the details');
 });
 
+it('still names a passed one-time round while the other intake is open', () => {
+  const dortmund = find('8951', '2027-04-10', { group: 'eu' });
+  expect(dortmund.next.label).not.toBe('closed');
+  expect(dortmund.passedDeadlines.map(passedText)).toEqual(['The summer round closed on 2 Apr 2027. The next date is not published.']);
+});
+
 describe('matching', () => {
   it('never matches a program that needs German without saying so', () => {
     for (const p of programsFor({ group: 'non_eu', intake: 'summer' }, new Date('2026-12-29T12:00:00Z'))) {
@@ -66,4 +73,23 @@ describe('matching', () => {
 it('ignores filter values in the address that do not exist', () => {
   openApp('/?deadline=abc&category=Nonsense&closed=show');
   expect(summary()).toContain('of 283 programs');
+});
+
+it('lets a phone pick programs to compare from the cards', async () => {
+  localStorage.setItem('studienatlas-react:shortlist', JSON.stringify(['9129', '7852']));
+  const { user } = openApp('/#shortlist');
+  await user.click(button('Cards'));
+  const boxes = screen.getAllByRole('checkbox', { name: /for comparison$/ });
+  expect(boxes).toHaveLength(2);
+  for (const box of boxes) await user.click(box);
+  expect(button('Compare (2)')).toHaveProperty('disabled', false);
+});
+
+it('exports the warning to ask at once', async () => {
+  const files = captureDownloads();
+  localStorage.setItem('studienatlas-react:shortlist', JSON.stringify(['8518']));
+  localStorage.setItem('studienatlas-react:applicantGroup', JSON.stringify('eu'));
+  const { user } = openApp('/?intake=summer#shortlist');
+  await user.click(button('Export CSV'));
+  expect(await blobText(files[0].blob)).toContain('Ask now: another page says 15 Jan 2027');
 });

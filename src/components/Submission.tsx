@@ -37,9 +37,9 @@ async function send({ subject, senderName, senderEmail, fields, json }: Message)
   } catch {
     throw new Error(NO_ANSWER);
   }
-  const answer = (await response.json().catch(() => null)) as { success?: boolean } | null;
-  // Web3Forms also says in its answer whether it took the message.
-  if (!response.ok || (web3formsKey && !answer?.success)) {
+  const answer = (await response.json().catch(() => null)) as { success?: boolean; ok?: boolean } | null;
+  // Both services answer with data. A web page instead, such as a captcha, means that nothing was taken.
+  if (!response.ok || !answer || (web3formsKey ? !answer.success : answer.ok === false)) {
     throw new Error('It was not sent, because the mail service refused it.');
   }
 }

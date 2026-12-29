@@ -12,7 +12,7 @@ export function CompareBar({ compareIds, onClear, onCompare }: CompareBarProps) 
           {compareIds.size} selected for comparison
         </strong>
         <span className="ml-2 text-[#526075] dark:text-[#96A5BA]">
-          Check 2 or more programs in the table below to compare side by side.
+          Tick 2 or more programs below to compare them side by side.
         </span>
       </div>
       <div className="flex items-center gap-2">

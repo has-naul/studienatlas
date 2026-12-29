@@ -22,6 +22,9 @@ interface ProgramCardsProps {
   onSelectProgram: (program: Program) => void;
   onOpenRequirements: (program: Program) => void;
   profile: StudentProfile;
+  selectedForCompare: Set<string>;
+  /** Only in the shortlist. */
+  onToggleCompare?: (id: string) => void;
 }
 
 export function ProgramCards({
@@ -31,6 +34,8 @@ export function ProgramCards({
   onSelectProgram,
   onOpenRequirements,
   profile,
+  selectedForCompare,
+  onToggleCompare,
 }: ProgramCardsProps) {
   const showEligibility = hasActiveProfile(profile);
 
@@ -45,6 +50,18 @@ export function ProgramCards({
             className="flex flex-col justify-between rounded-xl border border-[#E2E7F0] bg-white p-4 shadow-xs dark:border-[#263549] dark:bg-[#151F2E]"
           >
             <div>
+              {onToggleCompare && (
+                <label className="mb-2 flex w-fit items-center gap-2 py-1 text-xs font-semibold text-[#526075] dark:text-[#96A5BA]">
+                  <input
+                    type="checkbox"
+                    checked={selectedForCompare.has(p.id)}
+                    onChange={() => onToggleCompare(p.id)}
+                    aria-label={`Select ${p.name} for comparison`}
+                    className="h-4 w-4 cursor-pointer rounded accent-[#5B4CE6] dark:accent-[#FACC15]"
+                  />
+                  Compare
+                </label>
+              )}
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <button
