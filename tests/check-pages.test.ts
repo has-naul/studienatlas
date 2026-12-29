@@ -269,7 +269,7 @@ describe('reading pages', () => {
     for (const part of ['<div class="nav">', '<div class="nav">€ > ', '<div class="nav"><ul class="menu"></div>', '<table>(EUR) 1 > ']) {
       readHtml(`<main>${part.repeat(50_000)}`);
     }
-    for (const part of ['<a b="', '<div ', '<', "<a '", '<!-', '<title>', '&', '1. ', '<a ' + ' '.repeat(50)]) readHtml(part.repeat(100_000));
+    for (const part of ['1', '1,', 'Stand 1.1. ', 'updated by a ', '3 days ', '<h2>', '<button>', '<nav>', '<header>', '<a b="', '<div ', '<', "<a '", '<!-', '<title>', '&', '1. ', '<a ' + ' '.repeat(50)]) readHtml(part.repeat(100_000));
     expect(performance.now() - start).toBeLessThan(5000);
   });
 
@@ -278,6 +278,148 @@ describe('reading pages', () => {
     expect(compare(of('<p>Deadline 1 May</p>'), of('<p>Deadline 2 May</p>')).rank).toBe(1);
     expect(compare(of(''), of('<p>The deadline is over</p>')).rank).toBe(2);
     expect(compare(of('<p>Hello</p>'), of('<p>Hi</p>')).rank).toBe(3);
+  });
+});
+
+// Second round: the main text and the lines about deadlines and fees are two things.
+describe('a deadline or fee outside the main text', () => {
+  const of = (html: string) => readHtml(html).content;
+  const inMain = (box: string) => `<main><h1>Master</h1>${FILLER}${box}<p>After</p></main>`;
+  const beside = (box: string) => `<main><h1>Master</h1>${FILLER}</main>${box}`;
+  const noMain = (box: string) => `<div><h1>Master</h1>${FILLER}</div>${box}`;
+
+  it.each<[string, (date: string) => string]>([
+    ['a page without <main>, content_menu', (d) => noMain(`<div class="content_menu"><p>Application deadline: ${d}</p></div>`)],
+    ['content_menu with the label in its own line', (d) => noMain(`<div class="content_menu"><h3>Bewerbungsfrist</h3><p>${d}</p></div>`)],
+    ['a news box', (d) => inMain(`<div class="news"><p>Apply by ${d}</p></div>`)],
+    ['block-aktuelles', (d) => inMain(`<div class="block-aktuelles"><h3>Bewerbungsfrist</h3><p>Wintersemester</p><p>${d}</p></div>`)],
+    ['share-info', (d) => inMain(`<div class="share-info"><p>Deadline: ${d}</p></div>`)],
+    ['a box whose label stands before it', (d) => inMain(`<h2>Application deadline</h2><div class="news"><p>Winter</p><p>${d}</p></div>`)],
+    ['a box with the label below the date', (d) => inMain(`<div class="news"><p>${d}</p><p>Application deadline</p></div>`)],
+    ['a cookie box', (d) => inMain(`<div class="cookie-info"><p>Apply by ${d}</p></div>`)],
+    ['an accordion button', (d) => inMain(`<h2>Dates</h2><button>Winter: ${d}</button><div>Details</div>`)],
+    ['a button on a page without <main>', (d) => noMain(`<button><span>Application deadline</span> <span>${d}</span></button>`)],
+    ['a section beside <main>', (d) => beside(`<section><h2>Deadlines</h2><p>EU</p><p>a</p><p>b</p><p>c</p><p>d</p><p>${d}</p></section>`)],
+    ['a table beside <main>', (d) => beside(`<table><tr><th>Application deadline</th></tr>${'<tr><td>x</td></tr>'.repeat(9)}<tr><td>AI</td><td>${d}</td></tr></table>`)],
+    ['a semester beside <main>', (d) => beside(`<div>Winter semester: ${d}</div>`)],
+    ['the page header', (d) => `<header><p>Apply by ${d}</p><nav>Menu</nav></header>${beside('')}`],
+    ['a header with role banner', (d) => `<div role="banner"><p>Apply by ${d}</p></div>${beside('')}`],
+    ['a dialog', (d) => inMain(`<dialog><p>Apply by ${d}</p></dialog>`)],
+    ['a footer inside an article', (d) => inMain(`<article><footer>Apply by ${d}</footer></article>`)],
+    ['a nav that is never closed', (d) => `<div>${FILLER}</div><nav><ul><li>Menu</li></ul><p>Apply by ${d}</p>`],
+  ])('is compared in %s', (_, html) => {
+    const diff = compare(of(html('15 July 2027')), of(html('31 May 2027')));
+    expect(diff.rank).toBe(1);
+    expect(diff.removed.join()).toContain('15 July 2027');
+    expect(diff.added.join()).toContain('31 May 2027');
+    expect(of(html('15 July 2027')).hash).not.toBe(of(html('31 May 2027')).hash);
+  });
+
+  it.each<[string, (fee: string) => string]>([
+    ['a news box', (f) => inMain(`<div class="news"><p>Costs ${f} €</p></div>`)],
+    ['a section beside <main>', (f) => beside(`<section>${f} €</section>`)],
+    ['a table beside <main>', (f) => beside(`<table><tr><th>Fee (EUR)</th></tr><tr><td>Non-EU</td><td>${f}</td></tr></table>`)],
+  ])('is compared as a fee in %s', (_, html) => expect(compare(of(html('1500')), of(html('3000'))).rank).toBe(1));
+
+  it.each<[string, (n: number) => string]>([
+    ['a menu', (n) => `<nav><p>Apply by ${n} May</p></nav>${beside('')}`],
+    ['the page footer', (n) => beside(`<footer>Apply by ${n} May</footer>`)],
+    ['news without a deadline', (n) => inMain(`<p>Application deadline: 15 July</p><div class="news"><p>Talk on ${n} May</p></div>`)],
+    ['events beside <main>', (n) => beside(`<div><p>Talk on ${n} May</p></div>`)],
+  ])('stays quiet about %s', (_, html) => expect(of(html(1)).hash).toBe(of(html(2)).hash));
+});
+
+describe('parts that change every week', () => {
+  const TODAY = ['2027-01-04', '2027-01-11', '2027-01-18'];
+  /** Three weeks with every issue closed in between. Returns the findings of weeks two and three. */
+  const weeks = async (answer: (n: number, path: string, res: ServerResponse) => void) => {
+    let n = 0;
+    const own = createServer((req, res) => {
+      if (req.url === '/robots.txt') html(res, '', 'text/plain', 404);
+      else answer(n, req.url ?? '', res);
+    });
+    const url = await listen(own);
+    const found: Found[][] = [];
+    try {
+      let snapshot = null;
+      for (n = 0; n < 3; n += 1) {
+        const result = await checkAll([program(1, '', { url: `${url}/a` })], snapshot, { reviewed: true, today: TODAY[n], delay: 0, retryWait: 0 });
+        snapshot = result.snapshot;
+        found.push(result.report.findings);
+      }
+    } finally { own.closeAllConnections(); own.close(); }
+    return found;
+  };
+  const main = (body: string) => `<main><h1>Master</h1>${FILLER}${body}</main>`;
+
+  const noise: [string, (n: number) => string][] = [
+    ['views', (n) => `${1200 + n} views`],
+    ['views with a comma', (n) => `Page views: 1,20${n}`],
+    ['German views', (n) => `Aufrufe: 1.20${n}`],
+    ['times read', (n) => `Viewed ${n + 5} times`],
+    ['a countdown', (n) => `Closes in ${23 - 7 * n} days`],
+    ['a German countdown', (n) => `Die Bewerbungsfrist endet in ${23 - 7 * n} Tagen`],
+    ['days left', (n) => `Only ${23 - 7 * n} days left`],
+    ['days until', (n) => `${23 - 7 * n} days until the deadline`],
+    ['last updated', (n) => `Last updated: Monday, ${4 + 7 * n} January 2027`],
+    ['updated by', (n) => `Last updated by the web team on ${4 + 7 * n} January 2027`],
+    ['updated', (n) => `Updated: ${4 + 7 * n} January 2027`],
+    ['updated in German', (n) => `Aktualisiert am ${4 + 7 * n}. Januar 2027`],
+    ['updated days ago', (n) => `Last updated ${n + 2} days ago`],
+    ['the current date', (n) => `Monday, ${4 + 7 * n} January 2027`],
+    ['the current date in German', (n) => `Montag, ${String(4 + 7 * n).padStart(2, '0')}.01.2027, 10:0${n} Uhr`],
+    ['the date with a label', (n) => `Today: January ${4 + 7 * n}, 2027`],
+  ];
+
+  it.each(noise)('is quiet about %s', async (_, line) => {
+    const found = await weeks((n, __, res) => html(res, main(`<p>Apply by 15 July 2027</p><p>${line(n)}</p>`)));
+    expect(found).toEqual([[], [], []]);
+  });
+
+  it.each(noise)('still sees a new deadline beside %s', async (_, line) => {
+    for (const join of ['</p><p>', '. ', ' ']) {
+      const found = await weeks((n, __, res) => html(res, main(`<p>Apply by ${n < 2 ? '15 July' : '31 May'} 2027${join}${line(n)}</p>`)));
+      expect(found[2]).toMatchObject([{ kind: 'changed', rank: 1 }]);
+      const after = await weeks((n, __, res) => html(res, main(`<p>${line(n)}${join}Apply by ${n < 2 ? '15 July' : '31 May'} 2027</p>`)));
+      expect(after[2]).toMatchObject([{ kind: 'changed', rank: 1 }]);
+    }
+  });
+
+  it.each([
+    ['Deadline updated: 15 July 2027', 'Deadline updated: 31 May 2027'],
+    ['Application deadline, last changed: 15 July 2027', 'Application deadline, last changed: 31 May 2027'],
+    ['The portal can be accessed on 15 July 2027', 'The portal can be accessed on 31 May 2027'],
+    ['Apply by 15 July 2027 views', 'Apply by 15 July 2028 views'],
+    ['Visitors: 75 €', 'Visitors: 95 €'],
+    ['Send the documents within 14 days', 'Send the documents within 7 days'],
+    ['</p><h3>Deadline</h3><p>15 July 2027', '</p><h3>Deadline</h3><p>4 January 2027'],
+  ])('does not take "%s" for noise', (from, to) => {
+    const of = (line: string) => readHtml(main(`<p>${line}</p>`), '2027-01-04').content;
+    expect(of(from).hash).not.toBe(of(to).hash);
+  });
+
+  it('does not lose a deadline that is today', () => {
+    expect(readHtml(main('<h3>Deadline</h3><p>4 January 2027</p>'), '2027-01-04').content.lines).toContain('Deadline > 4 January 2027');
+  });
+
+  it.each([
+    ['a session id in the path', (n: number) => `/x;jsessionid=A${n}F.node${n}`],
+    ['another session id', (n: number) => `/x;sid=${n}?a=1`],
+    ['an ASP session', (n: number) => `/(S(abc${n}))/x`],
+    ['a session id in the query', (n: number) => `/x?PHPSESSID=${n}&id=5`],
+    ['tracking values', (n: number) => `/x?utm_source=${n}&gclid=${n}`],
+  ])('reports a redirect with %s once', async (_, to) => {
+    const found = await weeks((n, path, res) => (path === '/a' ? go(res, to(n), 302) : html(res, main('<p>Apply by 15 July 2027</p>'))));
+    expect(found[0]).toMatchObject([{ kind: 'moved' }]);
+    expect(found[0][0].target).not.toMatch(/A0F|sid=|abc0|PHPSESSID|utm_|gclid/i);
+    expect(found.slice(1)).toEqual([[], []]);
+  });
+
+  it('is quiet when the address only gets a session id, and reports a really new address', async () => {
+    const same = await weeks((n, path, res) => (path === '/a' ? go(res, `/a;jsessionid=${n}`, 302) : html(res, main(''))));
+    expect(same).toEqual([[], [], []]);
+    const other = await weeks((n, path, res) => (path === '/a' ? go(res, `/${n < 2 ? 'x' : 'y'};jsessionid=${n}`, 302) : html(res, main(''))));
+    expect(other.map((f) => f.length)).toEqual([1, 0, 1]);
   });
 });
 

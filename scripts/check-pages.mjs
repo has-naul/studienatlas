@@ -119,7 +119,19 @@ function matches(pattern, path) {
 // ---------- Redirects ----------
 
 const LANGUAGE = /^\/(?:de|en)(?=\/|$)/;
-const cleanPath = (path) => path.replace(/;jsessionid=[^/]*/gi, '').replace(/\/(?:index|home|startseite)(?:\.\w{2,5})?\/?$/i, '')
+const SESSION = '(?:jsessionid|phpsessid|aspsessionid\\w*|cfid|cftoken|sid|session_?id|sessid|session)';
+const TRACKING = new RegExp(`^(?:${SESSION}|utm_\\w+|gclid|fbclid|msclkid|_ga|_gl|mc_[ce]id)$`, 'i');
+const PATH_SESSION = new RegExp(`;${SESSION}=[^/;]*|/\\([A-Z]\\([^()/]*\\)\\)(?=/)`, 'gi');
+
+/** The address without values that are new at every visit. */
+function stableAddress(address) {
+  const url = new URL(address);
+  url.pathname = url.pathname.replace(PATH_SESSION, '');
+  for (const name of new Set(url.searchParams.keys())) if (TRACKING.test(name)) url.searchParams.delete(name);
+  return url.href;
+}
+
+const cleanPath = (path) => path.replace(/\/(?:index|home|startseite)(?:\.\w{2,5})?\/?$/i, '')
   .replace(/\/+$/, '').toLowerCase();
 
 /**
@@ -128,7 +140,7 @@ const cleanPath = (path) => path.replace(/;jsessionid=[^/]*/gi, '').replace(/\/(
  */
 export function moveKind(from, to) {
   const [a, b] = [from, to].map((address) => {
-    const url = new URL(address);
+    const url = new URL(stableAddress(address));
     return { host: url.host.replace(/^www\./, ''), path: cleanPath(url.pathname), query: url.search };
   });
   const target = LANGUAGE.test(a.path) ? b.path : b.path.replace(LANGUAGE, '');
@@ -164,7 +176,7 @@ export function readRetryAfter(value, now = Date.now()) {
   return wait > 0 ? wait : 0;
 }
 
-export function createFetcher({ delay = 1500, timeout = 20_000, retryWait = 5000 } = {}) {
+export function createFetcher({ delay = 1500, timeout = 20_000, retryWait = 5000, today } = {}) {
   const hosts = new Map();
   const hostOf = (url) => {
     const { host } = new URL(url);
@@ -286,7 +298,7 @@ export function createFetcher({ delay = 1500, timeout = 20_000, retryWait = 5000
             ? { kind: 'large', hash: '', chars: 0, lines: [] }
             : { kind: isPdf ? 'pdf' : 'file', hash: sha256(answer.bytes), chars: answer.bytes.length, lines: [] };
         } else {
-          const page = readHtml(decode(answer.bytes, answer.type));
+          const page = readHtml(decode(answer.bytes, answer.type), today);
           next = page.refresh ? target(page.refresh, url) : null;
           if (next === url) next = null;
           if (!next) {
@@ -344,9 +356,10 @@ export function updateEntry(old, result, { reviewed, today }) {
   let state = null;
   if (result.status !== 'ok') state = { key: result.status, kind: result.status, reason: result.reason };
   else if (result.move) {
+    const target = stableAddress(result.target);
     state = {
-      key: `${result.move} ${result.target.split('?')[0]}`.slice(0, 1000),
-      kind: result.move, target: result.target.slice(0, 1000), permanent: result.permanent,
+      key: `${result.move} ${target.split('?')[0]}`.slice(0, 1000),
+      kind: result.move, target: target.slice(0, 1000), permanent: result.permanent,
     };
   }
   if (state) {
@@ -406,7 +419,7 @@ function whyUnchecked({ status, reason, content }, entry) {
 export async function checkAll(programs, previous, { reviewed, today, maxMinutes = 50, log = () => {}, ...speed }) {
   const pages = collectPages(programs);
   if (!pages.length) throw new Error('the data file holds no page addresses');
-  const checkPage = createFetcher(speed);
+  const checkPage = createFetcher({ ...speed, today });
   const byHost = new Map();
   for (const page of pages) {
     const { host } = new URL(page.url);
