@@ -17,7 +17,7 @@ describe('calendar', () => {
       'March 2027(24 deadlines)', 'April 2027(28 deadlines)', 'May 2027(86 deadlines)',
       'June 2027(43 deadlines)', 'July 2027(50 deadlines)', 'August 2027(6 deadlines)',
       'September 2027(13 deadlines)', 'October 2027(12 deadlines)', 'November 2027(42 deadlines)',
-      'December 2027(31 deadlines)', 'Without a dated cutoff (17)',
+      'December 2027(30 deadlines)', 'Without a dated cutoff (18)',
     ]);
     const first = document.querySelector('main section li')!;
     expect(first.textContent).toMatch(/^312d/);

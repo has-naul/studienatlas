@@ -1,4 +1,4 @@
-import { NEEDS_CHECKING, openingText, summarize, termText } from '../rules/text';
+import { feeWarning, NEEDS_CHECKING, openingText, summarize, termText } from '../rules/text';
 import type { CheckedField, Program, UniversityRank } from '../types';
 import { triggerDownload } from './download';
 import { intakeSeason } from './programs';
@@ -44,6 +44,7 @@ export function exportProgramsCSV(
     'Exam Details',
     'Tuition / Sem (EUR)',
     'Annual Tuition (EUR)',
+    'Tuition Note',
     'Application Fee (EUR)',
     'QS Rank',
     'THE Rank',
@@ -80,6 +81,7 @@ export function exportProgramsCSV(
     p.exam_interview_detail ?? '',
     known(p, 'tuition', p.tuition_semester),
     known(p, 'tuition', p.tuition),
+    feeWarning(p.tuitionFee) ?? '',
     known(p, 'fee', p.fee),
     p.qs_rank ?? '',
     p.the_rank ?? '',

@@ -1,6 +1,7 @@
 // The words for deadlines and fees, shared by every screen and the CSV export.
 import type { Confidence, Deadline, IsoDate, MonthDay, StartTerm } from '../data/schema';
 import type { DeadlineConflict, NextDeadline, ResolvedDeadline, StudentGroup } from './deadlines';
+import type { FeeResult } from './fees';
 import { momentIn } from './germanTime';
 
 const dateFmt = new Intl.DateTimeFormat('en-GB', {
@@ -148,3 +149,13 @@ export function noteText({ record, rolledOver }: ResolvedDeadline): string | nul
   const note = record.note?.replace(/^Official pages disagree\.?\s*/, '');
   return note ? `${rolledOver ? 'Note from the last round: ' : ''}${note}` : null;
 }
+
+/** What must be read with a fee. Notes that only name a semester say when the page was read, which helps nobody. */
+export function feeNote({ record }: FeeResult): string | null {
+  const note = record?.note ?? null;
+  if (!note || /^(SS|WS) \d{4}(\/\d{2})?$/.test(note)) return null;
+  return note.replace(/^Old data: /, 'Older data, not confirmed: ');
+}
+
+/** The fee note in one line, for places with no room for the details. */
+export const feeWarning = (fee: FeeResult) => (fee.newFeePending ? 'New fee not published' : feeNote(fee));

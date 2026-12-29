@@ -58,7 +58,9 @@ const brokenDeadline = (over: Record<string, unknown>) => broken({ deadlines: [{
 describe('data check', () => {
   it('accepts a correct file without errors or warnings', () => {
     // Required<> makes `npm run typecheck` fail here when the schema gets another optional field.
-    const allDeadlineFields: Required<Deadline> = { ...deadline(), closes_time: '15:00', time_zone: 'Etc/GMT-2' };
+    const allDeadlineFields: Required<Deadline> = {
+      ...deadline(), closes_time: '15:00', time_zone: 'Etc/GMT-2', later_years_md: '07-01',
+    };
     const allFactFields: Required<Fact<number>> = { ...fact(9), note: 'At least 6.0 in each part' };
     const review: Required<Review> = {
       proposal: 'keep', second_opinion: null, reason: 'Little computing', cs_share: null, source_url: PAGE,

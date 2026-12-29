@@ -3,11 +3,11 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Conflict, Deadline, Fee, Intake, Program as ProgramRecord } from '../src/data/schema';
 import {
-  comingTerm, deadlinesFor, nextDeadline, resolveDeadline, type StudentGroup,
+  comingTerm, deadlinesFor, nextDeadline, resolveDeadline as resolveOrNull, type StudentGroup,
 } from '../src/rules/deadlines';
 import { feeFor } from '../src/rules/fees';
 import { daysBetween, germanMoment, toInstant } from '../src/rules/germanTime';
-import { cutoffTexts, noteText, summarize, summaryLine, termText } from '../src/rules/text';
+import { cutoffTexts, feeWarning, noteText, summarize, summaryLine, termText } from '../src/rules/text';
 import { programRecords, programsFor } from '../src/utils/programs';
 
 const DEC_29 = new Date('2026-12-29T12:00:00Z');
@@ -28,6 +28,13 @@ const program = (
   deadlines, conflicts, still_offered,
   intakes: { value: intakes, confidence: 'checked_twice', source_url: null },
 }) satisfies Partial<ProgramRecord>;
+
+/** For deadlines that always have a next date. */
+const resolveDeadline = (...args: Parameters<typeof resolveOrNull>) => {
+  const result = resolveOrNull(...args);
+  if (!result) throw new Error('No next date');
+  return result;
+};
 
 const next = (
   deadlines: Deadline[],
@@ -52,6 +59,21 @@ describe('German time', () => {
     expect(toInstant('2027-03-28', '23:59').toISOString()).toBe('2027-03-28T21:59:00.000Z');
     expect(toInstant('2027-10-30', '23:59').toISOString()).toBe('2027-10-30T21:59:00.000Z');
     expect(toInstant('2027-10-31', '23:59').toISOString()).toBe('2027-10-31T22:59:00.000Z');
+  });
+});
+
+describe('one-time dates', () => {
+  const extended = dated('2027-01-31', { intake: 'summer', opens_md: '01-05', later_years_md: '01-15' });
+
+  it('uses the usual day once an extension is over', () => {
+    expect(next([extended], '2027-01-31T12:00:00Z').deadline).toMatchObject({ closesOn: '2027-01-31', expected: false });
+    expect(next([extended], '2027-02-01T12:00:00Z').deadline).toMatchObject({ closesOn: '2028-01-15', expected: true, opensOn: null });
+  });
+
+  it('expects no date if the usual day is not known', () => {
+    const once = { ...extended, later_years_md: null };
+    expect(next([once], '2027-01-31T12:00:00Z').deadline?.closesOn).toBe('2027-01-31');
+    expect(next([once], '2027-02-01T12:00:00Z')).toMatchObject({ label: 'no_date', deadline: null });
   });
 });
 
@@ -365,14 +387,20 @@ describe('all 283 programs', () => {
     }
   });
 
+  it('says that a planned fee is planned', () => {
+    const luebeck = programsFor({ group: 'non_eu', intake: 'winter' }, DEC_29).find((p) => p.id === '9003')!;
+    expect(luebeck.tuitionFee.amount).toBe(2500);
+    expect(feeWarning(luebeck.tuitionFee)).toMatch(/^Planned, not final/);
+  });
+
   it('counts the labels on 29 December 2026', () => {
     const labels = (group: StudentGroup) => {
       const out: Record<string, number> = {};
       for (const p of programsFor({ group, intake: 'all' }, DEC_29)) out[p.next.label] = (out[p.next.label] ?? 0) + 1;
       return out;
     };
-    expect(labels('non_eu')).toEqual({ open_now: 61, opens_later: 111, closing_only: 80, closed: 15, no_date: 16 });
-    expect(labels('eu')).toEqual({ open_now: 76, opens_later: 92, closing_only: 87, closed: 12, no_date: 16 });
+    expect(labels('non_eu')).toEqual({ open_now: 61, opens_later: 111, closing_only: 80, closed: 14, no_date: 17 });
+    expect(labels('eu')).toEqual({ open_now: 76, opens_later: 92, closing_only: 87, closed: 11, no_date: 17 });
   });
 
   it('keeps every program id of the old app', () => {
@@ -391,7 +419,7 @@ describe('all 283 programs', () => {
     expect(informatics('eu', 'winter')).toEqual(['2027-winter', 0]);
   });
 
-  // Dates and tuition per semester for five programs, read from data/programs.json by hand.
+  // Dates and tuition per semester for five programs, read from tests/fixtures/programs.json by hand.
   it.each([
     ['5576', ['2027-03-31', 1500], ['2027-07-15', 0]],
     ['3736', ['2027-05-31', 1500], ['2027-01-15', 0]],

@@ -116,7 +116,7 @@ describe('CSV export', () => {
     const text = await blobText(files[0].blob);
     expect(text.startsWith('\uFEFF"University","City","Course","Degree","ECTS","Duration (sem)","Intake","Applicant Group",' +
       '"Deadline","Deadline Status","Deadline Note","Start of Studies","Application Route","Portal Name","Portal URL","VPD Required","Restricted","IELTS","GRE",' +
-      '"Exam / Interview","Exam Details","Tuition / Sem (EUR)","Annual Tuition (EUR)",' +
+      '"Exam / Interview","Exam Details","Tuition / Sem (EUR)","Annual Tuition (EUR)","Tuition Note",' +
       '"Application Fee (EUR)","QS Rank","THE Rank","Course URL","DAAD URL","Personal Notes"\r\n')).toBe(true);
     const lines = text.split('\r\n');
     expect(lines).toHaveLength(284);
@@ -125,7 +125,7 @@ describe('CSV export', () => {
       `"Aalen University","Aalen","${AALEN_MARKETING.name}","Master of Arts","90","3","Winter & Summer",` +
       `"Non-EU","2027-03-15","Opening date unknown","","winter 2027/28",` +
       `"VPD + Uni own portal (not confirmed)","Aalen Application Portal","${url}","Yes","NC","6",` +
-      `"Not required (not confirmed)","None (not confirmed)","None (document and grade review)","1500","3000","75","","","${url}",` +
+      `"Not required (not confirmed)","None (not confirmed)","None (document and grade review)","1500","3000","","75","","","${url}",` +
       '"https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/9129/",' +
       '"Say ""hello"", twice"'
     );

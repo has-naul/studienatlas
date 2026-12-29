@@ -20,7 +20,7 @@ import { parseArgs } from 'node:util';
 import {
   CLOSING_TIMES, CONTRIBUTION_NOTES, FEE_NOTES, INTAKES, LIMITED, NEWER_CONTRIBUTION, REWORDED,
   SPLIT_BY_DEGREE, SRH_PROGRAMS, START_TERMS, UNSETTLED,
-  COMING_CONTRIBUTION, EARLIER_EU, EARLIER_FOR_ALL, LMU_PROGRAMS, SRH_MAYBE, TUITION_NOTES,
+  COMING_CONTRIBUTION, EARLIER_EU, EARLIER_FOR_ALL, LMU_PROGRAMS, ONE_TIME, SRH_MAYBE, TUITION_NOTES,
 } from './convert-decisions.mjs';
 
 const { values: args } = parseArgs({
@@ -80,8 +80,14 @@ const INTAKE_NAMES = ['winter', 'summer'];
 const GROUPS = ['non_eu', 'eu'];
 const yearIssues = [];
 
+/** The checkers' shouted words, as normal text. */
+const plain = (note) => note
+  ?.replace(/(^|[.;] )(DEADLINE )?CONFLICT: /g, '$1Official pages disagree: ')
+  .replace(/\b(ALREADY CLOSED|PASSED)\b/g, (words) => words.toLowerCase());
+
 function deadlineRecord(id, intake, group, values) {
   const { closes_md, closes_date = null } = values;
+  const oneTime = `${id} ${intake} ${closes_date}`;
   const start_term = closes_date
     ? START_TERMS[`${id} ${intake} ${closes_date}`] ?? values.start_term ?? null : null;
   return {
@@ -93,9 +99,10 @@ function deadlineRecord(id, intake, group, values) {
     closes_md,
     closes_date,
     basis: closes_date ? 'stated' : 'expected',
+    ...(oneTime in ONE_TIME && { later_years_md: ONE_TIME[oneTime] }),
     start_term,
     ...CLOSING_TIMES[`${id} ${intake} ${closes_md}`],
-    note: values.note || null,
+    note: plain(values.note) || null,
     source_url: values.source_url ?? null,
     confidence: values.confidence,
   };
@@ -584,7 +591,7 @@ function buildProgram(first, second, old) {
     vpd_eu: fact(null),
 
     sources: [...new Set([...first.sources, ...second.sources])],
-    notes: sentences(first.notes, second.notes),
+    notes: plain(sentences(first.notes, second.notes)),
     conflicts,
     old_data: {
       portal_name: old.portal_name ?? null,

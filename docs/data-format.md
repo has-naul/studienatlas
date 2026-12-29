@@ -24,6 +24,7 @@ There is one record for each date. An empty list means the university publishes 
 - **Opening date:** use `opens_date`, or else the last `opens_md` before the closing date.
 - `start_term` is the start that `closes_date` belongs to, if the page names it. It is always `null` without `closes_date`. To get a start term for every deadline, use `startTermOf(deadline, closingDate)` from `src/data/terms.ts` (see below).
 - A deadline ends at 23:59 in Germany. `closes_time` and `time_zone` appear only when the university says otherwise.
+- `later_years_md` appears only beside a one-time date, such as an extension. It is the usual day in other years. `null` means that no page gives the usual day, so the app expects no date after this one.
 - `group` is `all`, `non_eu` or `eu`. A student matches `all` and their own group.
 - Some pages split by where the degree was earned, not by nationality. The date for foreign degrees is then `all`, because most EU students also have a degree from home, and the date for German degrees is limited to `german_degree`.
 - The note "Official pages disagree" marks the earlier of two dates. The details are in `conflicts`.

@@ -199,6 +199,7 @@ const deadline = record(
     closes_md: monthDay,
     closes_date: orNull(date),
     basis: oneOf(CHOICES.basis),
+    later_years_md: optional(orNull(monthDay)),
     start_term: orNull(startTerm),
     closes_time: optional(pattern(/^([01]\d|2[0-3]):[0-5]\d$/, '"15:00"')),
     time_zone: optional(timeZone),
@@ -215,6 +216,9 @@ const deadline = record(
     }
     if (isDate(d.opens_date) && isDate(d.closes_date) && d.opens_date > d.closes_date) {
       report('.opens_date', `opens on ${d.opens_date}, after it closes on ${d.closes_date}`);
+    }
+    if (d.later_years_md !== undefined && d.closes_date === null) {
+      report('.later_years_md', 'only makes sense beside a one-time closes_date');
     }
     if (d.basis === 'stated' && d.closes_date === null) {
       report('.basis', 'is "stated", but closes_date has no year');

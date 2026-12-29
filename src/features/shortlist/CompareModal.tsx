@@ -1,7 +1,7 @@
 import { ProgramName } from '../../components/ProgramName';
 import { ExternalLink, X } from 'lucide-react';
 import type { CheckedField, Program } from '../../types';
-import { NEEDS_CHECKING, summaryLine, termText } from '../../rules/text';
+import { feeWarning, NEEDS_CHECKING, summaryLine, termText } from '../../rules/text';
 import { formatEuro, intakeSeason, shortDegree } from '../../utils/programs';
 
 /** The value, with the words "not confirmed" if no recent check confirms it. */
@@ -30,7 +30,9 @@ export function CompareModal({ programs, onClose }: CompareModalProps) {
     { label: 'Exam / interview', render: (p) => `${known(p, 'exam', p.exam_interview)}${p.exam_interview_detail ? ` — ${p.exam_interview_detail}` : ''}` },
     {
       label: 'Tuition per semester',
-      render: (p) => `${known(p, 'tuition', formatEuro(p.tuition_semester))} · ${termText(p.tuitionFee.term)} start`,
+      render: (p) => [
+        known(p, 'tuition', formatEuro(p.tuition_semester)), `${termText(p.tuitionFee.term)} start`, feeWarning(p.tuitionFee),
+      ].filter(Boolean).join(' · '),
     },
     { label: 'Application fee', render: (p) => known(p, 'fee', formatEuro(p.fee)) },
     { label: 'QS / THE Rank', render: (p) => `QS ${p.qs_rank || '—'} / THE ${p.the_rank || '—'}` },

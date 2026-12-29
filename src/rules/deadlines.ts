@@ -2,7 +2,7 @@
  * The one place that decides which deadline a student sees and what it is called.
  *
  * Next closing date: the date with a year, if it has not passed. Otherwise the next time its day and month
- * come round, marked `expected`. So a passed date can never come out of this file.
+ * come round, marked `expected`. After a one-time date, such as an extension, the usual day counts (`later_years_md`). So a passed date can never come out of this file.
  *
  * Coming start: the first winter (1 October) or summer (1 April) start that has not begun, judged in Germany.
  *
@@ -96,15 +96,17 @@ function closingOf(record: Deadline, date: IsoDate) {
   return { date, time, at: toInstant(date, time, record.time_zone) };
 }
 
-/** The next closing date that has not passed. */
+/** The next closing date that has not passed. Null: a one-time date is over and the usual day is not known. */
 function nextClosing(record: Deadline, now: Date) {
   if (record.closes_date) {
     const closing = closingOf(record, record.closes_date);
     if (!hasPassed(closing.at, closing.time, now)) return { ...closing, expected: false };
   }
+  const day = record.later_years_md === undefined ? record.closes_md : record.later_years_md;
+  if (day === null) return null;
   // One year back, because it can already be the new year in Germany but not in the deadline's time zone.
   for (let year = Number(germanMoment(now).date.slice(0, 4)) - 1; ; year++) {
-    const closing = closingOf(record, dateInYear(year, record.closes_md));
+    const closing = closingOf(record, dateInYear(year, day));
     if (!hasPassed(closing.at, closing.time, now)) return { ...closing, expected: true };
   }
 }
@@ -170,12 +172,19 @@ function laterDayElsewhere(
     .sort()[0] ?? null;
 }
 
-export function resolveDeadline(record: Deadline, programConflicts: Conflict[], now: Date): ResolvedDeadline {
+export function resolveDeadline(
+  record: Deadline,
+  programConflicts: Conflict[],
+  now: Date
+): ResolvedDeadline | null {
   const today = germanMoment(now).date;
   const conflicts = conflictsOf(record, programConflicts);
   const closing = nextClosing(record, now);
+  if (!closing) return null;
   const inGermany = germanMoment(closing.at);
-  const opensOn = openingOf(record, closing.date, conflicts);
+  // The opening day of a one-time date says nothing about other years.
+  const isUsualYear = closing.expected && record.later_years_md !== undefined;
+  const opensOn = isUsualYear ? null : openingOf(record, closing.date, conflicts);
   const term = termOf(record, closing.date);
   const coming = comingTerm(record.intake, today);
 
@@ -217,7 +226,8 @@ export function deadlinesFor(program: WithDeadlines, group: StudentGroup, now: D
   if (!program.still_offered) return { main, extra };
   for (const record of program.deadlines) {
     if (!isForGroup(record, group)) continue;
-    (countsAsNext(record, group) ? main : extra).push(resolveDeadline(record, program.conflicts, now));
+    const resolved = resolveDeadline(record, program.conflicts, now);
+    if (resolved) (countsAsNext(record, group) ? main : extra).push(resolved);
   }
   const byDate = (a: ResolvedDeadline, b: ResolvedDeadline) => a.closesAt.getTime() - b.closesAt.getTime();
   return { main: main.sort(byDate), extra: extra.sort(byDate) };

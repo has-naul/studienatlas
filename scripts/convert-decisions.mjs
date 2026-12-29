@@ -148,3 +148,12 @@ const DEGGENDORF = [9024, 9841, 7691, 5378, 4870, 7124, 4600, 7744, 6399, 9838];
 export const COMING_CONTRIBUTION = {
   9016: 159.52, 4728: 192, ...Object.fromEntries(DEGGENDORF.map((id) => [id, 92])),
 };
+
+/**
+ * One-time dates, such as an extension. Value: the usual day in other years, or null if no page gives it.
+ * TU Dortmund: "Friday before lectures start" is another day each year.
+ */
+export const ONE_TIME = {
+  '5351 summer 2027-01-31': '01-15', '6304 summer 2027-01-31': '01-15', '4258 summer 2027-01-22': '01-15',
+  '8951 winter 2027-10-08': null, '8951 summer 2027-04-02': null, '7852 summer 2026-12-15': null,
+};

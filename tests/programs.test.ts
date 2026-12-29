@@ -71,9 +71,9 @@ describe('deadlines', () => {
   });
 
   it('leaves passed and later dates out of the deadline filter', () => {
-    expect(countWith({ deadlineBy: '2026-12-28' })).toBe(4); // no general date for non-EU: to be checked
-    expect(countWith({ deadlineBy: '2026-12-31' })).toBe(9);
-    expect(countWith({ deadlineBy: '2027-01-15' })).toBe(54);
+    expect(countWith({ deadlineBy: '2026-12-28' })).toBe(5); // no general date for non-EU: to be checked
+    expect(countWith({ deadlineBy: '2026-12-31' })).toBe(10);
+    expect(countWith({ deadlineBy: '2027-01-15' })).toBe(55);
   });
 });
 
@@ -135,7 +135,7 @@ describe('sorting', () => {
     ['fee', ['11013', '9040', '3747'], ['11178', '7945', '7944']],
     ['qs', ['6527', '10676', '9617'], ['3629', '9666', '4486']],
     ['the', ['6527', '10676', '9617'], ['8322', '4785', '10451']],
-    ['deadline', ['4399', '9043', '9042'], ['9673', '7852', '11291']],
+    ['deadline', ['4399', '9043', '9042'], ['9673', '11291', '11089']],
   ])('by %s, both directions', (key, up, down) => {
     expect(first(key, 1)).toEqual(up);
     expect(first(key, -1)).toEqual(down);

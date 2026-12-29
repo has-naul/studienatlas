@@ -4,7 +4,7 @@ import { Bookmark, ExternalLink } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { ResolvedDeadline } from '../../rules/deadlines';
 import { feeFor } from '../../rules/fees';
-import { NEEDS_CHECKING, statusOf, summarize, termText } from '../../rules/text';
+import { feeWarning, NEEDS_CHECKING, statusOf, summarize, termText } from '../../rules/text';
 import type { Program } from '../../types';
 import { formatEuro, shortDegree } from '../../utils/programs';
 
@@ -95,7 +95,7 @@ export function DeadlineCalendar({
                 {items.map(({ program: p, deadline }) => {
                   const day = Number(deadline.closesOn.slice(-2));
                   const { term } = deadline;
-                  const tuition = term && feeFor(p.record.tuition, p.group, term).amount;
+                  const tuition = term && feeFor(p.record.tuition, p.group, term);
                   const isSaved = shortlist.has(p.id);
                   return (
                     <li
@@ -118,7 +118,8 @@ export function DeadlineCalendar({
                           <p className="text-xs text-[#526075] dark:text-[#96A5BA]">
                             {p.university} · {p.city} · {term && `${termText(term)} start`}
                             {deadline.expected && ' · Expected date'} · {statusOf(deadline)} · Tuition{' '}
-                            {tuition ? `${formatEuro(tuition)}/sem` : formatEuro(tuition)}
+                            {tuition?.amount ? `${formatEuro(tuition.amount)}/sem` : formatEuro(tuition?.amount ?? null)}
+                            {tuition && feeWarning(tuition) && ` (${feeWarning(tuition)})`}
                             {deadline.conflicts.some((c) => c.about === 'closing') && ' · Official pages disagree'}
                           </p>
                         </div>

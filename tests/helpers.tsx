@@ -99,7 +99,7 @@ export function blobText(blob: Blob): Promise<string> {
 /** All programs as a non-EU student sees them at the fixed test time, for any intake. */
 export const basePrograms = programsFor({ group: 'non_eu', intake: 'all' }, new Date(NOW));
 
-// Programs used by the tests, from data/programs.json.
+// Programs used by the tests, from tests/fixtures/programs.json.
 export const AALEN_MARKETING = {
   id: '9129',
   name: 'Master of Arts in Marketing and Artificial Intelligence',

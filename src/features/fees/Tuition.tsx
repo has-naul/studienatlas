@@ -1,5 +1,5 @@
 import { NotConfirmed } from '../../components/NotConfirmed';
-import { confidenceText, dateText, groupName, termText } from '../../rules/text';
+import { confidenceText, dateText, feeNote, groupName, termText } from '../../rules/text';
 import type { FeeResult } from '../../rules/fees';
 import type { Program } from '../../types';
 import { formatEuro } from '../../utils/programs';
@@ -14,17 +14,11 @@ function TuitionNotes({ program }: { program: Program }) {
     <>
       <NotConfirmed program={program} field="tuition" />
       {tuitionFee.newFeePending && <span className={warning}>New fee not published</span>}
-      {usefulNote(tuitionFee) && !tuitionFee.newFeePending && (
-        <span className={warning} title={usefulNote(tuitionFee)!}>See fee note</span>
+      {feeNote(tuitionFee) && !tuitionFee.newFeePending && (
+        <span className={warning} title={feeNote(tuitionFee)!}>See fee note</span>
       )}
     </>
   );
-}
-
-/** Notes that only name a semester say when the page was read, which helps nobody. */
-export function usefulNote({ record }: FeeResult): string | null {
-  const note = record?.note ?? null;
-  return note && /^(SS|WS) \d{4}(\/\d{2})?$/.test(note) ? null : note;
 }
 
 /** Tuition in a table cell: per semester and per year. */
@@ -80,7 +74,7 @@ function FeeLine({ name, fee, unit, program }: {
   program: Program;
 }) {
   const { amount, confidence, record } = fee;
-  const note = usefulNote(fee)?.replace(/^Old data: /, 'Older data, not confirmed: ');
+  const note = feeNote(fee);
   return (
     <li>
       <strong className="font-semibold">{name}:</strong>{' '}

@@ -58,6 +58,11 @@ export interface Deadline {
   /** "stated": the page gives the year. "expected": only a yearly day and month is known. */
   basis: 'stated' | 'expected';
   /**
+   * Only for a one-time date in closes_date, such as an extension: the usual day in other years.
+   * Null: the usual day is not known, so no date may be expected once closes_date has passed.
+   */
+  later_years_md?: MonthDay | null;
+  /**
    * The start term that closes_date belongs to, if the page names it. Always null without closes_date.
    * Use startTermOf() in terms.ts to get a start term for every deadline.
    */

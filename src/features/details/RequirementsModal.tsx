@@ -1,6 +1,6 @@
 import { NotConfirmed } from '../../components/NotConfirmed';
 import { ProgramName } from '../../components/ProgramName';
-import { summaryLine } from '../../rules/text';
+import { feeWarning, summaryLine } from '../../rules/text';
 import { Bookmark, ExternalLink, GraduationCap, X } from 'lucide-react';
 import { useEffect } from 'react';
 import type { Program } from '../../types';
@@ -138,6 +138,9 @@ export function RequirementsModal({
               {formatEuro(program.tuition_semester)}
               <NotConfirmed program={program} field="tuition" inline /> / {formatEuro(program.fee)}
               <NotConfirmed program={program} field="fee" inline />
+              {feeWarning(program.tuitionFee) && (
+                <span className="block text-xs font-medium text-[#9A4D09] dark:text-[#FDE047]">{feeWarning(program.tuitionFee)}</span>
+              )}
             </dd>
           </div>
         </dl>
