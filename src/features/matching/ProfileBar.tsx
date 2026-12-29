@@ -94,6 +94,7 @@ export function ProfileBar({
           <span className="font-sans text-xs font-semibold text-[#17162E]/75 dark:text-[#C3CFDF]">
             {open ? '(hide)' : '(set GPA, IELTS, GRE, or budget to highlight matching programs)'}
           </span>
+          {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
         </button>
 
         <div className="flex flex-wrap items-center gap-3 text-xs">
