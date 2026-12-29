@@ -1,4 +1,5 @@
-import type { EligibilityResult, Program, StudentProfile } from '../../types';
+import { feeWarning, groupName, summaryLine } from '../../rules/text';
+import type { CheckedField, EligibilityResult, Program, Requirement, StudentProfile } from '../../types';
 import { formatEuro, intakeSeason, matchesIntake } from './format';
 
 export function hasActiveProfile(profile: StudentProfile): boolean {
@@ -13,164 +14,139 @@ export function hasActiveProfile(profile: StudentProfile): boolean {
   );
 }
 
+const NOT_SET = 'Not set';
+const UNKNOWN = 'Unknown';
+const NOT_CONFIRMED = ' (not confirmed)';
+
+/** A saved choice such as "2.0" as a number. Null = not filled in. */
+function numberOf(value: string | undefined): number | null {
+  const text = (value ?? '').trim();
+  return text === '' || Number.isNaN(Number(text)) ? null : Number(text);
+}
+
+const metIf = (met: boolean): Requirement['state'] => (met ? 'met' : 'not_met');
+
+function deadlineRequirement(p: Program): Requirement {
+  const { label, deadline, replaced } = p.next;
+  let state: Requirement['state'] = 'met';
+  if (label === 'no_date') state = 'unknown';
+  // Another official page still gives a later day, so the program is not surely closed.
+  else if (label === 'closed') state = !replaced && deadline?.maybeOpenUntil ? 'check' : 'not_met';
+  return {
+    label: 'Deadline',
+    state,
+    yours: `${groupName(p.group)}, ${p.intake === 'all' ? 'any' : p.intake} start`,
+    program: summaryLine(p.next, p.group),
+  };
+}
+
+function gradeRequirement(p: Program, profile: StudentProfile): Omit<Requirement, 'label'> {
+  const grade = numberOf(profile.germanGpa);
+  const yours = grade?.toFixed(1) ?? NOT_SET;
+  const note = p.gpa_detail && `${p.gpa_detail}${p.unconfirmed.has('gpa_detail') ? NOT_CONFIRMED : ''}`;
+  if (p.min_gpa == null) {
+    // "No fixed min" is from the old data, and official pages often name a condition instead.
+    const program = p.gpa_type === 'Points / Aptitude'
+      ? 'Minimum unknown, graded together with other criteria'
+      : p.gpa_type === 'No fixed min' ? 'Minimum unknown, no fixed one found' : UNKNOWN;
+    return { state: 'unknown', yours, program, note };
+  }
+  const limit = p.min_gpa.toFixed(1);
+  const direct = p.gpa_flexibility === 'tiered' ? (p.min_gpa_direct ?? p.min_gpa) : p.min_gpa;
+  const program = direct < p.min_gpa
+    ? `${direct.toFixed(1)} or better, up to ${limit} in some cases`
+    : `${limit} or better`;
+  if (grade === null) return { state: 'unknown', yours, program, note };
+  if (grade <= direct) return { state: 'met', yours, program };
+  const otherWay = grade <= p.min_gpa || p.gpa_flexibility === 'alternative_route';
+  return { state: otherWay ? 'check' : 'not_met', yours, program, note };
+}
+
 /**
- * Evaluates a program ONLY against the profile fields the user actually filled in.
- * Unchecked preferNoNc / preferNoVpd or empty fields are completely ignored.
+ * Compares a program with a student: the deadline, grade, IELTS and GRE always, the student's wishes only if set.
+ * A value missing on either side is "unknown", never met, so only a program that meets everything is "eligible".
  */
-export function evaluateEligibility(
-  p: Program,
-  profile: StudentProfile
-): EligibilityResult {
-  const reasons: string[] = [];
-  let totalChecked = 0;
-  let passedCount = 0;
-  let hardFail = false;
-  let softCheck = false;
+export function evaluateEligibility(p: Program, profile: StudentProfile): EligibilityResult {
+  if (!hasActiveProfile(profile)) return { status: 'neutral', requirements: [] };
 
-  if ((profile.germanGpa ?? '').trim() !== '') {
-    const userGpa = Number(profile.germanGpa);
-    if (!Number.isNaN(userGpa)) {
-      totalChecked++;
-      if (p.min_gpa != null) {
-        const flex = p.gpa_flexibility || 'strict';
-        if (flex === 'tiered') {
-          const directLimit = p.min_gpa_direct ?? p.min_gpa;
-          if (userGpa <= directLimit) {
-            passedCount++;
-          } else if (userGpa <= p.min_gpa) {
-            softCheck = true;
-            reasons.push(
-              p.gpa_detail
-                ? `Tiered GPA rule (yours: ${userGpa.toFixed(1)}): ${p.gpa_detail}`
-                : `Tiered GPA cutoff (direct ≤ ${directLimit.toFixed(1)}, extended ≤ ${p.min_gpa.toFixed(1)}) — verify track`
-            );
-          } else {
-            hardFail = true;
-            reasons.push(`Needs German GPA ≤ ${p.min_gpa.toFixed(1)} (yours: ${userGpa.toFixed(1)})`);
-          }
-        } else if (userGpa <= p.min_gpa) {
-          passedCount++;
-        } else if (flex === 'alternative_route') {
-          softCheck = true;
-          reasons.push(
-            p.gpa_detail
-              ? `Standard GPA ≤ ${p.min_gpa.toFixed(1)} (yours: ${userGpa.toFixed(1)}), alternative route exists: ${p.gpa_detail}`
-              : `Standard GPA ≤ ${p.min_gpa.toFixed(1)} (yours: ${userGpa.toFixed(1)}), but an alternative route / commission review exists`
-          );
-        } else {
-          hardFail = true;
-          reasons.push(`Needs German GPA ≤ ${p.min_gpa.toFixed(1)} (yours: ${userGpa.toFixed(1)})`);
-        }
-      } else if (p.gpa_type === 'Points / Aptitude') {
-        softCheck = true;
-        reasons.push('GPA is assessed with other aptitude criteria. Check the official requirements.');
-      } else if (p.gpa_type === 'No fixed min') {
-        passedCount++;
-      } else {
-        softCheck = true;
-        reasons.push('Minimum GPA not listed (check official site)');
-      }
-    }
+  const requirements: Requirement[] = [];
+  const add = (label: string, requirement: Omit<Requirement, 'label'>, field?: CheckedField) => {
+    const program = field && p.unconfirmed.has(field)
+      ? requirement.program + NOT_CONFIRMED
+      : requirement.program;
+    requirements.push({ label, ...requirement, program });
+  };
+
+  const intake = p.intake === 'all' ? profile.intake : p.intake;
+  const offered = matchesIntake(p, intake);
+  if (intake !== 'all' && !p.next.replaced) {
+    add('Intake', {
+      state: p.intakeMonths.length === 0 ? 'unknown' : metIf(offered),
+      yours: (intake === 'winter' ? 'Winter' : 'Summer') +
+        (intake === profile.intake ? '' : ' (chosen at the top of the page)'),
+      program: p.intakeMonths.length === 0 ? UNKNOWN : intakeSeason(p),
+    });
   }
+  // Without a start in this intake there is no deadline to judge.
+  if (p.next.reason !== 'intake_not_offered') requirements.push(deadlineRequirement(p));
 
-  if (profile.ielts.trim() !== '') {
-    const userIelts = Number(profile.ielts);
-    if (!Number.isNaN(userIelts)) {
-      totalChecked++;
-      if (p.ielts == null) {
-        softCheck = true;
-        reasons.push('IELTS score not explicitly listed (check CEFR requirement)');
-      } else if (userIelts >= p.ielts) {
-        passedCount++;
-      } else {
-        hardFail = true;
-        reasons.push(`Needs IELTS ${p.ielts.toFixed(1)} (yours: ${userIelts.toFixed(1)})`);
-      }
-    }
-  }
+  add('German grade', gradeRequirement(p, profile), p.min_gpa == null ? undefined : 'gpa');
 
-  if (profile.hasGre === 'no') {
-    totalChecked++;
-    if (p.gre == null) {
-      softCheck = true;
-      reasons.push('GRE rule unknown');
-    } else if (p.gre === 'Required') {
-      hardFail = true;
-      reasons.push('GRE required');
-    } else if (p.gre === 'Conditional') {
-      softCheck = true;
-      reasons.push('GRE conditional (check non-EU / degree exemption)');
-    } else {
-      passedCount++;
-    }
-  } else if (profile.hasGre === 'yes') {
-    totalChecked++;
-    passedCount++;
-  }
+  const ielts = numberOf(profile.ielts);
+  add('IELTS', {
+    state: ielts === null || p.ielts == null ? 'unknown' : metIf(ielts >= p.ielts),
+    yours: ielts?.toFixed(1) ?? NOT_SET,
+    program: p.ielts == null ? UNKNOWN : `${p.ielts.toFixed(1)} or higher`,
+    // This text is from the old data.
+    note: p.ielts == null && p.english_requirement_detail
+      ? p.english_requirement_detail + NOT_CONFIRMED
+      : null,
+  }, 'ielts');
 
-  if (profile.maxTuition.trim() !== '') {
-    const maxBudget = Number(profile.maxTuition);
-    if (!Number.isNaN(maxBudget)) {
-      totalChecked++;
-      if (p.tuition == null) {
-        softCheck = true;
-        reasons.push('Annual tuition or fees not specified');
-      } else if (p.tuition <= maxBudget) {
-        passedCount++;
-      } else {
-        hardFail = true;
-        reasons.push(`Tuition or fees of ${formatEuro(p.tuition)}/yr exceed budget`);
-      }
-    }
-  }
+  let gre: Requirement['state'] = 'unknown';
+  if (p.gre === 'Not required' || (p.gre && profile.hasGre === 'yes')) gre = 'met';
+  else if (p.gre && profile.hasGre === 'no') gre = p.gre === 'Required' ? 'not_met' : 'check';
+  add('GRE', {
+    state: gre,
+    yours: { any: NOT_SET, yes: 'I have a GRE score', no: 'No GRE score' }[profile.hasGre],
+    program: p.gre === 'Conditional' ? 'Required for some applicants' : (p.gre ?? UNKNOWN),
+  }, 'gre');
 
-  if (profile.intake !== 'all') {
-    totalChecked++;
-    if (matchesIntake(p, profile.intake)) {
-      passedCount++;
-    } else {
-      hardFail = true;
-      reasons.push(p.deadline_status === 'retired' ? 'Program replaced' : `Only offers ${intakeSeason(p)} intake`);
-    }
+  const budget = numberOf(profile.maxTuition);
+  if (budget !== null) {
+    add('Tuition', {
+      state: p.tuition == null ? 'unknown' : metIf(p.tuition <= budget),
+      yours: budget === 0 ? '€0' : `Up to ${formatEuro(budget)} per year`,
+      program: p.tuition == null ? UNKNOWN : `${p.tuition === 0 ? '€0' : formatEuro(p.tuition)} per year`,
+      note: feeWarning(p.tuitionFee),
+    }, 'tuition');
   }
 
   if (profile.preferNoNc) {
-    totalChecked++;
-    if (p.restricted === 'No-NC') {
-      passedCount++;
-    } else if (p.restricted == null) {
-      softCheck = true;
-      reasons.push('Admission restriction unknown');
-    } else {
-      hardFail = true;
-      reasons.push('Admission restricted (NC)');
-    }
+    add('Admission limit (NC)', {
+      state: p.restricted == null ? 'unknown' : metIf(p.restricted === 'No-NC'),
+      yours: 'No NC',
+      program: p.restricted == null ? UNKNOWN : p.restricted === 'NC' ? 'NC' : 'No NC',
+    }, 'restricted');
   }
 
   if (profile.preferNoVpd) {
-    totalChecked++;
-    if (p.vpd_required === 'No') {
-      passedCount++;
-    } else if (p.vpd_required == null) {
-      softCheck = true;
-      reasons.push('VPD rule for your group needs checking');
-    } else if (p.vpd_required === 'Conditional') {
-      softCheck = true;
-      reasons.push('VPD conditional');
-    } else {
-      hardFail = true;
-      reasons.push('Requires uni-assist VPD');
-    }
+    add('VPD', {
+      state: p.vpd_required == null ? 'unknown'
+        : p.vpd_required === 'Conditional' ? 'check' : metIf(p.vpd_required === 'No'),
+      yours: 'No VPD',
+      program: p.vpd_required == null ? UNKNOWN
+        : { Yes: 'Required', No: 'Not required', Conditional: 'Required for some applicants' }[p.vpd_required],
+    }, 'vpd');
   }
 
-  if (totalChecked === 0) {
-    return { status: 'neutral', reasons: [], passedCount: 0, totalChecked: 0 };
-  }
-  if (hardFail) {
-    return { status: 'ineligible', reasons, passedCount, totalChecked };
-  }
-  if (softCheck) {
-    return { status: 'check', reasons, passedCount, totalChecked };
-  }
-  return { status: 'eligible', reasons: ['Matches all set criteria'], passedCount, totalChecked };
+  const has = (...states: Requirement['state'][]) => requirements.some((r) => states.includes(r.state));
+  return {
+    status: has('not_met') ? 'ineligible' : has('check', 'unknown') ? 'check' : 'eligible',
+    requirements,
+  };
 }
+
+/** What the student still has to find out or fill in. */
+export const openQuestions = ({ requirements }: EligibilityResult) =>
+  requirements.filter((r) => r.state === 'check' || r.state === 'unknown');

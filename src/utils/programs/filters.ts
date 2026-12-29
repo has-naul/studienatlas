@@ -2,7 +2,7 @@ import type { EligibilityResult, FilterState, Program, SortKey, StudentProfile }
 import { deadlineFilterStatus } from './deadlines';
 import { feeBands, tuitionBands } from './fees';
 import { intakeSeason, matchesIntake, normalizeSearch, parseRankNumber } from './format';
-import { evaluateEligibility, hasActiveProfile } from './matching';
+import { evaluateEligibility, hasActiveProfile, openQuestions } from './matching';
 
 export function filterPrograms(
   programs: Program[],
@@ -128,8 +128,11 @@ export function sortPrograms(
         return parseRankNumber(p.qs_rank);
       case 'the':
         return parseRankNumber(p.the_rank);
-      case 'eligibility':
-        return eligRank[evaluateEligibility(p, profile).status];
+      case 'eligibility': {
+        const result = evaluateEligibility(p, profile);
+        // Within one status, fewer open questions is the better match.
+        return eligRank[result.status] + openQuestions(result).length / 100;
+      }
     }
   };
 

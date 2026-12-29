@@ -1,7 +1,7 @@
 import type {
   ApplicationRoute, Confidence, Program as ProgramRecord, VpdStatus,
 } from './data/schema';
-import type { NextDeadline, ResolvedDeadline, StudentGroup } from './rules/deadlines';
+import type { NextDeadline, ResolvedDeadline, Situation, StudentGroup } from './rules/deadlines';
 import type { FeeResult } from './rules/fees';
 
 export type { ApplicationRoute, VpdStatus };
@@ -41,6 +41,8 @@ export interface Program {
   cities: string[];
   degree: string;
   intakeMonths: number[];
+  /** The intake the student chose. `next` and the fees are for it. */
+  intake: Situation['intake'];
   duration: number | null;
   ects: number | null;
 
@@ -112,11 +114,19 @@ export interface StudentProfile {
   eligibleOnly: boolean;
 }
 
+/** One line of the comparison between a student and a program. */
+export interface Requirement {
+  label: string;
+  /** "check": the rule is known, but it depends on more than the profile. "unknown": a value is missing. */
+  state: 'met' | 'check' | 'unknown' | 'not_met';
+  yours: string;
+  program: string;
+  note?: string | null;
+}
+
 export interface EligibilityResult {
   status: 'eligible' | 'check' | 'ineligible' | 'neutral';
-  reasons: string[];
-  passedCount: number;
-  totalChecked: number;
+  requirements: Requirement[];
 }
 
 export interface FilterState {

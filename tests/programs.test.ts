@@ -156,17 +156,18 @@ describe('matching', () => {
     return [out.eligible, out.check, out.ineligible, out.neutral];
   };
 
+  // One value alone is never a full match: the others are unknown.
   it.each<[Partial<StudentProfile>, number[]]>([
     [{}, [0, 0, 0, 283]],
-    [{ germanGpa: '2.5' }, [183, 78, 22, 0]],
-    [{ ielts: '6.5' }, [229, 4, 50, 0]],
-    [{ hasGre: 'no' }, [236, 47, 0, 0]],
-    [{ hasGre: 'yes' }, [283, 0, 0, 0]],
-    [{ maxTuition: '0' }, [160, 16, 107, 0]],
-    [{ maxTuition: '3000' }, [210, 16, 57, 0]],
-    [{ intake: 'summer' }, [172, 0, 111, 0]],
-    [{ preferNoNc: true }, [208, 0, 75, 0]],
-    [{ preferNoVpd: true }, [221, 40, 22, 0]],
+    [{ germanGpa: '2.5' }, [0, 247, 36, 0]],
+    [{ ielts: '6.5' }, [0, 221, 62, 0]],
+    [{ hasGre: 'no' }, [0, 269, 14, 0]],
+    [{ hasGre: 'yes' }, [0, 269, 14, 0]],
+    [{ maxTuition: '0' }, [0, 170, 113, 0]],
+    [{ maxTuition: '3000' }, [0, 213, 70, 0]],
+    [{ intake: 'summer' }, [0, 159, 124, 0]],
+    [{ preferNoNc: true }, [0, 198, 85, 0]],
+    [{ preferNoVpd: true }, [0, 247, 36, 0]],
   ])('%j gives match/check/mismatch/none %j', (profile, expected) => {
     expect(tally(profile)).toEqual(expected);
   });
@@ -182,48 +183,42 @@ describe('matching', () => {
       min_gpa: 2.5, gpa_flexibility: 'strict', ielts: 7, tuition: 3000,
       vpd_required: 'Yes', restricted: 'NC', gre: 'Required', intakeMonths: [10],
     });
-    expect(evaluateEligibility(p, {
+    const result = evaluateEligibility(p, {
       germanGpa: '3.0', ielts: '6.5', hasGre: 'no', maxTuition: '1500', intake: 'summer',
       preferNoNc: true, preferNoVpd: true, eligibleOnly: false,
-    })).toEqual({
-      status: 'ineligible',
-      passedCount: 0,
-      totalChecked: 7,
-      reasons: [
-        'Needs German GPA ≤ 2.5 (yours: 3.0)',
-        'Needs IELTS 7.0 (yours: 6.5)',
-        'GRE required',
-        'Tuition or fees of €3,000/yr exceed budget',
-        'Only offers Winter intake',
-        'Admission restricted (NC)',
-        'Requires uni-assist VPD',
-      ],
     });
+    expect(result.status).toBe('ineligible');
+    expect(result.requirements.filter((r) => r.state === 'not_met').map((r) => [r.label, r.yours, r.program]))
+      .toEqual([
+        ['Intake', 'Summer', 'Winter'],
+        ['German grade', '3.0', '2.5 or better'],
+        ['IELTS', '6.5', '7.0 or higher'],
+        ['GRE', 'No GRE score', 'Required (not confirmed)'],
+        ['Tuition', 'Up to €1,500 per year', '€3,000 per year'],
+        ['Admission limit (NC)', 'No NC', 'NC'],
+        ['VPD', 'No VPD', 'Required'],
+      ]);
   });
 
   it('treats the limits of a tiered GPA rule as included', () => {
     const p = program({ min_gpa: 2.5, min_gpa_direct: 1.8, gpa_flexibility: 'tiered', gpa_detail: null });
-    const status = (germanGpa: string) => evaluateEligibility(p, { ...noProfile, germanGpa }).status;
+    const status = (germanGpa: string) => evaluateEligibility(p, { ...noProfile, germanGpa, ielts: '7.5', hasGre: 'yes' }).status;
     expect(['1.7', '1.8', '1.9', '2.5', '2.6'].map(status))
       .toEqual(['eligible', 'eligible', 'check', 'check', 'ineligible']);
   });
 
   it('hides only mismatches when asked', () => {
-    expect(countWith({}, { ielts: '6.5', eligibleOnly: true })).toBe(233);
+    expect(countWith({}, { ielts: '6.5', eligibleOnly: true })).toBe(221);
     expect(countWith({}, { eligibleOnly: true })).toBe(283);
   });
 
-  // Existing fault, fixed in T6: a program that no longer exists is a full match.
-  it('matches a replaced program', () => {
+  it('never matches a replaced program', () => {
     expect(byId('4556').deadline_status).toBe('retired');
-    expect(evaluateEligibility(byId('4556'), { ...noProfile, hasGre: 'yes' }))
-      .toEqual({ status: 'eligible', reasons: ['Matches all set criteria'], passedCount: 1, totalChecked: 1 });
+    expect(evaluateEligibility(byId('4556'), { ...noProfile, hasGre: 'yes' }).status).toBe('ineligible');
   });
 
-  // Existing fault, fixed in T6: a program that is closed for the coming start is a full match.
-  it('matches a program that is closed for applications', () => {
+  it('never matches a program that is closed for applications', () => {
     expect(byId('9841').next.label).toBe('closed');
-    expect(evaluateEligibility(byId('9841'), { ...noProfile, hasGre: 'yes' }).status)
-      .toBe('eligible');
+    expect(evaluateEligibility(byId('9841'), { ...noProfile, hasGre: 'yes' }).status).toBe('ineligible');
   });
 });
