@@ -229,6 +229,13 @@ describe('matching', () => {
     });
   });
 
+  it('treats the limits of a tiered GPA rule as included', () => {
+    const p = program({ min_gpa: 2.5, min_gpa_direct: 1.8, gpa_flexibility: 'tiered', gpa_detail: null });
+    const status = (germanGpa: string) => evaluateEligibility(p, { ...noProfile, germanGpa }).status;
+    expect(['1.7', '1.8', '1.9', '2.5', '2.6'].map(status))
+      .toEqual(['eligible', 'eligible', 'check', 'check', 'ineligible']);
+  });
+
   it('hides only mismatches when asked', () => {
     expect(countWith({}, { ielts: '6.5', eligibleOnly: true })).toBe(234);
     expect(countWith({}, { eligibleOnly: true })).toBe(283);

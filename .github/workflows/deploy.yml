@@ -30,6 +30,16 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # A failure in any of these three steps stops the release.
+      - name: Check types, including the tests
+        run: npm run typecheck
+
+      - name: Run tests
+        run: npm test
+
+      - name: Check the program data
+        run: npm run check-data
+
       - name: Build production bundle
         env:
           VITE_WEB3FORMS_ACCESS_KEY: ${{ secrets.VITE_WEB3FORMS_ACCESS_KEY }}
