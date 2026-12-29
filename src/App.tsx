@@ -3,6 +3,7 @@ import { Dialogs } from './components/Dialogs';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
+import { SavedDataPanel } from './components/SavedDataPanel';
 import { Toast } from './components/Toast';
 import { DeadlineCalendar } from './features/calendar/DeadlineCalendar';
 import { EmptyState } from './features/explorer/EmptyState';
@@ -49,7 +50,7 @@ export default function App() {
   const columns = useColumns();
   const dialogs = useDialogs();
 
-  const { shortlistIds, shortlistSet, toggleShortlist, compareIds } = shortlist;
+  const { shownCount, shortlistSet, toggleShortlist, compareIds } = shortlist;
   const programs = useMemo(
     () => programsForTab(tab, basePrograms, shortlistSet),
     [tab, shortlistSet]
@@ -63,12 +64,14 @@ export default function App() {
       <Header
         tab={tab}
         onTabChange={setTab}
-        shortlistCount={shortlistIds.length}
+        shortlistCount={shownCount}
         dark={dark}
         onToggleDark={toggleDark}
         onSuggest={() => dialogs.setSuggestTarget(null)}
         onReport={() => dialogs.setShowReportModal(true)}
       />
+
+      <SavedDataPanel backup={backup} />
 
       <main className="mx-auto w-full px-4 py-5 sm:px-6 lg:px-8">
         <Hero tab={tab} programCount={basePrograms.length}>
@@ -110,7 +113,7 @@ export default function App() {
               )}
             </Toolbar>
             <SummaryStrip results={results} />
-            {tab === 'shortlist' && shortlistIds.length > 0 && (
+            {tab === 'shortlist' && shownCount > 0 && (
               <CompareBar
                 compareIds={compareIds}
                 onClear={shortlist.clearCompare}
@@ -120,7 +123,7 @@ export default function App() {
             {viewMode === 'table' && <HiddenColumnsStrip columns={columns} />}
             {results.sorted.length === 0 ? (
               <EmptyState
-                shortlistEmpty={tab === 'shortlist' && shortlistIds.length === 0}
+                shortlistEmpty={tab === 'shortlist' && shownCount === 0}
                 onBrowse={() => setTab('explorer')}
                 onReset={() => {
                   setFilters(DEFAULT_FILTERS);
@@ -142,7 +145,7 @@ export default function App() {
         )}
       </main>
 
-      <Footer programCount={basePrograms.length} />
+      <Footer programCount={basePrograms.length} onClearData={backup.askToClear} />
       <Dialogs {...{ dialogs, programById, shortlist, profile, showToast }} />
       <Toast message={toast} />
     </div>

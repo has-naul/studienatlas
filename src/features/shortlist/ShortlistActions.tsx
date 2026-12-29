@@ -41,7 +41,7 @@ export function ShortlistActions({
       <input
         ref={fileInputRef}
         type="file"
-        accept="application/json"
+        accept=".json,application/json"
         onChange={handleImportBackup}
         className="hidden"
       />

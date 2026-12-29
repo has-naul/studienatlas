@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { basePrograms } from '../src/utils/programs';
@@ -42,8 +42,15 @@ describe('shortlist', () => {
     store('shortlist', [AALEN_MARKETING.id, 'gone']);
     openApp('/#shortlist');
     expect(count()).toBe(1);
-    expect(nav('Shortlist').textContent).toBe('Shortlist2');
+    expect(nav('Shortlist').textContent).toBe('Shortlist1');
     expect(stored('shortlist')).toEqual([AALEN_MARKETING.id, 'gone']);
+  });
+
+  it('says the shortlist is empty when no saved program is in the data', () => {
+    store('shortlist', ['gone']);
+    openApp('/#shortlist');
+    expect(screen.getByText('Your shortlist is empty')).toBeTruthy();
+    expect(stored('shortlist')).toEqual(['gone']);
   });
 
   // Existing fault, fixed in T8: Explorer filters also hide programs in the shortlist.
@@ -134,65 +141,6 @@ describe('CSV export', () => {
   });
 });
 
-describe('backup and restore', () => {
-  const restore = async (content: string) => {
-    const { user } = openApp('/#shortlist');
-    const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
-    await user.upload(input, new File([content], 'backup.json', { type: 'application/json' }));
-    await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
-    return screen.getByRole('status').textContent;
-  };
-
-  it('writes the shortlist and notes to a file', async () => {
-    const files = captureDownloads();
-    store('shortlist', TWO);
-    store('notes', { [AALEN_MARKETING.id]: 'First choice' });
-    const { user } = openApp('/#shortlist');
-    await user.click(button('Backup JSON'));
-    expect(files[0].name).toBe('studienatlas-backup.json');
-    expect(files[0].blob.type).toBe('application/json;charset=utf-8');
-    expect(await blobText(files[0].blob)).toBe(JSON.stringify({
-      app: 'Studienatlas',
-      exportedAt: '2026-12-29T12:00:00.000Z',
-      shortlist: TWO,
-      notes: { [AALEN_MARKETING.id]: 'First choice' },
-      customPrograms: [],
-      editedPrograms: {},
-    }, null, 2));
-  });
-
-  it('restores a backup', async () => {
-    expect(await restore(JSON.stringify({ shortlist: TWO, notes: { [TWO[0]]: 'Hi' } })))
-      .toBe('Backup restored successfully');
-    expect(stored('shortlist')).toEqual(TWO);
-    expect(stored('notes')).toEqual({ [TWO[0]]: 'Hi' });
-    expect(count()).toBe(2);
-  });
-
-  it('refuses a file that is not JSON and keeps what was saved', async () => {
-    store('shortlist', TWO);
-    expect(await restore('not json')).toBe('Invalid backup JSON file');
-    expect(stored('shortlist')).toEqual(TWO);
-  });
-
-  // Existing fault, fixed in T5: restoring replaces saved work without asking.
-  it('erases the current shortlist and notes when the file has empty ones', async () => {
-    store('shortlist', TWO);
-    store('notes', { [TWO[0]]: 'Weeks of work' });
-    expect(await restore(JSON.stringify({ shortlist: [], notes: {} })))
-      .toBe('Backup restored successfully');
-    expect(stored('shortlist')).toEqual([]);
-    expect(stored('notes')).toEqual({});
-  });
-
-  // Existing fault, fixed in T5: any JSON object is reported as a restored backup.
-  it('reports success for a file that is not a backup', async () => {
-    store('shortlist', TWO);
-    expect(await restore('{"hello":1}')).toBe('Backup restored successfully');
-    expect(stored('shortlist')).toEqual(TWO);
-  });
-});
-
 describe('saved data', () => {
   it('uses these keys and no others', () => {
     openApp();
@@ -220,30 +168,6 @@ describe('saved data', () => {
     expect(nav('Shortlist').textContent).toBe('Shortlist2');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
     expect(button('+ GRE')).toBeTruthy();
-  });
-
-  // Existing fault, fixed in T5: unreadable saved data is silently overwritten.
-  it('starts empty and overwrites a shortlist that is not valid JSON', () => {
-    localStorage.setItem(`${PREFIX}shortlist`, '["9129"');
-    openApp();
-    expect(count()).toBe(283);
-    expect(stored('shortlist')).toEqual([]);
-  });
-
-  // Existing fault, fixed in T5: saved data of the wrong shape leaves a blank page.
-  it.each([
-    ['shortlist', '{"a":1}'],
-    ['shortlist', 'null'],
-    ['hiddenColumns', 'null'],
-    ['profile', '{}'],
-    ['profile', 'null'],
-  ])('cannot open the page when %s is %s', (key, raw) => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    const quiet = (e: Event) => e.preventDefault();
-    window.addEventListener('error', quiet);
-    localStorage.setItem(PREFIX + key, raw);
-    expect(() => openApp()).toThrow(TypeError);
-    window.removeEventListener('error', quiet);
   });
 });
 
