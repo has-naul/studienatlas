@@ -7,10 +7,12 @@
 
 import { createHash } from 'node:crypto';
 
-export const RULES = 6;
+export const RULES = 7;
 /** Below this many characters a page is taken as empty (for example built in the browser by a script). */
 export const THIN = 100;
 const MAX_LINE = 400;
+/** So many lines below a label such as "Application deadline" belong to it. */
+const LABEL_REACH = 8;
 /** Lines after these are stored as fingerprints only. */
 const MAX_KEY_LINES = 300;
 /** More other dates than this are only counted and fingerprinted together. */
@@ -309,8 +311,12 @@ function walk(html, strict) {
   }
   closeBoxes(0);
   // A menu that is still open at the end has lost its end tag and may have swallowed content.
-  // Of other menus and footers only what is about deadlines or fees is listed, on one line or two. It is no finding.
-  const isStated = (l, i) => hasFee(l.text) || [l, all[i - 1]].some((x) => x?.unread === l.unread && NEAR.test(x.text));
+  // Of other menus and footers only what is about deadlines or fees is listed, with the lines below it. It is no finding.
+  let stated = -99;
+  const isStated = (l, i) => {
+    if (NEAR.test(l.text)) stated = i;
+    return hasFee(l.text) || (HAS_DATE.test(l.text) && SAME_LINE.test(l.text)) || (i - stated <= LABEL_REACH && all[stated].unread === l.unread);
+  };
   const lines = all.filter((l, i) => !l.unread || l.unread === skip || isStated(l, i));
   const main = lines.filter((l) => l.main && !l.part && !l.unread);
   const size = (list) => list.reduce((sum, l) => sum + (l.button ? 0 : l.text.length), 0);
@@ -353,7 +359,7 @@ const HAS_WORD = new RegExp([
 // For a date outside the main text: words nearby that make it a deadline, and words that do so only in the same line.
 const NEAR = new RegExp(`${HAS_WORD.source}|(?<!\\p{L})applications?(?!\\p{L})|(?<!\\p{L})apply(?! (?:now|online|here)(?! (?:until|by|from|before|between)))|bewerb|admission|zulassung`
   + '|immatrikul|enrol|key dates|important dates|wichtige termine', 'iu');
-const SAME_LINE = /semester|(?:winter|summer|spring|fall|autumn) (?:term|intake)|intake|anmeld|regist(?:er|ration)|applicants?|submit|unterlagen|(?<!\p{L})(?:non-)?eu(?!\p{L})|spätestens|no later than/iu;
+const SAME_LINE = /semester|(?:winter|summer|spring|fall|autumn) (?:term|intake)|intake|anmeld|regist(?:er|ration)|applicants?|submit|documents|portal|clos(?:es?|ing)|open (?:until|till)|geöffnet|schließt|unterlagen|(?<!\p{L})(?:non-)?eu(?!\p{L})|spätestens|no later than/iu;
 const EURO = '(?:€|(?<!\\p{L})eur(?:os?)?(?!\\p{L}))';
 const HAS_EURO = new RegExp(EURO, 'iu');
 // The currency stands in a heading and the amount below it: "Fee (EUR) > Non-EU 1500".
@@ -446,7 +452,7 @@ function markLabels(parts) {
   parts.forEach((part, i) => {
     if (part.table && NEAR.test(part.text)) part.table.near = true;
     if (part.level) { heads.length = part.level; heads[part.level] = NEAR.test(part.text); }
-    part.below = Boolean(part.table?.near) || heads.includes(true) || i - label <= 3;
+    part.below = Boolean(part.table?.near) || heads.includes(true) || i - label <= LABEL_REACH;
     if (NEAR.test(part.text) && !hasDateOrFee(part.text)) label = i;
   });
 }
@@ -477,7 +483,7 @@ function keyLines(parts) {
   const last = new Map(); // the line before, in the same group
   // A short line alone does not say what it is about, so it keeps the line before it.
   const named = (part, before) => (part.length < 40 && before && before.length < 60 ? `${before} > ${part}` : part);
-  for (const { text: part, raw, isFirst, table, group, inText, near, isAside, isListed } of parts) {
+  for (const { text: part, raw, isFirst, table, group, inText, near, below: isBelow, isAside, isListed } of parts) {
     const before = last.get(group);
     if (inText || group !== 'text') last.set(group, part);
     const heading = table?.heading ?? (before && isEuroHeading(before) ? before : undefined);
@@ -492,8 +498,8 @@ function keyLines(parts) {
     else if (group === 'text' ? isKey(part) || (near && isLoose)
       : hasFee(part) || (near && (HAS_DATE.test(part) || isLoose)) 
         || (HAS_WORD.test(part) && (/\d/.test(part) || HAS_MONTH.test(part) || IS_FREE.test(part)))
-        // The amount or period stands alone below its label: "Semesterbeitrag > 312,50".
-        || (before && HAS_WORD.test(before) && part.length < 60 && /\d/.test(part))) {
+        // The amount or period stands alone below its label: "Tuition fees > EU: none > Non-EU: 1,500".
+        || (isBelow && part.length < 60 && /\d/.test(part))) {
       keys.push(named(part, before));
     } else if (raw === part && (HAS_DATE.test(raw) || isLoose || (group !== 'text' && (near || NEAR.test(part) || HAS_MONTH.test(part))))) {
       minor.push(named(raw, before));
@@ -555,13 +561,16 @@ function minus(a, b) {
   return a.filter(([id]) => { const n = count.get(id) ?? 0; count.set(id, n - 1); return n <= 0; });
 }
 
+/** The lines that are most likely about a deadline first, because the issue shows only a few. */
+const likelyFirst = (list) => [...list.filter((l) => NEAR.test(l)), ...list.filter((l) => !NEAR.test(l))];
+
 /** What changed between two lists of minor lines. The same lines in another order count too. */
 export function compareMinor(before, after) {
   const pairs = (list) => list.map((l) => [l, l]);
   const lines = (list) => list.map(([l]) => l);
   const removed = lines(minus(pairs(before), pairs(after)));
   const added = lines(minus(pairs(after), pairs(before)));
-  if (removed.length || added.length) return { removed, added };
+  if (removed.length || added.length) return { removed: likelyFirst(removed), added: likelyFirst(added) };
   const moved = (list, other) => list.filter((l, i) => l !== other[i]);
   return { removed: moved(before, after), added: moved(after, before) };
 }

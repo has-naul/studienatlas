@@ -709,6 +709,13 @@ describe('nothing about a deadline or fee vanishes without a word', () => {
     ['<p>Deadline: <s>15 July</s> 31 July</p>', '<p>Deadline: 15 July <s>31 July</s></p>'],
     ['<table><tr><th>Non-EU deadline</th><td>15.07.</td></tr></table>', '<table><tr><th>Non-EU deadline</th><td>31.05.</td></tr></table>'],
     ['<p>Apply by mid-July</p>', '<p>Apply by mid-May</p>'],
+    ['<div>Application deadline</div><div>Winter semester</div><div>EU</div><div>15 July</div><div>Non-EU</div><div>31 May</div>',
+      '<div>Application deadline</div><div>Winter semester</div><div>EU</div><div>15 July</div><div>Non-EU</div><div>30 April</div>'],
+    ['<h4>Tuition fees</h4><ul><li>EU: none</li><li>Non-EU: 1,500</li></ul>', '<h4>Tuition fees</h4><ul><li>EU: none</li><li>Non-EU: 3,000</li></ul>'],
+    ['<p>Your documents must reach us by 15 July.</p><p>Deadline</p>', '<p>Your documents must reach us by 31 May.</p><p>Deadline</p>'],
+    ['<p>Apply now for October 2027 - closes 15 July</p>', '<p>Apply now for October 2027 - closes 31 May</p>'],
+    ['<h4>Application deadlines</h4><ul><li>Winter: 15 July</li><li>Summer: 15 January</li></ul>', '<h4>Application deadlines</h4><ul><li>Winter: 15 July</li><li>Summer: 30 November</li></ul>'],
+    ['<p><b>Bewerbungsfrist</b><br>Wintersemester:<br>15.07.</p>', '<p><b>Bewerbungsfrist</b><br>Wintersemester:<br>31.05.</p>'],
     ['<p>Tuition is free of charge.</p>', '<p>Tuition is no longer free of charge.</p>'],
   ];
   describe.each(Object.entries(places))('in %s', (place, at) => {
@@ -719,6 +726,10 @@ describe('nothing about a deadline or fee vanishes without a word', () => {
       if (needsIssue) expect(key).toBe(true);
       expect(seen(at(before), at(before))).toEqual({ key: false, minor: [] });
     });
+  });
+
+  it.each(['Your documents must reach us by 15 July.', 'The portal is open until 15 July.'])('is a finding beside the main text: %s', (line) => {
+    expect(seen(side(`<p>${line}</p>`), side(`<p>${line.replace('15 July', '31 May')}</p>`)).key).toBe(true);
   });
 
   it('does not list a view counter', () => {
