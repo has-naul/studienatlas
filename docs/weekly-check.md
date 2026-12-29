@@ -32,8 +32,9 @@ Blocked and unreachable pages that were reviewed stay on the list but do not cau
 - The program page, the portal, and the source of every deadline and fee: 667 addresses on 247 servers in December 2026. A fee without its own `source_url` is not covered unless its page is on this list for another reason.
 - Two things are compared:
   - **The main text.** Scripts, menus, header, footer, buttons, cookie boxes and news boxes are left out. Side boxes count. Inside the main part, a box with a name like `nav-content` is left out only if its content looks like a menu too.
-  - **Lines about deadlines and fees, wherever they stand on the page.** A fee always counts. A date counts when a word such as "deadline", "apply" or "Bewerbung" is in the same line, up to three lines away, in the same table or in a heading above. So a deadline in a news box, a button, the page header or beside the main part is compared too. Only the menus (`<nav>`) and the footer (`<footer>`) of the site itself are never read.
-- These parts are taken out before comparing, because they change by themselves: "last updated" dates, today's date in a line of its own, countdowns ("Closes in 9 days") and view counters. If such a part is mixed with a deadline in one line, it stays, so it can cause a false alarm but not hide a change.
+  - **Lines about deadlines and fees, wherever they stand on the page.** A fee always counts. A date counts when a word such as "deadline", "apply" or "Bewerbung" is in the same line, up to three lines away, in the same table, or in a heading or label above. So a deadline in a news box, a button, the page header or beside the main part is compared too. Only the menus (`<nav>`) and the footer (`<footer>`) of the site itself are never read.
+- **Other dates**, such as news, "last updated", today's date and countdowns, change by themselves. They never open an issue. A change there is listed at the end of the issue and of the printed log, under "Dates that changed but are probably no deadline", for one week. So a deadline that the rules take for something else can still be found there.
+- A date below a deadline heading counts as a deadline, even if it is written like "Updated: 31 May".
 - Session ids and tracking values in a redirect are ignored, so the same redirect is reported once.
 - An amount without a currency is recognised when the heading of its table names the euro, as in "Fee (EUR)".
 - On pages with more than 300 lines about dates and fees, changes after line 300 are counted but not shown.
@@ -46,11 +47,12 @@ Blocked and unreachable pages that were reviewed stay on the list but do not cau
 A quiet week is not proof that nothing changed. The dates in our data still need their regular check. The check does not see:
 
 - a deadline or fee in the site's own menu or footer
-- a date outside the main text with no deadline word near it, for example a box that only says "Winter: 15 July"
+- a date outside the main text with no deadline word near it, for example a box that only says "Until 15 July". It is listed among the other dates, but opens no issue
 - a change without a date or fee outside the main text, for example a news box that now says "Applications are closed"
 - text that a script puts on the page, or that stands only in a picture, a frame, `<noscript>` or a form field
 - what changed inside a PDF, and anything on pages listed as not checked
 - a new period that is written like a countdown, for example "The portal closes in 14 days"
+- anything the rules do not recognise as a day, such as "the third Friday in May"; in the main text it is still listed under "Other text"
 - a redirect where only the part after "?" changed. The text of the new page is still compared
 
 It can also report too much: news about other deadlines, a counter whose number stands in a line of its own, or a line that mixes a deadline with today's date.

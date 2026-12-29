@@ -74,7 +74,7 @@ const SECTIONS = [
 ];
 
 export function renderIssue(report) {
-  const { findings, counts, unchecked = [] } = report;
+  const { findings, counts, unchecked = [], minor = [] } = report;
   const urgent = findings.filter((f) => f.kind === 'gone' || f.kind === 'home' || (f.kind === 'changed' && f.rank === 1)).length;
   const title = `Weekly page check ${plain(report.checked_on)}: ${findings.length} to review, ${urgent} important`;
   const facts = [
@@ -119,6 +119,18 @@ export function renderIssue(report) {
       shownLines += 1;
     }
     if (shownLines < lines.length) body += `\n\n${lines.length - shownLines} more are in \`report.json\`.`;
+  }
+  if (minor.length) {
+    let text = `\n\n## Dates that changed but are probably no deadline (${minor.length})\n\nSuch as printed dates, news and countdowns. They never open an issue by themselves and show for one week.\n`;
+    let shownPages = 0;
+    for (const m of minor) {
+      const next = [`\n- ${link(m.url)}`, ...m.removed.slice(0, 3).map((l) => `  - Before: ${quote(l, 160)}`), ...m.added.slice(0, 3).map((l) => `  - Now: ${quote(l, 160)}`)].join('\n');
+      if (body.length + text.length + next.length > MAX_BODY - 200) break;
+      text += next;
+      shownPages += 1;
+    }
+    if (shownPages < minor.length) text += `\n\n${minor.length - shownPages} more pages are in \`report.json\`.`;
+    if (body.length + text.length <= MAX_BODY) body += text;
   }
   return { title, body, needed: findings.some((f) => f.news), fresh: findings.filter((f) => f.fresh).length };
 }

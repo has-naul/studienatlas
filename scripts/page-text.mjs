@@ -7,7 +7,7 @@
 
 import { createHash } from 'node:crypto';
 
-export const RULES = 3;
+export const RULES = 4;
 /** Below this many characters a page is taken as empty (for example built in the browser by a script). */
 export const THIN = 100;
 const MAX_LINE = 400;
@@ -119,6 +119,9 @@ function readTag(html, at) {
   return { attrs, end: html.length };
 }
 
+/** What names the lines below it, with its level. */
+const HEADS = { h1: 1, h2: 2, h3: 3, h4: 4, h5: 5, h6: 6, summary: 7, caption: 7, dt: 8 };
+
 /**
  * All lines of the page in their order. `inText` marks the main text; lines with the same `group` stand together.
  * With `strict` off, everything is main text.
@@ -134,7 +137,7 @@ function walk(html, strict) {
   let inHeading = false;
   let skip = null; // { tag, depth } of the menu or footer that is not read
   let part = null; // the same for an element that is left out of the main text
-  let level = 0; // of the open heading, 1 to 6
+  let level = 0; // of the open heading, see HEADS
   let buttons = 0;
   let region = null; // the same for <main> or a side box, whose text always counts
   let articles = 0;
@@ -216,7 +219,7 @@ function walk(html, strict) {
       }
       if (tag === 'a') inLink = false;
       if (tag === 'table') tables.pop();
-      if (/^h[1-6]$/.test(tag)) level = 0;
+      if (HEADS[tag]) level = 0;
       if (tag === 'button' && buttons) buttons -= 1;
       if (part) {
         if (tag === part.tag && --part.depth === 0) part = null;
@@ -266,7 +269,7 @@ function walk(html, strict) {
     }
     if (tag === 'a') inLink = attrs.href !== undefined;
     if (tag === 'table') tables.push({});
-    if (/^h[1-6]$/.test(tag)) level = Number(tag[1]);
+    if (HEADS[tag]) level = HEADS[tag];
     if (tag === 'button' && strict) buttons += 1;
     if (part) {
       if (tag === part.tag) part.depth += 1;
@@ -325,10 +328,12 @@ function walk(html, strict) {
 
 const MONTH = '(?:jan(?:uar|uary)?|jän(?:ner)?|feb(?:ruar|ruary)?|m[aä]r(?:ch|z)?|apr(?:il)?|ma[iy]|june?|juni|july?|juli'
   + '|aug(?:ust)?|sept?(?:ember)?|o[ck]t(?:ober)?|nov(?:ember)?|de[cz](?:ember)?)';
-const DATE = `(?:\\d{4}-\\d{2}-\\d{2}|\\d{1,2}\\. ?\\d{1,2}\\.(?: ?\\d{2,4})?|\\d{1,2}/\\d{1,2}/\\d{2,4}`
+const DATE = `(?:\\d{4}-\\d{2}-\\d{2}|\\d{1,2}-\\d{1,2}-\\d{4}|(?:mid|early|late|end of|beginning of|mitte|anfang|ende)[ -]${MONTH}(?!\\p{L})(?: ?\\d{4})?|\\d{1,2}\\. ?\\d{1,2}\\.(?: ?\\d{2,4})?|\\d{1,2}/\\d{1,2}/\\d{2,4}`
   + `|\\d{1,2}(?:st|nd|rd|th)?\\.? ?(?:of )?${MONTH}(?!\\p{L})(?:[.,]? ?\\d{4})?`
   + `|(?<!\\p{L})${MONTH}\\.? \\d{1,4}(?:st|nd|rd|th)?(?!\\p{L})(?:, ?\\d{4})?)`;
 const HAS_DATE = new RegExp(DATE, 'iu');
+/** Looks like a day without being sure: "15.07", "15/07", a day or a month alone in its line. */
+const LOOSE = new RegExp(`(?<![\\d.,/])\\d{1,2}[./]\\d{1,2}(?![\\d./,]|\\.\\d)|^(?:\\d{1,2}(?:st|nd|rd|th|\\.)?|${MONTH}\\.?)$`, 'iu');
 const HAS_FEE = /(?:€|(?<!\p{L})eur(?:os?)?) ?\d|\d(?:[.,]?-{1,2})? ?(?:€|eur(?:os?)?(?!\p{L}))/iu;
 const HAS_WORD = new RegExp([
   'frist', 'bewerbungs(?:zeitraum|schluss|ende|phase|start)', 'einschreib', 'deadline', 'closing date', 'cut-?off date',
@@ -336,16 +341,19 @@ const HAS_WORD = new RegExp([
   'semester (?:fee|contribution)', 'tuition', '(?<!\\p{L})fees?(?!\\p{L})', 'kostenlos', 'free of charge',
 ].join('|'), 'iu');
 // For a date outside the main text: words nearby that make it a deadline, and words that do so only in the same line.
-const NEAR = new RegExp(`${HAS_WORD.source}|(?<!\\p{L})applications?(?!\\p{L})|(?<!\\p{L})apply(?! (?:now|online|here))|bewerb|admission|zulassung`
+const NEAR = new RegExp(`${HAS_WORD.source}|(?<!\\p{L})applications?(?!\\p{L})|(?<!\\p{L})apply(?! (?:now|online|here)(?! (?:until|by|from|before|between)))|bewerb|admission|zulassung`
   + '|immatrikul|enrol|key dates|important dates|wichtige termine', 'iu');
-const SAME_LINE = /semester|(?:winter|summer|spring|fall|autumn) (?:term|intake)|intake|anmeld|regist(?:er|ration)/iu;
+const SAME_LINE = /semester|(?:winter|summer|spring|fall|autumn) (?:term|intake)|intake|anmeld|regist(?:er|ration)|applicants?|submit|unterlagen|(?<!\p{L})(?:non-)?eu(?!\p{L})|spätestens|no later than/iu;
 const EURO = '(?:€|(?<!\\p{L})eur(?:os?)?(?!\\p{L}))';
 const HAS_EURO = new RegExp(EURO, 'iu');
 // The currency stands in a heading and the amount below it: "Fee (EUR) > Non-EU 1500".
+// The currency stands in the line, away from the amount: "Tuition fee (EUR): 1,500".
+const HAS_FEE_BESIDE = new RegExp(`${EURO}[)\\]]?[^\\d]{0,60}\\d`, 'iu');
 const HAS_FEE_BELOW = new RegExp(`${EURO}[^>]{0,150} > .{0,500}\\d`, 'iu');
 const EURO_HEADING = new RegExp(`[(\\[/] ?${EURO}|(?<!\\p{L})in ${EURO}`, 'iu');
 const isEuroHeading = (line) => HAS_EURO.test(line) && (!/\d/.test(line) || EURO_HEADING.test(line));
-export const hasDateOrFee = (line) => HAS_DATE.test(line) || HAS_FEE.test(line) || HAS_FEE_BELOW.test(line);
+export const hasDateOrFee = (line) => HAS_DATE.test(line) || HAS_FEE.test(line) || HAS_FEE_BESIDE.test(line) || HAS_FEE_BELOW.test(line);
+const hasFee = (line) => HAS_FEE.test(line) || HAS_FEE_BESIDE.test(line) || HAS_FEE_BELOW.test(line);
 const isKey = (line) => hasDateOrFee(line) || HAS_WORD.test(line);
 
 // ---------- Parts that change by themselves ----------
@@ -353,17 +361,17 @@ const isKey = (line) => hasDateOrFee(line) || HAS_WORD.test(line);
 const TIME = '(?:(?:,? ?(?:um |at |- ?)?|T)\\d{1,2}[:.]\\d{2}(?::\\d{2})?(?: ?(?:uhr|am|pm)(?!\\p{L}))?)?';
 /** "Last updated on ...": group 1 is a phrase that is clear anywhere, group 2 one that must begin its sentence. */
 const STAMP = new RegExp('(?<!\\p{L})(?:'
-  + '(last (?:updated?|modified|changed?|edited|revised)|page updated|zuletzt (?:geändert|aktualisiert|bearbeitet)'
-  + '|letzte (?:änderung|aktualisierung|bearbeitung))'
-  + '|(stand|updated|aktualisiert|(?:zuletzt )?abgerufen|(?:last )?accessed|retrieved|today(?: is|:)|heute(?: ist|:)|gedruckt|printed))'
-  + ` ?:? ?(?:(?:by|von) [^.:;\\d]{1,60}? (?=on |am ))?(?:(?:am|on|vom|der|the) )?(?:\\p{L}{2,10},? )?${DATE}${TIME}`, 'giu');
-const UNIT = '(?:days?|hours?|minutes?|tagen?|stunden?|minuten?)(?!\\p{L})';
+  + '(last (?:updated?|modified|modification|changed?|edited|revised)|page (?:updated|generated)|zuletzt (?:geändert|aktualisiert|bearbeitet)'
+  + '|letzte (?:änderung|aktualisierung|bearbeitung)|druckdatum)'
+  + '|(stand|as of|datum|updated|aktualisiert|(?:zuletzt )?abgerufen|(?:last )?accessed|retrieved|today(?: is|:)|heute(?: ist|:)|gedruckt|printed))'
+  + ` ?(?:am|on)?:? ?(?:(?:by|von) [^.:;\\d]{1,60}? (?=on |am ))?(?:(?:am|on|vom|der|the) )?(?:\\p{L}{2,10},? )?(?:${DATE}|\\d{1,2}\\.\\d{1,2}\\.\\d{2})${TIME}`, 'giu');
+const UNIT = '(?:months?|weeks?|days?|hours?|minutes?|monaten?|wochen?|tagen?|stunden?|minuten?)(?!\\p{L})';
 const SPAN = `(?<![\\d.,])\\d{1,4} ${UNIT}(?:,? (?:and |und )?\\d{1,4} ${UNIT}){0,3}`;
 const COUNT = '(?<![\\d.,])\\d{1,9}(?:[.,]\\d{3}){0,3}(?![.,]?\\d)';
 const VIEWS = '(?:page ?views?|views?|visits|visitors?|seitenaufrufe|aufrufe|besucher(?:innen)?)';
 const COUNTER = new RegExp([
   `${SPAN} (?:left|remaining|to go|until|till|bis|ago)(?!\\p{L})`,
-  `(?<!\\p{L})(?:noch|vor) ${SPAN}`,
+  `(?<!\\p{L})(?:noch|vor) ${SPAN}(?! nach)`,
   `(?<!\\p{L})(?:closes?|closing|ends?|ending|starts?|opens?|expires?|endet|schließt|beginnt|startet|öffnet) in ${SPAN}`,
   `${COUNT} ${VIEWS}(?!\\p{L})`,
   `(?<!\\p{L})${VIEWS} ?:? ?${COUNT}`,
@@ -373,13 +381,13 @@ const COUNTER = new RegExp([
 const COPYRIGHT = /(?:©|copyright) ?(?:\d{4}(?: ?- ?\d{4})?)?/giu;
 const ALL_DATES = new RegExp(DATE, 'giu');
 
-/** Takes out dates of the last update, countdowns and view counters. In doubt a part stays: noise is better than a miss. */
-function steady(line) {
+/** `isBelow`: the line stands below a deadline heading. Takes out dates of the last update, countdowns and view counters. In doubt a part stays: noise is better than a miss. */
+function steady(line, isBelow) {
   const short = line.replace(STAMP, (all, clear, unclear, at) => {
     // What the sentence says before it, without a date that is already complete: "Deadline updated: 31 May" stays.
     const before = line.slice(Math.max(0, at - 300), at).replace(ALL_DATES, '|').split(/[|.!?]/).at(-1);
     const isStart = !/[\p{L}\d]/u.test(before.split(/[,;:(·•-]/).at(-1));
-    return NEAR.test(before) || NEAR.test(all) || (unclear && !isStart) ? all : '';
+    return NEAR.test(before) || NEAR.test(all) || (unclear && (!isStart || isBelow)) ? all : '';
   }).replace(COPYRIGHT, '');
   // A counter must not take a year or an amount with it.
   if (HAS_FEE.test(short)) return short;
@@ -388,17 +396,18 @@ function steady(line) {
   return dates(bare) === dates(short) ? bare : short;
 }
 
-const MONTHS = ['jan', 'feb|fev', 'm[aä]r', 'apr', 'ma[iy]', 'jun', 'jul', 'aug', 'sep', 'o[ck]t', 'nov', 'de[cz]'];
+const MONTHS = ['jan|jän', 'feb', 'm[aä]r', 'apr', 'ma[iy]', 'jun', 'jul', 'aug', 'sep', 'o[ck]t', 'nov', 'de[cz]'];
 
 /** Matches a line that is only the date of `today` (or a day before or after, for other time zones), with a time or not. */
 function currentDate(today) {
   const dates = [-1, 0, 1].flatMap((step) => {
     const [y, m, d] = new Date(Date.parse(today) + step * 86_400_000).toISOString().slice(0, 10).split('-').map(Number);
     const name = `(?:${MONTHS[m - 1]})\\p{L}*`;
-    return [`${y}-0?${m}-0?${d}`, `0?${d}\\. ?0?${m}\\. ?${y}`, `0?${d}/0?${m}/${y}`, `0?${m}/0?${d}/${y}`,
-      `0?${d}(?:st|nd|rd|th|\\.)? (?:of )?${name}[.,]* ${y}`, `${name}\\.? 0?${d}(?:st|nd|rd|th)?,? ${y}`];
+    const year = `(?:${y}|${y % 100})`;
+    return [`${y}-0?${m}-0?${d}`, `0?${d}\\. ?0?${m}\\. ?${year}`, `0?${d}[/-]0?${m}[/-]${year}`, `0?${m}/0?${d}/${year}`,
+      `0?${d}(?:st|nd|rd|th|\\.)? (?:of )?${name}(?:[.,]* ${y})?`, `${name}\\.? 0?${d}(?:st|nd|rd|th)?(?:,? ${y})?`];
   });
-  return new RegExp(`^(?:\\p{L}{2,10}[.,]* )?(?:${dates.join('|')})${TIME}$`, 'iu');
+  return new RegExp(`^(?:(?:mon|tue|wed|thu|fri|sat|sun|mo|di|mi|do|fr|sa|so)(?:\\p{L}*(?:day|tag|woch))?[.,]* )?(?:${dates.join('|')})${TIME}$`, 'iu');
 }
 
 /** Short stand-in for a line. The first digit is its rank: 1 with a date or fee, 2 without. */
@@ -414,64 +423,74 @@ function cut(line) {
   });
 }
 
-/**
- * Marks the dates outside the main text that belong to a deadline: a word in the line itself, up to three lines away in
- * the same part, in the same table, or in a heading above. A label just before the part counts too.
- */
-function markDeadlines(parts) {
-  const groups = new Map();
+/** Marks what stands below a heading, or just below a label, about deadlines: "Bewerbungsfrist > Winter > ...". */
+function markLabels(parts) {
+  const heads = [];
+  let label = -99;
   parts.forEach((part, i) => {
     if (part.table && NEAR.test(part.text)) part.table.near = true;
-    if (!groups.has(part.group)) groups.set(part.group, { list: [], heads: [] });
-    const { list, heads } = groups.get(part.group);
-    const before = parts[i - 1];
-    if (before && before.group !== part.group && before.text.length < 60 && !hasDateOrFee(before.text)) list.push(before);
     if (part.level) { heads.length = part.level; heads[part.level] = NEAR.test(part.text); }
-    part.near = heads.includes(true);
-    list.push(part);
+    part.below = Boolean(part.table?.near) || heads.includes(true) || i - label <= 3;
+    if (NEAR.test(part.text) && !hasDateOrFee(part.text)) label = i;
   });
-  for (const [group, { list }] of groups) {
-    if (group === 'text') continue;
+}
+
+/** Marks the dates that belong to a deadline: below a label, a word in the line itself, or up to three lines away in the same part. */
+function markDeadlines(parts) {
+  const groups = new Map();
+  for (const part of parts) {
+    if (!groups.has(part.group)) groups.set(part.group, []);
+    groups.get(part.group).push(part);
+  }
+  for (const list of groups.values()) {
     const words = list.map((part) => NEAR.test(part.text));
     list.forEach((part, i) => {
-      if (part.group !== group) return;
-      part.near ||= Boolean(part.table?.near) || SAME_LINE.test(part.text) || words.slice(Math.max(0, i - 3), i + 4).includes(true);
+      part.near = part.below || SAME_LINE.test(part.text) || words.slice(Math.max(0, i - 3), i + 4).includes(true);
     });
   }
 }
 
-/** The lines with dates, fees or deadline words. Outside the main text only fees, and dates that belong to a deadline. */
+/**
+ * The lines with dates, fees or deadline words. Outside the main text only fees, and dates that belong to a deadline.
+ * `minor` gets every other line that may hold a date, so that a change there is never dropped without a word.
+ */
 function keyLines(parts) {
   markDeadlines(parts);
   const keys = [];
+  const minor = [];
   const last = new Map(); // the line before, in the same group
-  for (const { text: part, table, group, inText, near } of parts) {
+  for (const { text: part, raw, table, group, inText, near, isAside } of parts) {
     const before = last.get(group);
     if (inText || group !== 'text') last.set(group, part);
     const heading = table?.heading ?? (before && isEuroHeading(before) ? before : undefined);
     if (table && isEuroHeading(part)) table.heading ??= part;
-    if (heading && /\d/.test(part) && !hasDateOrFee(part)) keys.push(`${heading.length <= 150 ? heading : '(EUR)'} > ${part}`);
-    else if (group === 'text' ? isKey(part) : HAS_FEE.test(part) || HAS_FEE_BELOW.test(part) || (near && HAS_DATE.test(part))) {
+    const isLoose = LOOSE.test(part);
+    if (isAside) minor.push(raw);
+    else if (heading && /\d/.test(part) && !hasDateOrFee(part)) keys.push(`${heading.length <= 150 ? heading : '(EUR)'} > ${part}`);
+    else if (group === 'text' ? isKey(part) || (near && isLoose) : hasFee(part) || (near && (HAS_DATE.test(part) || isLoose))) {
       keys.push(part.length < 40 && before && before.length < 60 ? `${before} > ${part}` : part);
-    }
+    } else if (HAS_DATE.test(raw) || isLoose) minor.push(raw);
   }
-  return keys;
+  return { keys, minor };
 }
 
 /**
- * The comparable content of an HTML page: a hash of the main text and the key lines, and the key lines. A short line keeps the line before it ("Application deadline > 15 July"), or nobody could tell what it is about.
+ * The comparable content of an HTML page: a hash of the main text and the key lines, the key lines, and the minor lines.
+ * A short line keeps the line before it ("Application deadline > 15 July"), or nobody could tell what it is about.
  */
 export function readHtml(html, today) {
   let page = walk(html, true);
   const isToday = today ? currentDate(today) : null;
   const clean = (list) => {
-    const texts = list.map((l) => tidy(steady(tidy(entities(l.text)))));
-    const isLabel = (text = '') => NEAR.test(text) && !hasDateOrFee(text);
-    return list.map((l, i) => ({ ...l, text: texts[i] })).filter(({ text: value }, i) => /[\p{L}\p{N}]/u.test(value)
-      // The current date, printed alone. Below "Deadline" it is a deadline.
-      && !(isToday?.test(value) && !isLabel(texts[i - 1])));
+    const marked = list.map((l) => ({ ...l, raw: tidy(entities(l.text)) }));
+    markLabels(marked.map((l) => Object.assign(l, { text: l.raw })));
+    return marked.map((l) => {
+      const text = tidy(steady(l.raw, l.below));
+      // Nothing is left, or it is the current date, printed by itself. Below a deadline heading it is a deadline.
+      return { ...l, text, isAside: !/[\p{L}\p{N}]/u.test(text) || (!l.below && Boolean(isToday?.test(text))) };
+    }).filter((l) => /[\p{L}\p{N}]/u.test(l.raw));
   };
-  const join = (list) => list.filter((l) => l.inText).map((l) => l.text).join('\n');
+  const join = (list) => list.filter((l) => l.inText && !l.isAside).map((l) => l.text).join('\n');
   let lines = clean(page.lines);
   let chars = join(lines).length;
   if (chars < THIN) {
@@ -484,7 +503,7 @@ export function readHtml(html, today) {
       chars = join(lines).length;
     }
   }
-  const keys = keyLines(lines.flatMap((l) => cut(l.text).map((text) => ({ ...l, text }))));
+  const { keys, minor } = keyLines(lines.flatMap((l) => cut(l.text).map((text) => ({ ...l, text, raw: l.text === l.raw ? text : l.raw }))));
   const text = join(lines);
   const more = keys.slice(MAX_KEY_LINES).map(fingerprint);
   return {
@@ -492,7 +511,10 @@ export function readHtml(html, today) {
     heading: page.heading,
     refresh: page.refresh,
     text,
-    content: { kind: 'html', hash: sha256([text, ...keys].join('\n')), chars, lines: keys.slice(0, MAX_KEY_LINES), ...(more.length && { more }) },
+    content: {
+      kind: 'html', hash: sha256([text, ...keys].join('\n')), chars, lines: keys.slice(0, MAX_KEY_LINES),
+      ...(more.length && { more }), minor: minor.slice(0, MAX_KEY_LINES).map((l) => l.slice(0, MAX_LINE)),
+    },
   };
 }
 

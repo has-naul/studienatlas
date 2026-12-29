@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Situation } from '../../rules/deadlines';
 import { germanMoment } from '../../rules/germanTime';
-import { dateText, feeWarning, groupName, NEEDS_CHECKING, summaryLine, termText } from '../../rules/text';
+import { dateText, feeWarning, groupName, NEEDS_CHECKING, passedText, summaryLine, termText } from '../../rules/text';
 import type { Program } from '../../types';
 import { roundText } from '../../utils/export';
 import { creditsText, formatEuro, gradeText, intakeSeason, known, shortDegree } from '../../utils/programs';
@@ -14,7 +14,7 @@ function Line({ label, children }: { label: string; children: ReactNode }) {
 function PrintedProgram({ program: p, note }: { program: Program; note?: string }) {
   const { amount, confidence } = p.contribution;
   const contribution = formatEuro(amount) + (amount !== null && confidence === 'not_confirmed' ? ' (not confirmed)' : '');
-  const rounds = [...p.deadlines, ...p.extraDeadlines];
+  const rounds = [...[...p.deadlines, ...p.extraDeadlines].map(roundText), ...p.passedDeadlines.map(passedText)];
   return (
     <li className="print-break-inside-avoid border-t border-black py-2">
       <p className="text-sm font-bold">{p.name}{p.verify_with_university && ' (check with the university for updates)'}</p>
@@ -27,7 +27,7 @@ function PrintedProgram({ program: p, note }: { program: Program; note?: string 
         <div>
           <strong>All dates:</strong>
           <ul className="ml-4 list-disc">
-            {rounds.map((round, i) => <li key={i}>{roundText(round)}</li>)}
+            {rounds.map((round, i) => <li key={i}>{round}</li>)}
           </ul>
         </div>
       )}

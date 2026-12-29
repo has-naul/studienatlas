@@ -368,6 +368,13 @@ describe('parts that change every week', () => {
     ['updated days ago', (n) => `Last updated ${n + 2} days ago`],
     ['the current date', (n) => `Monday, ${4 + 7 * n} January 2027`],
     ['the current date in German', (n) => `Montag, ${String(4 + 7 * n).padStart(2, '0')}.01.2027, 10:0${n} Uhr`],
+    ['weeks left', (n) => `Applications close in ${6 - n} weeks`],
+    ['weeks ago', (n) => `Posted ${2 + n} weeks ago`],
+    ['page generated', (n) => `Page generated on ${4 + 7 * n} January 2027`],
+    ['changed on, in German', (n) => `Letzte Änderung am: ${4 + 7 * n}.01.2027`],
+    ['as of', (n) => `As of: ${4 + 7 * n} January 2027`],
+    ['a short year', (n) => `${4 + 7 * n}.01.27`],
+    ['no year', (n) => `Monday, ${4 + 7 * n} January`],
     ['the date with a label', (n) => `Today: January ${4 + 7 * n}, 2027`],
   ];
 
@@ -396,6 +403,43 @@ describe('parts that change every week', () => {
   ])('does not take "%s" for noise', (from, to) => {
     const of = (line: string) => readHtml(main(`<p>${line}</p>`), '2027-01-04').content;
     expect(of(from).hash).not.toBe(of(to).hash);
+  });
+
+  it.each([
+    ['below a heading', (d: string) => `<h2>Application deadline</h2><p>Updated: ${d}</p>`],
+    ['below a German heading', (d: string) => `<h2>Bewerbungsfristen</h2><dl><dt>Wintersemester</dt><dd>Aktualisiert: ${d}</dd></dl>`],
+    ['in a table', (d: string) => `<table><tr><th>Bewerbungsfrist</th></tr><tr><td>Stand ${d}</td></tr></table>`],
+    ['far below a heading', (d: string) => `<h2>Deadlines</h2><p>EU</p><p>15 July</p><p>a</p><p>b</p><p>c</p><p>Others</p><p>${d}</p>`],
+  ])('keeps a deadline that looks like a printed date, %s', (_, body) => {
+    const of = (d: string) => readHtml(main(body(d)), '2027-05-31').content;
+    expect(compare(of('31 May 2027'), of('15 April 2027')).rank).toBe(1);
+    expect(compare(readHtml(main(body('31 May 2027')), '2027-05-24').content, of('31 May 2027')).rank).toBe(3);
+  });
+
+  it.each([
+    ['15.07', '31.05'], ['15/07', '31/05'], ['15-07-2027', '31-05-2027'], ['mid-July', 'end of May'], ['Mitte Juli', 'Ende Mai'],
+    ['</p><p>15</p><p>July', '</p><p>31</p><p>May'],
+  ])('sees the change from "%s" to "%s" beside the main text', (from, to) => {
+    const of = (d: string) => readHtml(`<div class="news"><p>Application deadline: ${d}</p></div>${main('')}`).content;
+    expect(compare(of(from), of(to)).rank).toBeLessThan(3);
+  });
+
+  it('lists other changed dates apart, without an issue', async () => {
+    let n = 0;
+    const own = createServer((req, res) => html(res, `${main('')}<div class="news"><p>Talk until ${4 + n} May</p></div>`));
+    const url = await listen(own);
+    try {
+      const run = (old: unknown, today: string) => checkAll([program(1, '', { url })], old, { reviewed: true, today, delay: 0, retryWait: 0 });
+      const { snapshot } = await run(null, TODAY[0]);
+      n = 1;
+      const { report } = await run(snapshot, TODAY[1]);
+      expect(report.findings).toEqual([]);
+      expect(report.minor).toMatchObject([{ removed: ['Talk until 4 May'], added: ['Talk until 5 May'] }]);
+      const issue = renderIssue(report);
+      expect(issue.needed).toBe(false);
+      expect(issue.body).toContain('Dates that changed but are probably no deadline (1)');
+      expect(issue.body).toContain('Talk until 5 May');
+    } finally { own.closeAllConnections(); own.close(); }
   });
 
   it('does not lose a deadline that is today', () => {

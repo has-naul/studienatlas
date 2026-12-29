@@ -368,8 +368,8 @@ export function updateEntry(old, result, { reviewed, today }) {
     delete entry.state; delete entry.ack;
   }
 
-  const { content } = result;
-  if (!content || result.move === 'home' || content.kind === 'large') return entry;
+  if (!result.content || result.move === 'home' || result.content.kind === 'large') return entry;
+  const { minor: _, ...content } = result.content;
   if (!entry.base) entry.base = content;
   else if (content.hash === entry.base.hash || (isThin(content) && isThin(entry.base) && compare(entry.base, content).rank === 3)) { delete entry.seen; delete entry.since; }
   else {
@@ -449,12 +449,20 @@ export async function checkAll(programs, previous, { reviewed, today, maxMinutes
   const snapshot = { version: 1, rules: RULES, checked_on: today, pages: {} };
   const findings = [];
   const unchecked = [];
+  const minor = [];
   for (const page of pages) {
     const stored = previous?.pages[page.url] ?? null;
     const result = results.get(page.url);
     // Texts read with older rules cannot be compared. page-issue.mjs keeps the open list as a comment.
     const old = stored && newRules ? { ...stored, base: undefined, seen: undefined, since: undefined } : stored;
     const entry = updateEntry(old, result, { reviewed, today });
+    // Dates that are probably no deadline are compared with the last run only, and never cause an issue.
+    const now = result.content?.minor;
+    if (now && old?.minor && !newRules) {
+      const [removed, added] = [old.minor.filter((l) => !now.includes(l)), now.filter((l) => !old.minor.includes(l))];
+      if (removed.length || added.length) minor.push({ url: page.url, programs: page.programs, removed, added });
+    }
+    if (now) entry.minor = now;
     snapshot.pages[page.url] = entry;
     findings.push(...findingsOf(page, entry, old, reviewed));
     const reason = whyUnchecked(result, entry);
@@ -464,7 +472,7 @@ export async function checkAll(programs, previous, { reviewed, today, maxMinutes
   return {
     snapshot,
     report: {
-      checked_on: today, compared_with: previous?.checked_on ?? null, new_rules: newRules, findings, unchecked,
+      checked_on: today, compared_with: previous?.checked_on ?? null, new_rules: newRules, findings, unchecked, minor,
       counts: {
         pages: pages.length, ok: count('ok'), gone: count('gone'), blocked: count('blocked'),
         unreachable: count('unreachable'), skipped: count('skipped'), postponed: count('postponed'),

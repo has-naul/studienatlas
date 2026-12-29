@@ -1,3 +1,4 @@
+import { passedText } from '../src/rules/text';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SUBMISSION_CONFIG } from '../src/config/submission';
@@ -154,7 +155,7 @@ describe('CSV', () => {
       const lines = await exported(files);
       programs.forEach((p, i) => {
         const line = lines[i];
-        expect(line['All Deadlines']).toBe(p.deadlines.map(roundText).join(' | '));
+        expect(line['All Deadlines']).toBe([...p.deadlines.map(roundText), ...p.passedDeadlines.map(passedText)].join(' | '));
         expect(line['Deadlines for Some Applicants'].split(' | ').filter(Boolean)).toHaveLength(p.extraDeadlines.length);
         expect(line['Deadline Time (Germany)']).toBe(p.next.deadline?.closesTime ?? '');
         expect(line['Applications Open']).toBe(p.next.deadline?.opensOn ?? '');
@@ -188,7 +189,7 @@ describe('forms', () => {
     vi.stubGlobal('fetch', fetch);
     return { fetch, body: (call = 0) => JSON.parse(fetch.mock.calls[call][1].body as string) };
   }
-  const accepted = async () => ({ ok: true, json: async () => ({ success: true }) });
+  const accepted = async () => ({ ok: true, json: async () => ({ success: true, ok: true, next: '/thanks' }) });
 
   async function report() {
     const { user } = openApp(`/?program=${AALEN_MARKETING.id}`);
@@ -246,6 +247,16 @@ describe('forms', () => {
     await user.click(within(form).getByRole('button', { name: 'Send report' }));
     expect(await screen.findByText('Report received!')).toBeTruthy();
   });
+
+  it.each([['a web page', () => { throw new SyntaxError(); }], ['errors', () => ({ errors: [{ message: 'x' }] })], ['nothing', () => ({})]])(
+    'does not take %s from Formspree for a confirmation', async (_, json) => {
+      Object.assign(SUBMISSION_CONFIG, { web3formsKey: '', formspreeEndpoint: 'https://formspree.test/f/x' });
+      fakeFetch(async () => ({ ok: true, json: async () => json() }));
+      const { user, form } = await report();
+      await user.click(within(form).getByRole('button', { name: 'Send report' }));
+      expect((await screen.findByRole('alert')).textContent).toContain('Sending failed');
+    }
+  );
 
   it('does not pretend to send when nothing is set up', async () => {
     Object.assign(SUBMISSION_CONFIG, { web3formsKey: '', formspreeEndpoint: '', ownerEmail: '' });
