@@ -46,6 +46,7 @@ Blocked and unreachable pages that were reviewed stay on the list but do not cau
 
 A quiet week is not proof that nothing changed. The dates in our data still need their regular check. The check does not see:
 
+- a date or "costs" line in the site's own menu or footer that names no application, deadline or fee
 - a date outside the main text with no deadline word near it, for example a box that only says "Until 15 July". It is listed among the other dates, but opens no issue
 - a change without a date or fee outside the main text, for example a news box that now says "Applications are closed"
 - text that a script puts on the page, or that stands only in a picture, a frame, `<noscript>` or a form field
