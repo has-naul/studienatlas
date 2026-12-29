@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkAll, collectPages, moveKind, readRetryAfter, readRobots, updateEntry } from '../scripts/check-pages.mjs';
 import { forLog, plain, publish, quote, renderIssue } from '../scripts/page-issue.mjs';
-import { compare, decode, readHtml } from '../scripts/page-text.mjs';
+import { compare, compareMinor, decode, readHtml } from '../scripts/page-text.mjs';
 
 // A made-up university on 127.0.0.1. `week` decides what its pages say.
 let week = 1;
@@ -636,5 +636,53 @@ describe('the issue', () => {
     const { body } = renderIssue(report(many));
     expect(body.length).toBeLessThan(62_000);
     expect(body).toContain('more findings do not fit here');
+  });
+});
+
+describe('nothing about a deadline or fee vanishes without a word', () => {
+  const words = 'The programme teaches methods of computer science in lectures and projects. '.repeat(6);
+  const side = (html: string) => `<main><h1>Master</h1><p>${words}</p></main><div class="facts">${html}</div>`;
+  const main = (html: string) => `<main><h1>Master</h1><p>${words}</p>${html}</main>`;
+  const events = Array.from({ length: 320 }, (_, i) => `<p>Talk ${i}: ${(i % 28) + 1} March 2027</p>`).join('');
+  const long = 'This sentence about the building and its rooms goes on '.repeat(8);
+
+  /** Both ways a change can be reported. */
+  const seen = (before: string, after: string) => {
+    const [a, b] = [before, after].map((html) => readHtml(html, '2027-01-04').content);
+    const list = compareMinor(a.minor, b.minor);
+    return { key: a.hash !== b.hash, minor: [...list.removed, ...list.added] };
+  };
+
+  it.each([
+    ['a fee without a currency', side('<p>Tuition fee: 1,500 per semester</p>'), '1,500', '3,000'],
+    ['a currency in brackets', side('<p>Tuition fee per semester: 1,500 (EUR)</p>'), '1,500', '3,000'],
+    ['15-Jul-2027', side('<p>Application deadline: 15-Jul-2027</p>'), '15-Jul', '31-May'],
+    ['a raised "th"', side('<p>Application deadline: 15 <sup>th</sup> July</p>'), '15 <sup>th</sup> July', '31 <sup>st</sup> May'],
+    ['July, 15', side('<p>Application deadline: July, 15</p>'), 'July', 'May'],
+    ['a period', side('<p>Bewerbungsschluss: 6 Wochen vor Semesterbeginn</p>'), '6', '8'],
+    ['a fee beside the word visitors', main('<p>Tuition fee (EUR) for visitors: 150</p>'), '150', '300'],
+    ['Einsendeschluss', side('<p>Einsendeschluss: 15 July 2027</p>'), '15 July', '31 May'],
+    ['Due date', side('<p>Due date for documents: 15 July 2027</p>'), '15 July', '31 May'],
+    ['Anmeldeschluss with an update word', main('<p>Anmeldeschluss (aktualisiert: 15. Juli 2027)</p>'), '15. Juli', '31. Mai'],
+    ['a deadline after 320 events', side(`${events}<p>Einsendeschluss: 15 July 2027</p>`), '15 July', '31 May'],
+    ['text after an empty comment', `${main('<!--><p>Deadline: 15 July 2027</p><!-- x -->')}`, '15 July', '31 May'],
+  ])('is a finding: %s', (_, html, old, now) => {
+    expect(seen(html, html.replace(old, now)).key).toBe(true);
+    expect(seen(html, html)).toEqual({ key: false, minor: [] });
+  });
+
+  it.each([
+    ['a period like a countdown', main('<p>Bewerbungsfrist: 3 Monate bis Semesterbeginn</p>'), '3 Monate', '5 Monate'],
+    ['a date late in a long line', main(`<p>${long}Page updated: 15 July 2027</p>`), '15 July', '31 May'],
+    ['a repeated date', side('<p>Round 1</p><p>Until 15 July</p><p>Round 2</p><p>Until 15 July.</p><p>Round 3</p><p>Until 1 June</p>'), '15 July.', '1 June'],
+    ['swapped dates', side('<p>Group A</p><p>Until 15 July</p><p>Group B</p><p>Until 1 June</p>'), '15 July</p><p>Group B</p><p>Until 1 June', '1 June</p><p>Group B</p><p>Until 15 July'],
+    ['the footer of a section', `<section><p>${words}</p><footer>Application deadline: 15 July 2027</footer></section>`, '15 July', '31 May'],
+    ['a menu, label and date apart', `<nav><p>Application deadline</p><p>15 July 2027</p></nav>${main('')}`, '15 July', '31 May'],
+    ['the last of 2,100 dates', side(`${events.repeat(7)}<p>Until 15 July</p>`), '15 July', '1 June'],
+  ])('is at least listed: %s', (_, html, old, now) => {
+    const { key, minor } = seen(html, html.replace(old, now));
+    expect(key || minor.length > 0).toBe(true);
+    if (!key) expect(new Set(minor).size).toBeGreaterThan(1);
+    expect(seen(html, html)).toEqual({ key: false, minor: [] });
   });
 });

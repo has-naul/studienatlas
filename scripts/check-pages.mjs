@@ -10,7 +10,7 @@
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { RULES, THIN, compare, decode, readHtml, sha256 } from './page-text.mjs';
+import { RULES, THIN, compare, compareMinor, decode, readHtml, sha256 } from './page-text.mjs';
 
 const BOT = 'StudienatlasPageCheck';
 const HEADERS = {
@@ -459,7 +459,7 @@ export async function checkAll(programs, previous, { reviewed, today, maxMinutes
     // Dates that are probably no deadline are compared with the last run only, and never cause an issue.
     const now = result.content?.minor;
     if (now && old?.minor && !newRules) {
-      const [removed, added] = [old.minor.filter((l) => !now.includes(l)), now.filter((l) => !old.minor.includes(l))];
+      const { removed, added } = compareMinor(old.minor, now);
       if (removed.length || added.length) minor.push({ url: page.url, programs: page.programs, removed, added });
     }
     if (now) entry.minor = now;

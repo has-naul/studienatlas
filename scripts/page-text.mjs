@@ -7,12 +7,14 @@
 
 import { createHash } from 'node:crypto';
 
-export const RULES = 4;
+export const RULES = 5;
 /** Below this many characters a page is taken as empty (for example built in the browser by a script). */
 export const THIN = 100;
 const MAX_LINE = 400;
 /** Lines after these are stored as fingerprints only. */
 const MAX_KEY_LINES = 300;
+/** More other dates than this are only counted and fingerprinted together. */
+const MAX_MINOR_LINES = 2000;
 
 export const sha256 = (data) => createHash('sha256').update(data).digest('hex');
 
@@ -190,6 +192,9 @@ function walk(html, strict) {
     const lt = html.indexOf('<', i);
     if (lt < 0) { text(html.slice(i)); break; }
     text(html.slice(i, lt));
+    const empty = /<!--(?:-?>)/y; // "<!-->" is a whole comment
+    empty.lastIndex = lt;
+    if (empty.test(html)) { i = empty.lastIndex; continue; }
     if (html.startsWith('<!--', lt)) {
       const end = html.indexOf('-->', lt + 4);
       if (end < 0) break;
@@ -302,7 +307,9 @@ function walk(html, strict) {
   }
   closeBoxes(0);
   // A menu that is still open at the end has lost its end tag and may have swallowed content.
-  const lines = all.filter((l) => !l.unread || l.unread === skip);
+  // In other menus and footers only a deadline or fee with its number is listed, on one line or two. It is no finding.
+  const isStated = (l, i) => /\d/.test(l.text) && [l, all[i - 1]].some((x) => x?.unread === l.unread && HAS_WORD.test(x.text));
+  const lines = all.filter((l, i) => !l.unread || l.unread === skip || isStated(l, i));
   const main = lines.filter((l) => l.main && !l.part && !l.unread);
   const size = (list) => list.reduce((sum, l) => sum + (l.button ? 0 : l.text.length), 0);
   // A box that holds the main text is kept, whatever its name is. Outer boxes were closed after the inner ones.
@@ -316,7 +323,7 @@ function walk(html, strict) {
   return {
     lines: lines.map(({ text: value, table, button, level: heads, ...l }) => {
       const group = l.unread ?? l.part ?? l.box?.gone ?? (l.main || !enough ? 'text' : 'rest');
-      return { text: value, table, level: heads, group, inText: group === 'text' && !button };
+      return { text: value, table, level: heads, group, isListed: Boolean(l.unread) && l.unread !== skip, inText: group === 'text' && !button };
     }),
     title: tidy(entities(title)),
     heading: tidy(entities(heading.slice(0, 300))),
@@ -329,14 +336,15 @@ function walk(html, strict) {
 const MONTH = '(?:jan(?:uar|uary)?|jän(?:ner)?|feb(?:ruar|ruary)?|m[aä]r(?:ch|z)?|apr(?:il)?|ma[iy]|june?|juni|july?|juli'
   + '|aug(?:ust)?|sept?(?:ember)?|o[ck]t(?:ober)?|nov(?:ember)?|de[cz](?:ember)?)';
 const DATE = `(?:\\d{4}-\\d{2}-\\d{2}|\\d{1,2}-\\d{1,2}-\\d{4}|(?:mid|early|late|end of|beginning of|mitte|anfang|ende)[ -]${MONTH}(?!\\p{L})(?: ?\\d{4})?|\\d{1,2}\\. ?\\d{1,2}\\.(?: ?\\d{2,4})?|\\d{1,2}/\\d{1,2}/\\d{2,4}`
-  + `|\\d{1,2}(?:st|nd|rd|th)?\\.? ?(?:of )?${MONTH}(?!\\p{L})(?:[.,]? ?\\d{4})?`
-  + `|(?<!\\p{L})${MONTH}\\.? \\d{1,4}(?:st|nd|rd|th)?(?!\\p{L})(?:, ?\\d{4})?)`;
+  + `|\\d{1,2}(?: ?(?:st|nd|rd|th))?\\.?[ -]?(?:of )?${MONTH}(?!\\p{L})(?:[.,]?[ -]?\\d{4})?`
+  + `|(?<!\\p{L})${MONTH}[.,]? \\d{1,4}(?: ?(?:st|nd|rd|th))?(?!\\p{L})(?:, ?\\d{4})?)`;
 const HAS_DATE = new RegExp(DATE, 'iu');
+const HAS_MONTH = new RegExp(`(?<!\\p{L})${MONTH}(?!\\p{L})`, 'iu');
 /** Looks like a day without being sure: "15.07", "15/07", a day or a month alone in its line. */
 const LOOSE = new RegExp(`(?<![\\d.,/])\\d{1,2}[./]\\d{1,2}(?![\\d./,]|\\.\\d)|^(?:\\d{1,2}(?:st|nd|rd|th|\\.)?|${MONTH}\\.?)$`, 'iu');
 const HAS_FEE = /(?:€|(?<!\p{L})eur(?:os?)?) ?\d|\d(?:[.,]?-{1,2})? ?(?:€|eur(?:os?)?(?!\p{L}))/iu;
 const HAS_WORD = new RegExp([
-  'frist', 'bewerbungs(?:zeitraum|schluss|ende|phase|start)', 'einschreib', 'deadline', 'closing date', 'cut-?off date',
+  'frist', '(?:anmelde|einsende|annahme|melde)schluss', 'due date', 'registration (?:closes|ends|period)', 'bewerbungs(?:zeitraum|schluss|ende|phase|start)', 'einschreib', 'deadline', 'closing date', 'cut-?off date',
   'application (?:period|window|phase|dates?)', 'apply (?:by|until|from|between)', 'gebühr', 'semesterbeitrag',
   'semester (?:fee|contribution)', 'tuition', '(?<!\\p{L})fees?(?!\\p{L})', 'kostenlos', 'free of charge',
 ].join('|'), 'iu');
@@ -391,7 +399,7 @@ function steady(line, isBelow) {
     return NEAR.test(before) || NEAR.test(all) || (unclear && (!isStart || isBelow || isAboutDeadline)) ? all : '';
   }).replace(COPYRIGHT, '');
   // A counter must not take a year or an amount with it.
-  if (HAS_FEE.test(short)) return short;
+  if (hasFee(short)) return short;
   const dates = (text) => (text.match(ALL_DATES) ?? []).join('|');
   const bare = short.replace(COUNTER, '');
   return dates(bare) === dates(short) ? bare : short;
@@ -460,19 +468,26 @@ function keyLines(parts) {
   const keys = [];
   const minor = [];
   const last = new Map(); // the line before, in the same group
-  for (const { text: part, raw, table, group, inText, near, isAside } of parts) {
+  // A short line alone does not say what it is about, so it keeps the line before it.
+  const named = (part, before) => (part.length < 40 && before && before.length < 60 ? `${before} > ${part}` : part);
+  for (const { text: part, raw, isFirst, table, group, inText, near, isAside, isListed } of parts) {
     const before = last.get(group);
     if (inText || group !== 'text') last.set(group, part);
     const heading = table?.heading ?? (before && isEuroHeading(before) ? before : undefined);
     if (table && isEuroHeading(part)) table.heading ??= part;
     const isLoose = LOOSE.test(part);
-    // Something was taken out of this line. If that held a date, a change of it still has to show somewhere.
-    if (!isAside && raw !== part && HAS_DATE.test(raw)) minor.push(raw);
-    if (isAside) minor.push(raw);
+    if (isListed) { if (isFirst) minor.push(...cut(raw)); continue; }
+    // Something was taken out of this line. If that held a date or a number about a deadline, a change of it still
+    // has to show somewhere.
+    if (raw !== part && isFirst && (isAside || HAS_DATE.test(raw) || (/\d/.test(raw) && NEAR.test(raw)))) minor.push(...cut(raw));
+    if (isAside) { if (raw === part) minor.push(named(raw, before)); }
     else if (heading && /\d/.test(part) && !hasDateOrFee(part)) keys.push(`${heading.length <= 150 ? heading : '(EUR)'} > ${part}`);
-    else if (group === 'text' ? isKey(part) || (near && isLoose) : hasFee(part) || (near && (HAS_DATE.test(part) || isLoose))) {
-      keys.push(part.length < 40 && before && before.length < 60 ? `${before} > ${part}` : part);
-    } else if (raw === part && (HAS_DATE.test(raw) || isLoose)) minor.push(raw);
+    else if (group === 'text' ? isKey(part) || (near && isLoose)
+      : hasFee(part) || (near && (HAS_DATE.test(part) || isLoose)) || (HAS_WORD.test(part) && /\d/.test(part))) {
+      keys.push(named(part, before));
+    } else if (raw === part && (HAS_DATE.test(raw) || isLoose || (group !== 'text' && /\d/.test(part) && (near || HAS_MONTH.test(part))))) {
+      minor.push(named(raw, before));
+    }
   }
   return { keys, minor };
 }
@@ -506,8 +521,10 @@ export function readHtml(html, today) {
       chars = join(lines).length;
     }
   }
-  const { keys, minor } = keyLines(lines.flatMap((l) => cut(l.text).map((text) => ({ ...l, text, raw: l.text === l.raw ? text : l.raw }))));
+  const { keys, minor } = keyLines(lines.flatMap((l) => cut(l.text).map((text, i) => ({ ...l, text, raw: l.text === l.raw ? text : l.raw, isFirst: i === 0 }))));
   const text = join(lines);
+  const rest = minor.splice(MAX_MINOR_LINES);
+  if (rest.length) minor.push(`${rest.length} more lines, not shown here. Fingerprint ${sha256(rest.join('\n')).slice(0, 12)}`);
   const more = keys.slice(MAX_KEY_LINES).map(fingerprint);
   return {
     title: page.title,
@@ -516,9 +533,27 @@ export function readHtml(html, today) {
     text,
     content: {
       kind: 'html', hash: sha256([text, ...keys].join('\n')), chars, lines: keys.slice(0, MAX_KEY_LINES),
-      ...(more.length && { more }), minor: minor.slice(0, MAX_KEY_LINES).map((l) => l.slice(0, MAX_LINE)),
+      ...(more.length && { more }), minor,
     },
   };
+}
+
+/** The entries of `a` that `b` does not have, or has fewer times. An entry is [id, text]. */
+function minus(a, b) {
+  const count = new Map();
+  for (const [id] of b) count.set(id, (count.get(id) ?? 0) + 1);
+  return a.filter(([id]) => { const n = count.get(id) ?? 0; count.set(id, n - 1); return n <= 0; });
+}
+
+/** What changed between two lists of minor lines. The same lines in another order count too. */
+export function compareMinor(before, after) {
+  const pairs = (list) => list.map((l) => [l, l]);
+  const lines = (list) => list.map(([l]) => l);
+  const removed = lines(minus(pairs(before), pairs(after)));
+  const added = lines(minus(pairs(after), pairs(before)));
+  if (removed.length || added.length) return { removed, added };
+  const moved = (list, other) => list.filter((l, i) => l !== other[i]);
+  return { removed: moved(before, after), added: moved(after, before) };
 }
 
 /**
@@ -527,11 +562,6 @@ export function readHtml(html, today) {
  */
 export function compare(before, after) {
   const all = (c) => [...c.lines.map((l) => [fingerprint(l), l]), ...(c.more ?? []).map((id) => [id])];
-  const minus = (a, b) => {
-    const count = new Map();
-    for (const [id] of b) count.set(id, (count.get(id) ?? 0) + 1);
-    return a.filter(([id]) => { const n = count.get(id) ?? 0; count.set(id, n - 1); return n <= 0; });
-  };
   const gone = minus(all(before), all(after));
   const come = minus(all(after), all(before));
   const changed = [...gone, ...come];

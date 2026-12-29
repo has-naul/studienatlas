@@ -126,7 +126,7 @@ export function renderIssue(report) {
     for (const m of minor) {
       const next = [`\n- ${link(m.url)}`, 
         ...[['Before', m.removed], ['Now', m.added]].flatMap(([label, list]) => [
-          ...list.slice(0, MAX_LINES).map((l) => `  - ${label}: ${quote(l, 160)}`),
+          ...list.slice(0, MAX_LINES).map((l) => `  - ${label}: ${quote(l)}`),
           ...(list.length > MAX_LINES ? [`  - ${label}: and ${list.length - MAX_LINES} more lines`] : []),
         ])].join('\n');
       if (body.length + text.length + next.length > MAX_BODY - 200) break;
