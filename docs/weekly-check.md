@@ -55,7 +55,7 @@ A quiet week is not proof that nothing changed. The dates in our data still need
 - anything the rules do not recognise as a day, such as "the third Friday in May"; in the main text it is still listed under "Other text"
 - a redirect where only the part after "?" changed. The text of the new page is still compared
 
-It can also report too much: news about other deadlines, a counter whose number stands in a line of its own, or a line that mixes a deadline with today's date.
+It can also report too much: a line such as "Bewerbungsfristen (Stand: 4 January)", a date without a label on the day it comes true, news about other deadlines, a counter whose number stands in a line of its own, or a line that mixes a deadline with today's date.
 
 ## Start and test
 

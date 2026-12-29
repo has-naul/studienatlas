@@ -442,6 +442,18 @@ describe('parts that change every week', () => {
     } finally { own.closeAllConnections(); own.close(); }
   });
 
+  it.each([
+    'Bewerbungsfrist verlängert! Aktualisiert: ',
+    'The application period for winter is open as of ',
+    'Tuition fees of 1,500 € apply as of ',
+    'Last updated: ',
+  ])('never drops a changed date without a word: "%s"', (line) => {
+    const of = (d: string) => readHtml(main(`<p>${line}${d}</p>`), '2027-01-04').content;
+    const [a, b] = [of('31 May 2027'), of('15 June 2027')];
+    expect([...a.lines, ...a.minor].join()).toContain('31 May 2027');
+    expect([...b.lines, ...b.minor].join()).toContain('15 June 2027');
+  });
+
   it('does not lose a deadline that is today', () => {
     expect(readHtml(main('<h3>Deadline</h3><p>4 January 2027</p>'), '2027-01-04').content.lines).toContain('Deadline > 4 January 2027');
   });

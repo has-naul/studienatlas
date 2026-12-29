@@ -124,13 +124,18 @@ export function renderIssue(report) {
     let text = `\n\n## Dates that changed but are probably no deadline (${minor.length})\n\nSuch as printed dates, news and countdowns. They never open an issue by themselves and show for one week.\n`;
     let shownPages = 0;
     for (const m of minor) {
-      const next = [`\n- ${link(m.url)}`, ...m.removed.slice(0, 3).map((l) => `  - Before: ${quote(l, 160)}`), ...m.added.slice(0, 3).map((l) => `  - Now: ${quote(l, 160)}`)].join('\n');
+      const next = [`\n- ${link(m.url)}`, 
+        ...[['Before', m.removed], ['Now', m.added]].flatMap(([label, list]) => [
+          ...list.slice(0, MAX_LINES).map((l) => `  - ${label}: ${quote(l, 160)}`),
+          ...(list.length > MAX_LINES ? [`  - ${label}: and ${list.length - MAX_LINES} more lines`] : []),
+        ])].join('\n');
       if (body.length + text.length + next.length > MAX_BODY - 200) break;
       text += next;
       shownPages += 1;
     }
     if (shownPages < minor.length) text += `\n\n${minor.length - shownPages} more pages are in \`report.json\`.`;
     if (body.length + text.length <= MAX_BODY) body += text;
+    else body += `\n\n${minor.length} pages with other changed dates do not fit here. They are in \`report.json\`.`;
   }
   return { title, body, needed: findings.some((f) => f.news), fresh: findings.filter((f) => f.fresh).length };
 }
@@ -194,6 +199,8 @@ async function main() {
     console.log(forLog(`DRY RUN: nothing is sent. Without an open issue, one would ${needed ? '' : 'not '}be created.\n\n# ${title}\n\n${body}`));
     return;
   }
+  // The full text also goes to the log, because a week without an issue can still have changed dates to look at.
+  console.log(forLog(renderIssue(report).body));
   console.log(await publish(connect(), report));
 }
 

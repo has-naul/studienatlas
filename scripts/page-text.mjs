@@ -383,11 +383,12 @@ const ALL_DATES = new RegExp(DATE, 'giu');
 
 /** `isBelow`: the line stands below a deadline heading. Takes out dates of the last update, countdowns and view counters. In doubt a part stays: noise is better than a miss. */
 function steady(line, isBelow) {
+  const isAboutDeadline = NEAR.test(line) || HAS_FEE.test(line);
   const short = line.replace(STAMP, (all, clear, unclear, at) => {
     // What the sentence says before it, without a date that is already complete: "Deadline updated: 31 May" stays.
     const before = line.slice(Math.max(0, at - 300), at).replace(ALL_DATES, '|').split(/[|.!?]/).at(-1);
     const isStart = !/[\p{L}\d]/u.test(before.split(/[,;:(·•-]/).at(-1));
-    return NEAR.test(before) || NEAR.test(all) || (unclear && (!isStart || isBelow)) ? all : '';
+    return NEAR.test(before) || NEAR.test(all) || (unclear && (!isStart || isBelow || isAboutDeadline)) ? all : '';
   }).replace(COPYRIGHT, '');
   // A counter must not take a year or an amount with it.
   if (HAS_FEE.test(short)) return short;
@@ -465,11 +466,13 @@ function keyLines(parts) {
     const heading = table?.heading ?? (before && isEuroHeading(before) ? before : undefined);
     if (table && isEuroHeading(part)) table.heading ??= part;
     const isLoose = LOOSE.test(part);
+    // Something was taken out of this line. If that held a date, a change of it still has to show somewhere.
+    if (!isAside && raw !== part && HAS_DATE.test(raw)) minor.push(raw);
     if (isAside) minor.push(raw);
     else if (heading && /\d/.test(part) && !hasDateOrFee(part)) keys.push(`${heading.length <= 150 ? heading : '(EUR)'} > ${part}`);
     else if (group === 'text' ? isKey(part) || (near && isLoose) : hasFee(part) || (near && (HAS_DATE.test(part) || isLoose))) {
       keys.push(part.length < 40 && before && before.length < 60 ? `${before} > ${part}` : part);
-    } else if (HAS_DATE.test(raw) || isLoose) minor.push(raw);
+    } else if (raw === part && (HAS_DATE.test(raw) || isLoose)) minor.push(raw);
   }
   return { keys, minor };
 }
