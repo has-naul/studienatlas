@@ -1,0 +1,152 @@
+import type { EligibilityResult, FilterState, Program, SortKey, StudentProfile } from '../../types';
+import { applicationDeadlines, deadlineFilterStatus } from './deadlines';
+import { feeBands, tuitionBands } from './fees';
+import { intakeSeason, matchesIntake, normalizeSearch, parseRankNumber } from './format';
+import { evaluateEligibility, hasActiveProfile } from './matching';
+
+export function filterPrograms(
+  programs: Program[],
+  filters: FilterState,
+  profile: StudentProfile
+): Program[] {
+  const terms = normalizeSearch(filters.query.trim()).split(/\s+/).filter(Boolean);
+
+  const routes = new Set(filters.route);
+  const cities = new Set(filters.city);
+  const tuition = new Set(filters.tuition);
+  const fees = new Set(filters.fee);
+  const matchesTuition = (amount: number | null | undefined) => {
+    if (amount == null || amount < 0) return false;
+    const band = tuitionBands.find((option) => amount <= option.upper);
+    return band != null && tuition.has(band.value);
+  };
+  const matchesFee = (amount: number | null | undefined) => {
+    if (amount == null || amount < 0) return false;
+    const band = feeBands.find((option) => amount <= option.upper);
+    return band != null && fees.has(band.value);
+  };
+
+  return programs.filter((p) => {
+    if (filters.intake.length > 0 && !filters.intake.some((term) => matchesIntake(p, term))) return false;
+
+    if (terms.length > 0) {
+      const hay = normalizeSearch(
+        [
+          p.name,
+          p.track,
+          p.university,
+          p.city,
+          p.degree,
+          p.portal_name,
+          p.application_route,
+          p.exam_interview_detail,
+        ]
+          .filter(Boolean)
+          .join(' ')
+      );
+      if (!terms.every((t) => hay.includes(t))) return false;
+    }
+
+    if (routes.size > 0 && !routes.has(p.application_route)) return false;
+    if (filters.restricted.length > 0 && !filters.restricted.includes(p.restricted)) return false;
+    if (filters.vpd.length > 0 && !filters.vpd.includes(p.vpd_required)) return false;
+    if (filters.exam.length > 0 && !filters.exam.includes(p.exam_interview)) return false;
+    if (cities.size > 0 && !cities.has(p.city)) return false;
+    if (filters.gre.length > 0 && !filters.gre.includes(p.gre)) return false;
+
+    if (deadlineFilterStatus(p, filters, profile) === 'exclude') return false;
+
+    if (tuition.size > 0 && !matchesTuition(p.tuition) && !matchesTuition(p.tuition_min_annual)) {
+      return false;
+    }
+
+    if (fees.size > 0 && !matchesFee(p.fee)) {
+      return false;
+    }
+
+    if (filters.ielts.length > 0 && !filters.ielts.some((option) =>
+      p.ielts == null ? option === 'na' : option !== 'na' && p.ielts <= Number(option)
+    )) return false;
+
+    if (profile.eligibleOnly && hasActiveProfile(profile)) {
+      const res = evaluateEligibility(p, profile);
+      if (res.status === 'ineligible') return false;
+    }
+
+    return true;
+  });
+}
+
+const greRank: Record<string, number> = {
+  'Not required': 0,
+  Conditional: 1,
+  Required: 2,
+};
+
+const eligRank: Record<EligibilityResult['status'], number> = {
+  eligible: 0,
+  check: 1,
+  neutral: 2,
+  ineligible: 3,
+};
+
+export function sortPrograms(
+  programs: Program[],
+  sortKey: SortKey,
+  direction: 1 | -1,
+  profile: StudentProfile
+): Program[] {
+  const getVal = (p: Program): string | number | null => {
+    switch (sortKey) {
+      case 'university':
+        return p.university;
+      case 'name':
+        return p.name;
+      case 'intake':
+        return intakeSeason(p);
+      case 'deadline':
+        return applicationDeadlines(p)[0]?.date ?? null;
+      case 'route':
+        return p.application_route;
+      case 'vpd':
+        return p.vpd_required;
+      case 'restricted':
+        return p.restricted;
+      case 'ielts':
+        return p.ielts;
+      case 'gre':
+        return greRank[p.gre] ?? 9;
+      case 'gpa':
+        return p.min_gpa != null ? p.min_gpa : p.gpa_type === 'No fixed min' ? 4.5 : 5.0;
+      case 'exam':
+        return p.exam_interview;
+      case 'tuition':
+        return p.tuition;
+      case 'fee':
+        return p.fee;
+      case 'qs':
+        return parseRankNumber(p.qs_rank);
+      case 'the':
+        return parseRankNumber(p.the_rank);
+      case 'eligibility':
+        return eligRank[evaluateEligibility(p, profile).status];
+    }
+  };
+
+  return [...programs].sort((a, b) => {
+    const va = getVal(a);
+    const vb = getVal(b);
+    if (va == null || vb == null) {
+      return Number(va == null) - Number(vb == null);
+    }
+    const diff =
+      typeof va === 'string' && typeof vb === 'string'
+        ? va.localeCompare(vb)
+        : Number(va) - Number(vb);
+    return (
+      direction * diff ||
+      a.university.localeCompare(b.university) ||
+      a.name.localeCompare(b.name)
+    );
+  });
+}

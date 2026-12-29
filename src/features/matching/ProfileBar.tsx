@@ -1,6 +1,6 @@
 import { CheckCircle2, SlidersHorizontal, X } from 'lucide-react';
-import type { StudentProfile } from '../types';
-import { hasActiveProfile } from '../utils/programs';
+import type { StudentProfile } from '../../types';
+import { hasActiveProfile } from '../../utils/programs';
 
 interface ProfileBarProps {
   profile: StudentProfile;

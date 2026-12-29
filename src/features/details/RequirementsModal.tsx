@@ -1,8 +1,8 @@
-import { ProgramName } from './ProgramName';
+import { ProgramName } from '../../components/ProgramName';
 import { Bookmark, ExternalLink, GraduationCap, X } from 'lucide-react';
 import { useEffect } from 'react';
-import type { Program } from '../types';
-import { formatDate, formatEuro, intakeSeason, shortDegree } from '../utils/programs';
+import type { Program } from '../../types';
+import { formatDate, formatEuro, intakeSeason, shortDegree } from '../../utils/programs';
 
 interface RequirementsModalProps {
   program: Program | null;

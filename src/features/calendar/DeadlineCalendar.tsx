@@ -1,8 +1,8 @@
-import { ProgramName } from './ProgramName';
+import { ProgramName } from '../../components/ProgramName';
 import { Bookmark, ExternalLink } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import type { ApplicationDeadline, Program } from '../types';
-import { applicationDeadlines, daysUntil, deadlineLabel, formatEuro, shortDegree } from '../utils/programs';
+import type { ApplicationDeadline, Program } from '../../types';
+import { applicationDeadlines, daysUntil, deadlineLabel, formatEuro, shortDegree } from '../../utils/programs';
 
 interface DeadlineCalendarProps {
   programs: Program[];

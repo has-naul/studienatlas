@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
-import type { FilterState } from '../types';
-import { feeBands, tuitionBands } from '../utils/programs';
+import type { FilterState } from '../../types';
+import { feeBands, tuitionBands } from '../../utils/programs';
 import { MultiSelectFilter } from './MultiSelectFilter';
 
 const routes = [

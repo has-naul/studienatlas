@@ -1,14 +1,16 @@
-import { ProgramName } from './ProgramName';
+import { ProgramName } from '../../components/ProgramName';
 import { Bookmark, ExternalLink } from 'lucide-react';
-import type { Program, StudentProfile } from '../types';
+import { DeadlineText } from '../deadlines/DeadlineText';
+import { CardTuition } from '../fees/Tuition';
+import { CardMatchBadge } from '../matching/MatchBadge';
+import type { Program, StudentProfile } from '../../types';
 import {
   evaluateEligibility,
-  formatProgramDeadline,
   formatEuro,
   hasActiveProfile,
   intakeSeason,
   shortDegree,
-} from '../utils/programs';
+} from '../../utils/programs';
 
 interface ProgramCardsProps {
   programs: Program[];
@@ -55,19 +57,7 @@ export function ProgramCards({
                     {p.university} · {p.city}
                   </p>
                 </div>
-                {elig && (
-                  <span
-                    className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold ${
-                      elig.status === 'eligible'
-                        ? 'bg-[#E9F7EF] text-[#157347] dark:bg-[#12352A] dark:text-[#6EE7B7]'
-                        : elig.status === 'check'
-                          ? 'bg-[#FEF3E2] text-[#9A4D09] dark:bg-[#3B2B14] dark:text-[#FCD34D]'
-                          : 'bg-[#FDECEC] text-[#B42318] dark:bg-[#3A1919] dark:text-[#FCA5A5]'
-                    }`}
-                  >
-                    {elig.status === 'eligible' ? 'Matches profile' : elig.status === 'check' ? 'Check' : 'Mismatch'}
-                  </span>
-                )}
+                {elig && <CardMatchBadge result={elig} />}
               </div>
 
               <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11.5px] font-semibold">
@@ -94,7 +84,7 @@ export function ProgramCards({
               <dl className="mt-3.5 grid grid-cols-3 gap-2.5 border-y border-[#E2E7F0] py-3 text-xs tabular-nums dark:border-[#263549]">
                 <div>
                   <dt className="text-[#526075] dark:text-[#96A5BA]">Deadline</dt>
-                  <dd className="mt-0.5 font-semibold">{deadlineNeedsConfirmation ? 'Check intake deadline' : formatProgramDeadline(p)}</dd>
+                  <dd className="mt-0.5 font-semibold"><DeadlineText program={p} needsConfirmation={deadlineNeedsConfirmation} /></dd>
                 </div>
                 <div>
                   <dt className="text-[#526075] dark:text-[#96A5BA]">Intake</dt>
@@ -103,16 +93,7 @@ export function ProgramCards({
                 <div>
                   <dt className="text-[#526075] dark:text-[#96A5BA]">Tuition / Fees</dt>
                   <dd className="mt-0.5 font-semibold">
-                    {p.tuition_semester == null
-                      ? 'Check fees'
-                      : p.tuition_semester === 0
-                        ? 'Free (€0)'
-                        : `${formatEuro(p.tuition_semester)}/sem`}
-                    {p.tuition_label && (
-                      <span className="block text-[10.5px] font-medium text-[#9A4D09] dark:text-[#FDE047]">
-                        {p.tuition_label}
-                      </span>
-                    )}
+                    <CardTuition program={p} />
                   </dd>
                 </div>
                 <div>

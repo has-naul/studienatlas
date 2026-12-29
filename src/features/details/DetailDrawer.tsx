@@ -1,15 +1,17 @@
-import { ProgramName } from './ProgramName';
+import { ProgramName } from '../../components/ProgramName';
 import { Bookmark, ExternalLink, Mail, Pencil, X } from 'lucide-react';
 import { useEffect } from 'react';
-import type { Program, StudentProfile } from '../types';
+import { DeadlineSchedule, DeadlineText } from '../deadlines/DeadlineText';
+import { DetailsTuition } from '../fees/Tuition';
+import { MatchNotice } from '../matching/MatchBadge';
+import type { Program, StudentProfile } from '../../types';
 import {
   evaluateEligibility,
-  formatProgramDeadline,
   formatEuro,
   hasActiveProfile,
   intakeSeason,
   shortDegree,
-} from '../utils/programs';
+} from '../../utils/programs';
 
 interface DetailDrawerProps {
   program: Program | null;
@@ -141,46 +143,17 @@ export function DetailDrawer({
           </button>
         </div>
 
-        {elig && elig.status !== 'neutral' && (
-          <div
-            className={`mt-4 rounded-xl border px-4 py-3 text-xs ${
-              elig.status === 'eligible'
-                ? 'border-[#B6E3C8] bg-[#E9F7EF] text-[#157347] dark:border-[#1E5643] dark:bg-[#12352A] dark:text-[#6EE7B7]'
-                : elig.status === 'check'
-                  ? 'border-[#F7D7A8] bg-[#FEF3E2] text-[#9A4D09] dark:border-[#5D431E] dark:bg-[#3B2B14] dark:text-[#FCD34D]'
-                  : 'border-[#F5C2C2] bg-[#FDECEC] text-[#B42318] dark:border-[#5C2525] dark:bg-[#3A1919] dark:text-[#FCA5A5]'
-            }`}
-          >
-            <p className="font-semibold">
-              Profile check:{' '}
-              {elig.status === 'eligible'
-                ? 'Matches the criteria entered'
-                : elig.status === 'check'
-                  ? 'Needs verification against your profile'
-                  : 'Does not match one or more profile criteria'}
-            </p>
-            <ul className="mt-1 list-disc pl-4 space-y-0.5">
-              {elig.reasons.map((r, i) => (
-                <li key={i}>{r}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        {elig && elig.status !== 'neutral' && <MatchNotice result={elig} />}
 
         <dl className="mt-5 grid grid-cols-2 gap-3 rounded-xl border border-[#E2E7F0] bg-[#F8F9FC] p-4 text-xs tabular-nums dark:border-[#263549] dark:bg-[#0E1520] sm:grid-cols-4">
           <div>
             <dt className="text-[#526075] dark:text-[#96A5BA]">Deadline</dt>
-            <dd className="mt-0.5 font-semibold">{formatProgramDeadline(program)}</dd>
+            <dd className="mt-0.5 font-semibold"><DeadlineText program={program} /></dd>
           </div>
           <div>
             <dt className="text-[#526075] dark:text-[#96A5BA]">Annual tuition / fees</dt>
             <dd className="mt-0.5 font-semibold">
-              {formatEuro(program.tuition)}
-              {program.tuition_label && (
-                <span className="block text-[10.5px] font-medium text-[#9A4D09] dark:text-[#FDE047]">
-                  {program.tuition_label}
-                </span>
-              )}
+              <DetailsTuition program={program} />
             </dd>
           </div>
           <div>
@@ -212,14 +185,7 @@ export function DetailDrawer({
         </dl>
 
         <div className="mt-5 space-y-3 text-sm">
-          {program.deadline_detail && (
-            <div>
-              <h3 className="text-xs font-semibold text-[#526075] dark:text-[#96A5BA]">
-                Full deadline schedule
-              </h3>
-              <p className="mt-0.5 text-[#101828] dark:text-[#EEF2F7]">{program.deadline_detail}</p>
-            </div>
-          )}
+          <DeadlineSchedule program={program} />
 
           {program.vpd_detail && (
             <div>

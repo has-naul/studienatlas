@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { normalizeSearch } from '../utils/programs';
+import { normalizeSearch } from '../../utils/programs';
 
 interface MultiSelectFilterProps {
   label: string;

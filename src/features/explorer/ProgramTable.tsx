@@ -1,15 +1,17 @@
-import { ProgramName } from './ProgramName';
+import { ProgramName } from '../../components/ProgramName';
 import { ArrowDown, ArrowUp, ArrowUpDown, Bookmark, ExternalLink, FileText } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import type { Program, SortKey, StudentProfile } from '../types';
+import { DeadlineText } from '../deadlines/DeadlineText';
+import { TableTuition } from '../fees/Tuition';
+import { TableMatchBadge, matchRowTint } from '../matching/MatchBadge';
+import type { Program, SortKey, StudentProfile } from '../../types';
 import {
   evaluateEligibility,
-  formatProgramDeadline,
   formatEuro,
   hasActiveProfile,
   intakeSeason,
   shortDegree,
-} from '../utils/programs';
+} from '../../utils/programs';
 
 export type ToggleableColumnId =
   | 'eligibility'
@@ -317,17 +319,11 @@ export function ProgramTable({
             {programs.map((p) => {
               const isSaved = shortlist.has(p.id);
               const elig = showEligibility ? evaluateEligibility(p, profile) : null;
-              const rowTint =
-                elig?.status === 'ineligible'
-                  ? 'opacity-60 hover:opacity-100'
-                  : elig?.status === 'eligible'
-                    ? 'bg-[#F4FBF7]/60 dark:bg-[#0D261F]/55'
-                    : '';
 
               return (
                 <tr
                   key={p.id}
-                  className={`align-top transition-colors hover:bg-[#F3F0FF] dark:hover:bg-[#1C2336] ${rowTint}`}
+                  className={`align-top transition-colors hover:bg-[#F3F0FF] dark:hover:bg-[#1C2336] ${matchRowTint(elig)}`}
                 >
                   {selectable && (
                     <td className="px-3 py-3 text-center">
@@ -343,22 +339,7 @@ export function ProgramTable({
 
                   {showEligibility && elig && (
                     <td className="whitespace-nowrap px-3 py-3">
-                      <span
-                        title={elig.reasons.join(' · ')}
-                        className={`inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold ${
-                          elig.status === 'eligible'
-                            ? 'bg-[#E9F7EF] text-[#157347] dark:border dark:border-[#1E6B53] dark:bg-[#0F3329] dark:text-[#6EE7B7]'
-                            : elig.status === 'check'
-                              ? 'bg-[#FEF3E2] text-[#9A4D09] dark:border dark:border-[#785515] dark:bg-[#3A280B] dark:text-[#FDE047]'
-                              : 'bg-[#FDECEC] text-[#B42318] dark:border dark:border-[#6E2626] dark:bg-[#3A1919] dark:text-[#FCA5A5]'
-                        }`}
-                      >
-                        {elig.status === 'eligible'
-                          ? 'Matches profile'
-                          : elig.status === 'check'
-                            ? 'Check'
-                            : 'Mismatch'}
-                      </span>
+                      <TableMatchBadge result={elig} />
                     </td>
                   )}
 
@@ -401,7 +382,7 @@ export function ProgramTable({
 
                   {!hiddenColumns.has('deadline') && (
                     <td className="whitespace-nowrap px-3 py-3 text-[12.5px] font-medium">
-                      {deadlineNeedsConfirmation ? 'Check intake deadline' : formatProgramDeadline(p)}
+                      <DeadlineText program={p} needsConfirmation={deadlineNeedsConfirmation} />
                     </td>
                   )}
 
@@ -534,27 +515,7 @@ export function ProgramTable({
 
                   {!hiddenColumns.has('tuition') && (
                     <td className="whitespace-nowrap px-3 py-3">
-                      {p.tuition === 0 ? (
-                        <span className="inline-block rounded-md bg-[#E9F7EF] px-2 py-0.5 text-[11px] font-semibold text-[#157347] dark:border dark:border-[#1E6B53] dark:bg-[#0F3329] dark:text-[#6EE7B7]">
-                          Free (€0)
-                        </span>
-                      ) : p.tuition != null ? (
-                        <div>
-                          <div className="font-semibold text-[#101828] dark:text-[#F8FAFC]">
-                            {formatEuro(p.tuition_semester ?? p.tuition / 2)}/sem
-                          </div>
-                          <div className="text-[11px] text-[#526075] dark:text-[#C3CFDF]">
-                            {formatEuro(p.tuition)}/yr
-                          </div>
-                          {p.tuition_label && (
-                            <div className="mt-0.5 text-[10.5px] font-medium text-[#9A4D09] dark:text-[#FDE047]">
-                              {p.tuition_label}
-                            </div>
-                          )}
-                        </div>
-                      ) : (
-                        p.tuition_label ?? '—'
-                      )}
+                      <TableTuition program={p} />
                     </td>
                   )}
 

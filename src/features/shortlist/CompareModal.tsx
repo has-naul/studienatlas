@@ -1,7 +1,7 @@
-import { ProgramName } from './ProgramName';
+import { ProgramName } from '../../components/ProgramName';
 import { ExternalLink, X } from 'lucide-react';
-import type { Program } from '../types';
-import { formatProgramDeadline, formatEuro, intakeSeason, shortDegree } from '../utils/programs';
+import type { Program } from '../../types';
+import { formatProgramDeadline, formatEuro, intakeSeason, shortDegree } from '../../utils/programs';
 
 interface CompareModalProps {
   programs: Program[];
