@@ -29,7 +29,7 @@ import { useStudent } from './hooks/useStudent';
 import { useTheme } from './hooks/useTheme';
 import { useToast } from './hooks/useToast';
 import type { ActiveTab, Program } from './types';
-import { cities } from './utils/programs';
+import { chosenIntake, cities } from './utils/programs';
 
 function readInitialTab(): ActiveTab {
   const h = window.location.hash.slice(1);
@@ -84,6 +84,8 @@ export default function App() {
         {tab === 'calendar' ? (
           <DeadlineCalendar
             programs={student.programs}
+            situation={{ group: student.group, intake: chosenIntake(filters, profile) }}
+            now={student.now}
             shortlist={shortlistSet}
             onToggleShortlist={toggleShortlist}
             onSelectProgram={openDetails}
