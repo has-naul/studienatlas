@@ -20,6 +20,7 @@ import { parseArgs } from 'node:util';
 import {
   CLOSING_TIMES, CONTRIBUTION_NOTES, FEE_NOTES, INTAKES, LIMITED, NEWER_CONTRIBUTION, REWORDED,
   SPLIT_BY_DEGREE, SRH_PROGRAMS, START_TERMS, UNSETTLED,
+  EARLIER_EU, LMU_PROGRAMS, SRH_MAYBE, TUITION_NOTES,
 } from './convert-decisions.mjs';
 
 const { values: args } = parseArgs({
@@ -138,6 +139,7 @@ function agreedDeadlines(id, intake, group, first, second, conflicts) {
       });
       yearIssues.push({ id, intake, group, options: [a.closes_date, b.closes_date], used: newer.closes_date });
     } else {
+      if (Boolean(a.closes_date) !== Boolean(b.closes_date)) values.confidence = 'checked_once'; // the year was read once
       values.closes_date ??= b.closes_date;
       values.start_term ??= bTerm;
     }
@@ -161,7 +163,7 @@ function settledDeadlines(id, intake, group, resolution, first, second) {
     return deadlineRecord(id, intake, group, {
       ...r,
       start_term: startTerm(matches.find((d) => d.start_term)?.start_term, intake),
-      confidence: matches.length ? 'checked_twice' : 'checked_once',
+      confidence: matches.some((d) => !r.closes_date || d.closes_date) ? 'checked_twice' : 'checked_once',
     });
   });
 }
@@ -229,6 +231,20 @@ function mergeDeadlines(id, first, second, conflicts) {
     if (SPLIT_BY_DEGREE.includes(id)) {
       found.eu.push(...found.non_eu.filter((d) => !d.limited_to).map((d) => ({ ...d, group: 'eu' })));
       issues.eu.push(...issues.non_eu.map((c) => ({ ...c, field: c.field.replace('non_eu', 'eu') })));
+    }
+    const earlier = EARLIER_EU[`${id} ${intake}`];
+    if (earlier) {
+      const [day, later, why] = earlier;
+      const i = found.eu.findIndex((d) => d.closes_md === later && !d.limited_to);
+      if (i < 0) throw new Error(`${id} ${intake}: no EU deadline on ${later}`);
+      issues.eu.push({
+        field: `deadlines.${intake}.eu`, note: why,
+        options: [day, later].map((value) => ({ value: [value], source_url: found.eu[i].source_url })),
+      });
+      found.eu[i] = {
+        ...found.eu[i], closes_md: day, closes_date: null, basis: 'expected', start_term: null,
+        note: `Official pages disagree. ${why}`, confidence: 'checked_once',
+      };
     }
     result.push(...joinGroups(found.non_eu, found.eu, (d) => ({ ...d, group: 'all' })).sort(bySeason));
     conflicts.push(...joinGroups(issues.non_eu, issues.eu, (c) => ({ ...c, field: c.field.replace(/non_eu|eu/, 'all') })));
@@ -373,6 +389,23 @@ function mergeTuition(first, second, old, conflicts) {
       record('eu', eu, present), fee('eu', null, 'not_confirmed', coming),
     ];
   }
+  if (LMU_PROGRAMS.includes(id)) {
+    return [
+      record('non_eu', nonEu, BEFORE),
+      fee('non_eu', null, 'not_confirmed', {
+        ...AFTER, note: 'The press reports that LMU plans tuition for non-EU students from winter 2027/28. No official page confirms it. Ask LMU before you apply.',
+      }),
+      record('eu', eu),
+    ];
+  }
+  if (SRH_MAYBE.includes(id)) {
+    const extra = { ...BEFORE, note: 'Other SRH programs change their fee for admission from 11 January 2027. It may apply here too.' };
+    const coming = { ...AFTER, note: extra.note };
+    return [
+      record('non_eu', nonEu, extra), fee('non_eu', null, 'not_confirmed', coming),
+      record('eu', eu, extra), fee('eu', null, 'not_confirmed', coming),
+    ];
+  }
   // Furtwangen: a new fee for everyone who starts from 2027.
   if (id === 9890) {
     const extra = { valid_from: '2027-summer', note: 'For semesters 1 and 2. The thesis semester costs 2,000 EUR.' };
@@ -380,7 +413,10 @@ function mergeTuition(first, second, old, conflicts) {
   }
   if (nonEu.value === null) return [fee('non_eu', old.tuition_semester, 'not_confirmed'), record('eu', eu)];
   const note = first.tuition_note;
-  return [record('non_eu', nonEu, { valid_from: startTerm(note), note }), record('eu', eu)];
+  return [
+    record('non_eu', nonEu, { valid_from: startTerm(note), note }),
+    record('eu', eu, TUITION_NOTES[`${id} eu`] ? { note: TUITION_NOTES[`${id} eu`] } : {}),
+  ];
 }
 
 const termName = (term) => {

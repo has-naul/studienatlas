@@ -108,3 +108,32 @@ export const CONTRIBUTION_NOTES = {
 
 /** SRH: the present fee holds only for admission by 10 January 2027. */
 export const SRH_PROGRAMS = [3981, 4886, 9077, 9691];
+
+/**
+ * EU dates where another official page gives an earlier day. The earlier day is shown, so that
+ * nobody misses a deadline, and both days are listed as a conflict for a person to settle.
+ * Key: id, intake. Value: [day shown, later day, why].
+ */
+const RPTU = 'The general RPTU page gives the earlier day for foreign certificates.';
+const RWTH = "RWTH's page for applicants with a German degree says 5 January, the other page 15 January.";
+const TRIER = 'The page on English-taught masters has an undated table with the earlier day; the dated list gives the later one.';
+const DRESDEN = 'The page gives 15 July in its table and 15 June in its text for EU applicants.';
+export const EARLIER_EU = {
+  '5351 winter': ['07-15', '09-15', TRIER], '5351 summer': ['01-15', '03-15', TRIER],
+  '6304 winter': ['07-15', '09-15', TRIER], '6304 summer': ['01-15', '03-15', TRIER],
+  '9040 winter': ['03-01', '07-15', 'The central TUHH page gives 1 March for all international programs; the program page gives 15 July for EU applicants.'],
+  '10354 winter': ['05-31', '07-15', 'The faculty page applies the earlier day to everyone with a foreign school-leaving certificate.'],
+  '10354 summer': ['11-30', '01-15', 'The faculty page applies the earlier day to everyone with a foreign school-leaving certificate.'],
+  '3629 winter': ['07-15', '09-15', RPTU], '3629 summer': ['01-15', '03-15', RPTU],
+  '8911 winter': ['06-15', '07-15', DRESDEN], '11051 winter': ['06-15', '07-15', DRESDEN],
+  '6318 summer': ['01-05', '01-15', RWTH], '10388 summer': ['01-05', '01-15', RWTH],
+  '5226 summer': ['01-05', '01-15', RWTH], '7636 summer': ['01-05', '01-15', RWTH],
+  '8518 summer': ['11-30', '01-15', 'The program page gives 30 November for everyone; the university table gives 15 January with an EU degree.'],
+  '8336 summer': ['03-30', '03-31', 'The English program page says 30 March, the German one 31 March.'],
+};
+
+/** LMU: the fee page says no tuition; the press reports a fee for non-EU students from winter 2027/28. */
+export const LMU_PROGRAMS = [4104, 4415];
+/** SRH programs without the notice on their own page; the change on the other SRH pages may apply. */
+export const SRH_MAYBE = [10502, 6362];
+export const TUITION_NOTES = { '5576 eu': 'EU students pay a service fee of 150 EUR per semester instead of tuition.' };

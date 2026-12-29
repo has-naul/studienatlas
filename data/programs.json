@@ -25,7 +25,7 @@
    },
    "last_checked": "2026-12-29",
    "deadlines": [
-    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "03-15", "closes_date": "2027-03-15", "basis": "stated", "start_term": null, "note": "FAQ text: 15.03. for winter; header currently shows 15.03.2027", "source_url": "https://www.hs-aalen.de/en/information-for/prospective-students", "confidence": "checked_twice"},
+    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "03-15", "closes_date": "2027-03-15", "basis": "stated", "start_term": null, "note": "FAQ text: 15.03. for winter; header currently shows 15.03.2027", "source_url": "https://www.hs-aalen.de/en/information-for/prospective-students", "confidence": "checked_once"},
     {"intake": "summer", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "09-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "header showed 15.09.2026 for summer 2027", "source_url": "https://www.hs-aalen.de/en/study-programmes/economy-management/master/marketing-and-artificial-intelligence/", "confidence": "checked_twice"}
    ],
    "tuition": [
@@ -108,8 +108,8 @@
    },
    "last_checked": "2026-12-29",
    "deadlines": [
-    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "06-15", "closes_date": "2027-06-15", "basis": "stated", "start_term": null, "note": "Header shows 15.06.2027 mislabelled 'Summer term 27'; general NC master rule: 15 June = winter", "source_url": "https://www.hs-aalen.de/en/study-programmes/engineering-sciences-future-technologies/master/electrical-engineering/", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "12-15", "closes_date": "2026-12-15", "basis": "stated", "start_term": "2027-summer", "note": "from German program page (stored copy); passed", "source_url": "https://www.hs-aalen.de/studienangebot/ingenieurwissenschaften-zukunftstechnologien/master/electrical-engineering", "confidence": "checked_twice"}
+    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "06-15", "closes_date": "2027-06-15", "basis": "stated", "start_term": null, "note": "Header shows 15.06.2027 mislabelled 'Summer term 27'; general NC master rule: 15 June = winter", "source_url": "https://www.hs-aalen.de/en/study-programmes/engineering-sciences-future-technologies/master/electrical-engineering/", "confidence": "checked_once"},
+    {"intake": "summer", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "12-15", "closes_date": "2026-12-15", "basis": "stated", "start_term": "2027-summer", "note": "from German program page (stored copy); passed", "source_url": "https://www.hs-aalen.de/studienangebot/ingenieurwissenschaften-zukunftstechnologien/master/electrical-engineering", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 1500, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.hs-aalen.de/en/application-studying/application-process/english-taught-programs/", "confidence": "checked_twice"},
@@ -261,7 +261,7 @@
    "group": "core",
    "last_checked": "2026-12-29",
    "deadlines": [
-    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "06-15", "closes_date": "2027-06-15", "basis": "stated", "start_term": null, "note": "stored copy of 29 Dec", "source_url": "https://www.hs-aalen.de/en/study-programmes/computer-science-artificial-intelligence/master/machine-learning-and-data-analytics/", "confidence": "checked_twice"},
+    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "06-15", "closes_date": "2027-06-15", "basis": "stated", "start_term": null, "note": "stored copy of 29 Dec", "source_url": "https://www.hs-aalen.de/en/study-programmes/computer-science-artificial-intelligence/master/machine-learning-and-data-analytics/", "confidence": "checked_once"},
     {"intake": "summer", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "12-15", "closes_date": "2026-12-15", "basis": "stated", "start_term": "2027-summer", "note": "older stored copy; passed", "source_url": "https://www.hs-aalen.de/en/study-programmes/computer-science-artificial-intelligence/master/machine-learning-and-data-analytics/", "confidence": "checked_twice"}
    ],
    "tuition": [
@@ -742,7 +742,7 @@
    "last_checked": "2026-12-29",
    "deadlines": [
     {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "05-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "uni-assist; platform usually opens mid February", "source_url": "https://www.uni-weimar.de/de/studium/studiengaenge/master-integrated-urban-development-and-design-msc/", "confidence": "checked_twice"},
-    {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "06-25", "closes_date": "2027-06-25", "basis": "stated", "start_term": "2027-winter", "note": "EU incl. Switzerland; university portal", "source_url": "https://www.uni-weimar.de/de/studium/studiengaenge/master-integrated-urban-development-and-design-msc/", "confidence": "checked_twice"}
+    {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "06-25", "closes_date": "2027-06-25", "basis": "stated", "start_term": "2027-winter", "note": "EU incl. Switzerland; university portal", "source_url": "https://www.uni-weimar.de/de/studium/studiengaenge/master-integrated-urban-development-and-design-msc/", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.uni-weimar.de/en/university/international/win/studieren-in-weimar/before-you-arrive-to-weimar/financing/tuition-fees", "confidence": "checked_once"},
@@ -1373,7 +1373,7 @@
    "last_checked": "2026-12-29",
    "deadlines": [
     {"intake": "summer", "group": "non_eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "12-31", "closes_date": null, "basis": "expected", "start_term": null, "note": "Non-EU bachelor's without an existing VPD, via uni-assist; page gives no year, for an April start it is the December before", "source_url": "https://www.hs-bremerhaven.de/en/study/application-for-master-courses", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "non_eu", "limited_to": "other", "opens_md": null, "opens_date": null, "closes_md": "02-15", "closes_date": "2027-02-15", "basis": "stated", "start_term": null, "note": "Only with a valid uni-assist VPD already issued for a university in the state of Bremen; direct via ecampus. Year is from the programme page", "source_url": "https://www.hs-bremerhaven.de/de/studium/studiengaenge/esd", "confidence": "checked_twice"},
+    {"intake": "summer", "group": "non_eu", "limited_to": "other", "opens_md": null, "opens_date": null, "closes_md": "02-15", "closes_date": "2027-02-15", "basis": "stated", "start_term": null, "note": "Only with a valid uni-assist VPD already issued for a university in the state of Bremen; direct via ecampus. Year is from the programme page", "source_url": "https://www.hs-bremerhaven.de/de/studium/studiengaenge/esd", "confidence": "checked_once"},
     {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "02-15", "closes_date": "2027-02-15", "basis": "stated", "start_term": "2027-summer", "note": "EU/EEA/Swiss Bachelor, or existing uni-assist report (Bremen VPD), via eCampus", "source_url": "https://www.hs-bremerhaven.de/de/studium/studiengaenge/esd", "confidence": "checked_twice"}
    ],
    "tuition": [
@@ -1533,9 +1533,9 @@
    "deadlines": [
     {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "01-31", "closes_date": null, "basis": "expected", "start_term": null, "note": "Hard limit for anyone who needs a visa; opens mid-November", "source_url": "https://bsph.charite.de/en/academic_programs/epidemiology/msc_epidemiology_at_the_institute_of_public_health/application_mscepi/", "confidence": "checked_twice"},
     {"intake": "winter", "group": "non_eu", "limited_to": "no_visa_needed", "opens_md": null, "opens_date": null, "closes_md": "05-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Regular round", "source_url": "https://bsph.charite.de/en/academic_programs/epidemiology/msc_epidemiology_at_the_institute_of_public_health/application_mscepi/", "confidence": "checked_twice"},
-    {"intake": "winter", "group": "eu", "limited_to": "no_visa_needed", "opens_md": null, "opens_date": null, "closes_md": "05-15", "closes_date": "2027-05-15", "basis": "stated", "start_term": "2027-winter", "note": "regular round; not for visa-requiring applicants", "source_url": "https://bsph.charite.de/en/academic_programs/epidemiology/msc_epidemiology_at_the_institute_of_public_health/application_mscepi/", "confidence": "checked_twice"},
+    {"intake": "winter", "group": "eu", "limited_to": "no_visa_needed", "opens_md": null, "opens_date": null, "closes_md": "05-15", "closes_date": "2027-05-15", "basis": "stated", "start_term": "2027-winter", "note": "regular round; not for visa-requiring applicants", "source_url": "https://bsph.charite.de/en/academic_programs/epidemiology/msc_epidemiology_at_the_institute_of_public_health/application_mscepi/", "confidence": "checked_once"},
     {"intake": "winter", "group": "non_eu", "limited_to": "no_visa_needed", "opens_md": null, "opens_date": null, "closes_md": "09-30", "closes_date": null, "basis": "expected", "start_term": null, "note": "Rolling while places remain", "source_url": "https://bsph.charite.de/en/academic_programs/epidemiology/msc_epidemiology_at_the_institute_of_public_health/application_mscepi/", "confidence": "checked_twice"},
-    {"intake": "winter", "group": "eu", "limited_to": "no_visa_needed", "opens_md": null, "opens_date": null, "closes_md": "09-30", "closes_date": "2027-09-30", "basis": "stated", "start_term": "2027-winter", "note": "rolling while places remain; not for visa-requiring applicants", "source_url": "https://bsph.charite.de/en/academic_programs/epidemiology/msc_epidemiology_at_the_institute_of_public_health/application_mscepi/", "confidence": "checked_twice"}
+    {"intake": "winter", "group": "eu", "limited_to": "no_visa_needed", "opens_md": null, "opens_date": null, "closes_md": "09-30", "closes_date": "2027-09-30", "basis": "stated", "start_term": "2027-winter", "note": "rolling while places remain; not for visa-requiring applicants", "source_url": "https://bsph.charite.de/en/academic_programs/epidemiology/msc_epidemiology_at_the_institute_of_public_health/application_mscepi/", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 5100, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://bsph.charite.de/en/academic_programs/epidemiology/msc_epidemiology_at_the_institute_of_public_health/application_mscepi/", "confidence": "checked_twice"},
@@ -2886,8 +2886,8 @@
    "deadlines": [
     {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": "03-01", "opens_date": null, "closes_md": "06-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree", "source_url": "https://www.fh-dortmund.de/zeitplan?loc=en-US", "confidence": "checked_once"},
     {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "05-15", "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Programme page gives this window without naming nationality", "source_url": "https://www.fh-dortmund.de/studiengaenge/medical-informatics-master.php?loc=en", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "non_eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": "2027-summer", "note": "programme page only; the FH's non-EU page says this programme starts only in winter", "source_url": "https://www.fh-dortmund.de/zeitplan?loc=en-US", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": "2027-summer", "note": "programme page only; the FH's non-EU page says this programme starts only in winter", "source_url": "https://www.fh-dortmund.de/studiengaenge/medical-informatics-master.php?loc=en", "confidence": "checked_twice"}
+    {"intake": "summer", "group": "non_eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": "2027-summer", "note": "programme page only; the FH's non-EU page says this programme starts only in winter", "source_url": "https://www.fh-dortmund.de/zeitplan?loc=en-US", "confidence": "checked_once"},
+    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": "2027-summer", "note": "programme page only; the FH's non-EU page says this programme starts only in winter", "source_url": "https://www.fh-dortmund.de/studiengaenge/medical-informatics-master.php?loc=en", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": null, "valid_from": null, "valid_to": null, "note": "The old data said 0 EUR; no official page confirms it yet.", "source_url": null, "confidence": "not_confirmed"},
@@ -3062,7 +3062,7 @@
    "last_checked": "2026-12-29",
    "deadlines": [
     {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": "04-01", "opens_date": null, "closes_md": "05-31", "closes_date": null, "basis": "expected", "start_term": null, "note": "Non-EU citizenship AND non-German university degree (per aptitude regulations)", "source_url": "https://tu-dresden.de/bu/verkehr/studium/vor-dem-studium/studienangebot/atl/atl?set_language=en", "confidence": "checked_twice"},
-    {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "04-01", "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "All others; non-German degree applies via uni-assist", "source_url": "https://tu-dresden.de/bu/verkehr/studium/vor-dem-studium/studienangebot/atl/atl?set_language=en", "confidence": "checked_twice"}
+    {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "04-01", "opens_date": null, "closes_md": "06-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. The page gives 15 July in its table and 15 June in its text for EU applicants.", "source_url": "https://tu-dresden.de/bu/verkehr/studium/vor-dem-studium/studienangebot/atl/atl?set_language=en", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://tu-dresden.de/studium/im-studium/studienorganisation/studiengebuehren", "confidence": "checked_once"},
@@ -3104,7 +3104,22 @@
     "https://tu-dresden.de/studium/im-studium/studienorganisation/studiengebuehren"
    ],
    "notes": "Programme page also has a line 'April 1 - June 15 (EU)' that conflicts with 15 July in the header and regulations. No explicit no-tuition statement seen for this programme, so tuition null. TOEFL iBT min 72. Semester contribution 361 EUR is for WS 2026/27. Program page contradicts itself for EU (15 July in table, 15 June in text); SINS and the aptitude regulation both say 15 July. Tuition 0: TUD lists only second-degree/long-term/distance/continuing-education fees (fee page copy Jan 2026). Semester contribution is WS 2026/27. Application fee = uni-assist, first choice; foreign degrees only.",
-   "conflicts": [],
+   "conflicts": [
+    {
+     "field": "deadlines.winter.eu",
+     "note": "The page gives 15 July in its table and 15 June in its text for EU applicants.",
+     "options": [
+      {
+       "value": ["06-15"],
+       "source_url": "https://tu-dresden.de/bu/verkehr/studium/vor-dem-studium/studienangebot/atl/atl?set_language=en"
+      },
+      {
+       "value": ["07-15"],
+       "source_url": "https://tu-dresden.de/bu/verkehr/studium/vor-dem-studium/studienangebot/atl/atl?set_language=en"
+      }
+     ]
+    }
+   ],
    "old_data": {
     "portal_name": "my.uni-assist",
     "daad_url": "https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/8911/",
@@ -3219,9 +3234,9 @@
    "last_checked": "2026-12-29",
    "deadlines": [
     {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": "04-01", "opens_date": null, "closes_md": "05-31", "closes_date": null, "basis": "expected", "start_term": null, "note": "Non-EU applicants (foreign degree)", "source_url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_studiengang?autoid=73&set_language=en", "confidence": "checked_twice"},
-    {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "04-01", "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "EU applicants; German-degree aptitude registration 1 Jun - 15 Jul", "source_url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_studiengang?autoid=73&set_language=en", "confidence": "checked_twice"},
+    {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "04-01", "opens_date": null, "closes_md": "05-31", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. The faculty page applies the earlier day to everyone with a foreign school-leaving certificate.", "source_url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_studiengang?autoid=73&set_language=en", "confidence": "checked_once"},
     {"intake": "summer", "group": "non_eu", "limited_to": null, "opens_md": "10-01", "opens_date": null, "closes_md": "11-30", "closes_date": null, "basis": "expected", "start_term": null, "note": "Deadline falls in the year before the summer start; SS 2027 already closed", "source_url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_studiengang?autoid=73&set_language=en", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "10-01", "opens_date": null, "closes_md": "01-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "EU applicants", "source_url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_studiengang?autoid=73&set_language=en", "confidence": "checked_twice"}
+    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "10-01", "opens_date": null, "closes_md": "11-30", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. The faculty page applies the earlier day to everyone with a foreign school-leaving certificate.", "source_url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_studiengang?autoid=73&set_language=en", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_studiengang?autoid=73&set_language=en", "confidence": "checked_twice"},
@@ -3267,7 +3282,36 @@
     "https://tu-dresden.de/studium/im-studium/studienorganisation/studiengebuehren"
    ],
    "notes": "TOEFL iBT 100 (5.0 new scale). Semester contribution 361 EUR is for WS 2026/27. Record's url opens the page for the older Informatik master (B2+, 120 CP requirement); the English-taught Computer Science master (since WS 2025/26) has its own page. IELTS 7.0 with every part at least 6.0. GRE strongly recommended for non-EU/EEA degrees, not mandatory. Tuition 0: TUD lists only second-degree/long-term/distance/continuing-education fees (fee page copy Jan 2026). Semester contribution is WS 2026/27. Application fee = uni-assist, first choice; foreign degrees only.",
-   "conflicts": [],
+   "conflicts": [
+    {
+     "field": "deadlines.winter.eu",
+     "note": "The faculty page applies the earlier day to everyone with a foreign school-leaving certificate.",
+     "options": [
+      {
+       "value": ["05-31"],
+       "source_url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_studiengang?autoid=73&set_language=en"
+      },
+      {
+       "value": ["07-15"],
+       "source_url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_studiengang?autoid=73&set_language=en"
+      }
+     ]
+    },
+    {
+     "field": "deadlines.summer.eu",
+     "note": "The faculty page applies the earlier day to everyone with a foreign school-leaving certificate.",
+     "options": [
+      {
+       "value": ["11-30"],
+       "source_url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_studiengang?autoid=73&set_language=en"
+      },
+      {
+       "value": ["01-15"],
+       "source_url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_studiengang?autoid=73&set_language=en"
+      }
+     ]
+    }
+   ],
    "old_data": {
     "portal_name": "my.uni-assist (foreign) / SELMA (German)",
     "daad_url": "https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/10354/",
@@ -3310,7 +3354,7 @@
    "last_checked": "2026-12-29",
    "deadlines": [
     {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": "04-01", "opens_date": null, "closes_md": "05-31", "closes_date": null, "basis": "expected", "start_term": null, "note": "Non-EU applicants", "source_url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_studiengang?autoid=35310&set_language=en", "confidence": "checked_twice"},
-    {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "04-01", "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "EU applicants; German degree: aptitude 1 Jun - 15 Jul, application to 15 Sep", "source_url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_studiengang?autoid=35310&set_language=en", "confidence": "checked_twice"}
+    {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "04-01", "opens_date": null, "closes_md": "06-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. The page gives 15 July in its table and 15 June in its text for EU applicants.", "source_url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_studiengang?autoid=35310&set_language=en", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_studiengang?autoid=35310&set_language=en", "confidence": "checked_twice"},
@@ -3356,7 +3400,22 @@
     "https://tu-dresden.de/studium/im-studium/studienorganisation/studiengebuehren"
    ],
    "notes": "GRE is mandatory for non-EU/EEA degrees. Semester contribution 361 EUR is for WS 2026/27. Record's url works but is only the regulations page for enrolled students; new_url is the program page. EU date conflict on faculty page (15 July in table, 15 June in text); SINS and 2026 regulation say 15 July. Tuition 0: TUD lists only second-degree/long-term/distance/continuing-education fees (fee page copy Jan 2026). Semester contribution is WS 2026/27. Application fee = uni-assist, first choice; foreign degrees only.",
-   "conflicts": [],
+   "conflicts": [
+    {
+     "field": "deadlines.winter.eu",
+     "note": "The page gives 15 July in its table and 15 June in its text for EU applicants.",
+     "options": [
+      {
+       "value": ["06-15"],
+       "source_url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_studiengang?autoid=35310&set_language=en"
+      },
+      {
+       "value": ["07-15"],
+       "source_url": "https://tu-dresden.de/studium/vor-dem-studium/studienangebot/sins/sins_studiengang?autoid=35310&set_language=en"
+      }
+     ]
+    }
+   ],
    "old_data": {
     "portal_name": "my.uni-assist",
     "daad_url": "https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/11051/",
@@ -3632,7 +3691,7 @@
    "last_checked": "2026-12-29",
    "deadlines": [
     {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": "02-15", "opens_date": null, "closes_md": "04-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "non-EU citizens (department page). Year not stated there.", "source_url": "https://www.ce.studium.fau.eu/prospective-students/application-master", "confidence": "checked_twice"},
-    {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "02-15", "opens_date": null, "closes_md": "07-15", "closes_date": "2027-07-15", "basis": "stated", "start_term": "2027-winter", "note": "EU citizens", "source_url": "https://www.ce.studium.fau.eu/prospective-students/application-master", "confidence": "checked_twice"}
+    {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "02-15", "opens_date": null, "closes_md": "07-15", "closes_date": "2027-07-15", "basis": "stated", "start_term": "2027-winter", "note": "EU citizens", "source_url": "https://www.ce.studium.fau.eu/prospective-students/application-master", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 4000, "valid_from": "2027-summer", "valid_to": null, "note": "SS 2027 (newly enrolled non-EU)", "source_url": "https://www.fau.eu/studying/international-students/application-and-enrollment-for-international-applicants/tuition-fees-for-students-from-non-eu-states/", "confidence": "checked_twice"},
@@ -4102,8 +4161,8 @@
    },
    "last_checked": "2026-12-29",
    "deadlines": [
-    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "04-15", "closes_date": "2027-04-15", "basis": "stated", "start_term": "2027-winter", "note": "international degrees, via uni-assist", "source_url": "https://www.frankfurt-university.de/en/start/high-integrity-systems-msc", "confidence": "checked_twice"},
-    {"intake": "winter", "group": "eu", "limited_to": "german_degree", "opens_md": null, "opens_date": null, "closes_md": "09-15", "closes_date": "2027-09-15", "basis": "stated", "start_term": "2027-winter", "note": "German degrees only", "source_url": "https://www.frankfurt-university.de/en/start/high-integrity-systems-msc", "confidence": "checked_twice"}
+    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "04-15", "closes_date": "2027-04-15", "basis": "stated", "start_term": "2027-winter", "note": "international degrees, via uni-assist", "source_url": "https://www.frankfurt-university.de/en/start/high-integrity-systems-msc", "confidence": "checked_once"},
+    {"intake": "winter", "group": "eu", "limited_to": "german_degree", "opens_md": null, "opens_date": null, "closes_md": "09-15", "closes_date": "2027-09-15", "basis": "stated", "start_term": "2027-winter", "note": "German degrees only", "source_url": "https://www.frankfurt-university.de/en/start/high-integrity-systems-msc", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "http://www.frankfurt-university.de/en/start/prior-to-studies/application-and-enrollment/frequently-asked-questions", "confidence": "checked_once"},
@@ -5130,7 +5189,7 @@
    "last_checked": "2026-12-29",
    "deadlines": [
     {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "03-01", "closes_date": "2027-03-01", "basis": "stated", "start_term": "2027-winter", "note": "non-EU without EU residence right; pre-check required", "source_url": "https://www.tuhh.de/tuhh/studium/vor-dem-studium/studienangebot/international-study-programs/data-science", "confidence": "checked_twice"},
-    {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "06-01", "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "EU nationals/residents per programme page; central TUHH page says all international programmes (except CS) 1 Dec - 1 Mar", "source_url": "https://www.tuhh.de/tuhh/studium/vor-dem-studium/studienangebot/international-study-programs/data-science", "confidence": "checked_twice"}
+    {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "06-01", "opens_date": null, "closes_md": "03-01", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. The central TUHH page gives 1 March for all international programs; the program page gives 15 July for EU applicants.", "source_url": "https://www.tuhh.de/tuhh/studium/vor-dem-studium/studienangebot/international-study-programs/data-science", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.tuhh.de/t3resources/tuhh/download/studium/studieninteressierte/How-to-apply-at-TUHH-general-2026.pdf", "confidence": "checked_once"},
@@ -5172,7 +5231,22 @@
     "https://www.tuhh.de/tuhh/studium/vor-dem-studium/studienangebot/international-study-programs/data-science/further-information"
    ],
    "notes": "EU deadline conflicts between programme page and central page; EU applicants should use 1 March to be safe. IELTS from TUHH general application PDF (2026 cycle). Tuition is not stated on the pages read (only a semester contribution of about 333). TUHH says GRE results are not considered.",
-   "conflicts": [],
+   "conflicts": [
+    {
+     "field": "deadlines.winter.eu",
+     "note": "The central TUHH page gives 1 March for all international programs; the program page gives 15 July for EU applicants.",
+     "options": [
+      {
+       "value": ["03-01"],
+       "source_url": "https://www.tuhh.de/tuhh/studium/vor-dem-studium/studienangebot/international-study-programs/data-science"
+      },
+      {
+       "value": ["07-15"],
+       "source_url": "https://www.tuhh.de/tuhh/studium/vor-dem-studium/studienangebot/international-study-programs/data-science"
+      }
+     ]
+    }
+   ],
    "old_data": {
     "portal_name": "TUNE",
     "daad_url": "https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/9040/",
@@ -5597,7 +5671,7 @@
    "group": "core",
    "last_checked": "2026-12-29",
    "deadlines": [
-    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": "05-04", "opens_date": null, "closes_md": "07-15", "closes_date": "2026-07-15", "basis": "stated", "start_term": "2026-winter", "note": "dates published for the 2026 cycle (04/05/2026-15/07/2026)", "source_url": "https://www.hhu.de/en/studies/all-courses-of-study-at-heinrich-heine-university/course-information/artificial-intelligence-and-data-science-master", "confidence": "checked_twice"}
+    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": "05-04", "opens_date": null, "closes_md": "07-15", "closes_date": "2026-07-15", "basis": "stated", "start_term": "2026-winter", "note": "dates published for the 2026 cycle (04/05/2026-15/07/2026)", "source_url": "https://www.hhu.de/en/studies/all-courses-of-study-at-heinrich-heine-university/course-information/artificial-intelligence-and-data-science-master", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.heicad.hhu.de/en/lehre/masters-programme-ai-and-data-science/faq", "confidence": "checked_twice"},
@@ -5826,8 +5900,8 @@
    "group": "core",
    "last_checked": "2026-12-29",
    "deadlines": [
-    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": "11-15", "opens_date": null, "closes_md": "02-15", "closes_date": "2027-02-15", "basis": "stated", "start_term": "2027-winter", "note": "all applicants with international bachelor's degrees, via uni-assist", "source_url": "https://www.h-brs.de/en/inf/admission-application-master-autonomous-systems", "confidence": "checked_twice"},
-    {"intake": "winter", "group": "eu", "limited_to": "german_degree", "opens_md": "11-15", "opens_date": null, "closes_md": "05-15", "closes_date": "2027-05-15", "basis": "stated", "start_term": "2027-winter", "note": "German bachelor's degrees only, via Apollo", "source_url": "https://www.h-brs.de/en/inf/admission-application-master-autonomous-systems", "confidence": "checked_twice"},
+    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": "11-15", "opens_date": null, "closes_md": "02-15", "closes_date": "2027-02-15", "basis": "stated", "start_term": "2027-winter", "note": "all applicants with international bachelor's degrees, via uni-assist", "source_url": "https://www.h-brs.de/en/inf/admission-application-master-autonomous-systems", "confidence": "checked_once"},
+    {"intake": "winter", "group": "eu", "limited_to": "german_degree", "opens_md": "11-15", "opens_date": null, "closes_md": "05-15", "closes_date": "2027-05-15", "basis": "stated", "start_term": "2027-winter", "note": "German bachelor's degrees only, via Apollo", "source_url": "https://www.h-brs.de/en/inf/admission-application-master-autonomous-systems", "confidence": "checked_once"},
     {"intake": "summer", "group": "all", "limited_to": null, "opens_md": "05-15", "opens_date": null, "closes_md": "08-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "international bachelor's, via uni-assist; applies for summer terms after SS 2027", "source_url": "https://www.h-brs.de/en/inf/admission-application-master-autonomous-systems", "confidence": "checked_twice"},
     {"intake": "summer", "group": "eu", "limited_to": "german_degree", "opens_md": "05-15", "opens_date": null, "closes_md": "11-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "German bachelor's only, via Apollo; applies after SS 2027", "source_url": "https://www.h-brs.de/en/inf/admission-application-master-autonomous-systems", "confidence": "checked_twice"},
     {"intake": "summer", "group": "eu", "limited_to": "other", "opens_md": "05-15", "opens_date": null, "closes_md": "12-15", "closes_date": "2026-12-15", "basis": "stated", "start_term": "2027-summer", "note": "one-off: Germans / no visa needed / already have visa; PASSED. Visa-required window closed 2026-08-15", "source_url": "https://www.h-brs.de/en/inf/admission-application-master-autonomous-systems", "confidence": "checked_twice"}
@@ -5905,7 +5979,7 @@
    "group": "core",
    "last_checked": "2026-12-29",
    "deadlines": [
-    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": "11-15", "opens_date": null, "closes_md": "02-15", "closes_date": "2027-02-15", "basis": "stated", "start_term": "2027-winter", "note": "international bachelor's degrees, via uni-assist (study-facts box says visa-required applicants)", "source_url": "https://www.h-brs.de/de/d5/zulassungsvoraussetzungen-master-game-technologies", "confidence": "checked_twice"},
+    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": "11-15", "opens_date": null, "closes_md": "02-15", "closes_date": "2027-02-15", "basis": "stated", "start_term": "2027-winter", "note": "international bachelor's degrees, via uni-assist (study-facts box says visa-required applicants)", "source_url": "https://www.h-brs.de/de/d5/zulassungsvoraussetzungen-master-game-technologies", "confidence": "checked_once"},
     {"intake": "winter", "group": "eu", "limited_to": "german_degree", "opens_md": "11-15", "opens_date": null, "closes_md": "09-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "German bachelor's, via Apollo", "source_url": "https://www.h-brs.de/de/d5/zulassungsvoraussetzungen-master-game-technologies", "confidence": "checked_twice"}
    ],
    "tuition": [
@@ -6433,7 +6507,7 @@
    "last_checked": "2026-12-29",
    "deadlines": [
     {"intake": "summer", "group": "non_eu", "limited_to": null, "opens_md": "11-05", "opens_date": null, "closes_md": "11-30", "closes_date": null, "basis": "expected", "start_term": null, "note": "EU = HZB or full study program from EU", "source_url": "https://www.hof-university.com/studying-at-hof-university/application-and-admission.html", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "11-05", "opens_date": null, "closes_md": "01-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "EU-qualified applicants", "source_url": "https://www.hof-university.com/studying-at-hof-university/application-and-admission.html", "confidence": "checked_twice"}
+    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "11-05", "opens_date": null, "closes_md": "11-30", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. The program page gives 30 November for everyone; the university table gives 15 January with an EU degree.", "source_url": "https://www.hof-university.com/studying-at-hof-university/application-and-admission.html", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.hof-university.de/studium/studiengaenge-und-weiterbildungs-programme/studiengaenge/artificial-intelligence-and-robotics-msc.html", "confidence": "checked_twice"},
@@ -6471,7 +6545,22 @@
     "https://www.hof-university.com/studying-at-hof-university/our-degree-programs/artificial-intelligence-and-robotics-msc.html"
    ],
    "notes": "German .de page used; it names TOEFL 90 or equivalent, no IELTS score. Summer start only. The program pages (DE and EN) give Nov 5-Nov 30 for everyone; the university-wide table gives EU applicants until Jan 15. Semester fee is 'around 145 EUR'.",
-   "conflicts": [],
+   "conflicts": [
+    {
+     "field": "deadlines.summer.eu",
+     "note": "The program page gives 30 November for everyone; the university table gives 15 January with an EU degree.",
+     "options": [
+      {
+       "value": ["11-30"],
+       "source_url": "https://www.hof-university.com/studying-at-hof-university/application-and-admission.html"
+      },
+      {
+       "value": ["01-15"],
+       "source_url": "https://www.hof-university.com/studying-at-hof-university/application-and-admission.html"
+      }
+     ]
+    }
+   ],
    "old_data": {
     "portal_name": "PRIMUSS",
     "daad_url": "https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/8518/",
@@ -6746,7 +6835,7 @@
    },
    "last_checked": "2026-12-29",
    "deadlines": [
-    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": "04-01", "opens_date": null, "closes_md": "05-15", "closes_date": "2027-05-15", "basis": "stated", "start_term": null, "note": "Full-time consecutive master (120 ECTS), the normal route after a bachelor; foreign certificates need JGU recognition first, apply for it at least 6 weeks before", "source_url": "https://www.unimedizin-mainz.de/imbei/msc-epidemiology/aktuelles.html", "confidence": "checked_twice"},
+    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": "04-01", "opens_date": null, "closes_md": "05-15", "closes_date": "2027-05-15", "basis": "stated", "start_term": null, "note": "Full-time consecutive master (120 ECTS), the normal route after a bachelor; foreign certificates need JGU recognition first, apply for it at least 6 weeks before", "source_url": "https://www.unimedizin-mainz.de/imbei/msc-epidemiology/aktuelles.html", "confidence": "checked_once"},
     {"intake": "winter", "group": "all", "limited_to": "other", "opens_md": null, "opens_date": null, "closes_md": "07-31", "closes_date": "2027-07-31", "basis": "stated", "start_term": "2027-winter", "note": "Part-time postgraduate variant only (60 ECTS, needs a degree of at least 240 ECTS)", "source_url": "https://www.unimedizin-mainz.de/imbei/msc-epidemiology/postgradualer-master-berufsbegleitend.html", "confidence": "checked_twice"}
    ],
    "tuition": [
@@ -6915,7 +7004,7 @@
    "last_checked": "2026-12-29",
    "deadlines": [
     {"intake": "winter", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "window opens in June; Bachelor proof by 15 Sep", "source_url": "https://www.biologie.uni-wuerzburg.de/masterbiosciences/application/", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": "2027-summer", "note": "window opens in December; Bachelor proof by 15 Mar", "source_url": "https://www.biologie.uni-wuerzburg.de/masterbiosciences/application/", "confidence": "checked_twice"}
+    {"intake": "summer", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": "2027-summer", "note": "window opens in December; Bachelor proof by 15 Mar", "source_url": "https://www.biologie.uni-wuerzburg.de/masterbiosciences/application/", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/before-arrival/costs-and-financing", "confidence": "checked_twice"},
@@ -7000,7 +7089,7 @@
    "last_checked": "2026-12-29",
    "deadlines": [
     {"intake": "winter", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "window opens in June; Bachelor proof by 15 Sep", "source_url": "https://www.biologie.uni-wuerzburg.de/masterbiosciences/application/", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": "2027-summer", "note": "window opens in December; Bachelor proof by 15 Mar", "source_url": "https://www.biologie.uni-wuerzburg.de/masterbiosciences/application/", "confidence": "checked_twice"}
+    {"intake": "summer", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": "2027-summer", "note": "window opens in December; Bachelor proof by 15 Mar", "source_url": "https://www.biologie.uni-wuerzburg.de/masterbiosciences/application/", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/before-arrival/costs-and-financing", "confidence": "checked_twice"},
@@ -7085,7 +7174,7 @@
    "last_checked": "2026-12-29",
    "deadlines": [
     {"intake": "winter", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "window opens in June; Bachelor proof by 15 Sep", "source_url": "https://www.biologie.uni-wuerzburg.de/masterbiosciences/application/", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": "2027-summer", "note": "window opens in December; Bachelor proof by 15 Mar", "source_url": "https://www.biologie.uni-wuerzburg.de/masterbiosciences/application/", "confidence": "checked_twice"}
+    {"intake": "summer", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": "2027-summer", "note": "window opens in December; Bachelor proof by 15 Mar", "source_url": "https://www.biologie.uni-wuerzburg.de/masterbiosciences/application/", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.uni-wuerzburg.de/en/studying-at-jmu/studienangelegenheiten/application-and-enrolment/international-degree-seeking-students/before-arrival/costs-and-financing", "confidence": "checked_twice"},
@@ -8051,7 +8140,8 @@
     {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "11-01", "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "German/EU and German-degree holders; WS 2026/27 cycle", "source_url": "https://www.geo.lmu.de/geoumwelt/en/studies/degree-programs/master-geophysics/for-prospective-students", "confidence": "checked_twice"}
    ],
    "tuition": [
-    {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.geo.lmu.de/geoumwelt/en/studies/degree-programs/master-geophysics/for-prospective-students", "confidence": "checked_once"},
+    {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": "2027-summer", "note": null, "source_url": "https://www.geo.lmu.de/geoumwelt/en/studies/degree-programs/master-geophysics/for-prospective-students", "confidence": "checked_once"},
+    {"group": "non_eu", "amount_eur": null, "valid_from": "2027-winter", "valid_to": null, "note": "The press reports that LMU plans tuition for non-EU students from winter 2027/28. No official page confirms it. Ask LMU before you apply.", "source_url": null, "confidence": "not_confirmed"},
     {"group": "eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.lmu.de/en/workspace-for-students/abc-study-guide/fees-and-tuition-fees", "confidence": "checked_twice"}
    ],
    "semester_contribution": [
@@ -8130,10 +8220,11 @@
    },
    "last_checked": "2026-12-29",
    "deadlines": [
-    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": "02-01", "opens_date": null, "closes_md": "05-15", "closes_date": "2027-05-15", "basis": "stated", "start_term": "2027-winter", "note": "'Each year'; non-EU need GRE by this date, EU sit entry test (10 Jun 2027)", "source_url": "https://www.med.lmu.de/en/study/masters-of-science/epidemiology/how-to-apply/", "confidence": "checked_twice"}
+    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": "02-01", "opens_date": null, "closes_md": "05-15", "closes_date": "2027-05-15", "basis": "stated", "start_term": "2027-winter", "note": "'Each year'; non-EU need GRE by this date, EU sit entry test (10 Jun 2027)", "source_url": "https://www.med.lmu.de/en/study/masters-of-science/epidemiology/how-to-apply/", "confidence": "checked_once"}
    ],
    "tuition": [
-    {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.med.lmu.de/en/study/masters-of-science/epidemiology/our-programme/", "confidence": "checked_once"},
+    {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": "2027-summer", "note": null, "source_url": "https://www.med.lmu.de/en/study/masters-of-science/epidemiology/our-programme/", "confidence": "checked_once"},
+    {"group": "non_eu", "amount_eur": null, "valid_from": "2027-winter", "valid_to": null, "note": "The press reports that LMU plans tuition for non-EU students from winter 2027/28. No official page confirms it. Ask LMU before you apply.", "source_url": null, "confidence": "not_confirmed"},
     {"group": "eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.lmu.de/en/workspace-for-students/abc-study-guide/fees-and-tuition-fees", "confidence": "checked_twice"}
    ],
    "semester_contribution": [
@@ -8776,7 +8867,7 @@
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 1500, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.hs-offenburg.de/en/studies/masters-programs/enterprise-and-it-security", "confidence": "checked_twice"},
-    {"group": "eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.hs-offenburg.de/en/studies/masters-programs/enterprise-and-it-security", "confidence": "checked_twice"}
+    {"group": "eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": "EU students pay a service fee of 150 EUR per semester instead of tuition.", "source_url": "https://www.hs-offenburg.de/en/studies/masters-programs/enterprise-and-it-security", "confidence": "checked_twice"}
    ],
    "semester_contribution": [
     {"group": "all", "amount_eur": 170, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.hs-offenburg.de/en/studies/masters-programs/enterprise-and-it-security", "confidence": "checked_twice"}
@@ -8936,7 +9027,7 @@
     {"intake": "winter", "group": "all", "limited_to": "german_degree", "opens_md": "05-11", "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "German certificates, German degree or German citizenship, via university portal", "source_url": "https://www.uni-osnabrueck.de/fb8/ikw/studium/studieninteressierte/master", "confidence": "checked_twice"},
     {"intake": "summer", "group": "non_eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "12-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Foreign certificates, via uni-assist; December before the summer start", "source_url": "https://www.uni-osnabrueck.de/en/studying/application-and-start-of-studies/application-admission-and-enrollment/application-information-for-international-students/international-students-from-non-european-countries", "confidence": "checked_twice"},
     {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "12-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Foreign certificates, via uni-assist; December before the summer start", "source_url": "https://www.uni-osnabrueck.de/en/studying/application-and-start-of-studies/application-admission-and-enrollment/application-information-for-international-students/international-students-from-eu-and-eea-countries", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "non_eu", "limited_to": "german_degree", "opens_md": "12-01", "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": null, "note": "German certificates, German degree or German citizenship, via university portal", "source_url": "https://www.uni-osnabrueck.de/studieren/bewerbung-und-studienstart/bewerbung-zulassung-und-einschreibung", "confidence": "checked_twice"},
+    {"intake": "summer", "group": "non_eu", "limited_to": "german_degree", "opens_md": "12-01", "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": null, "note": "German certificates, German degree or German citizenship, via university portal", "source_url": "https://www.uni-osnabrueck.de/studieren/bewerbung-und-studienstart/bewerbung-zulassung-und-einschreibung", "confidence": "checked_once"},
     {"intake": "summer", "group": "eu", "limited_to": "german_degree", "opens_md": "12-01", "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": "2027-summer", "note": "German certificates, German degree or German citizenship, via university portal", "source_url": "https://www.uni-osnabrueck.de/studieren/bewerbung-und-studienstart/bewerbung-zulassung-und-einschreibung", "confidence": "checked_twice"}
    ],
    "tuition": [
@@ -9779,10 +9870,10 @@
    "deadlines": [
     {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "04-30", "closes_date": "2027-04-30", "basis": "stated", "start_term": "2027-winter", "note": "Foreign candidates outside the EU", "source_url": "https://applymsc.cs.rptu.de/", "confidence": "checked_twice"},
     {"intake": "winter", "group": "non_eu", "limited_to": "no_visa_needed", "opens_md": null, "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Only applicants who need no visa, e.g. already living in Germany; international bachelor", "source_url": "https://rptu.de/international/master/prospective-students/application-admission/application-deadlines", "confidence": "checked_twice"},
-    {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "09-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "German or EU citizens, or German degree; the general RPTU page lists an earlier date (15 July / 15 January) for foreign certificates, which is safer", "source_url": "https://cs.rptu.de/en/studium/studiengaenge/bm-inf/how_to_apply.ma/", "confidence": "checked_twice"},
+    {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. The general RPTU page gives the earlier day for foreign certificates.", "source_url": "https://cs.rptu.de/en/studium/studiengaenge/bm-inf/how_to_apply.ma/", "confidence": "checked_once"},
     {"intake": "summer", "group": "non_eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "10-31", "closes_date": "2026-10-31", "basis": "stated", "start_term": "2027-summer", "note": "Foreign candidates outside the EU; already passed for summer 2027", "source_url": "https://applymsc.cs.rptu.de/", "confidence": "checked_twice"},
     {"intake": "summer", "group": "non_eu", "limited_to": "no_visa_needed", "opens_md": null, "opens_date": null, "closes_md": "01-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Only applicants who need no visa, e.g. already living in Germany; international bachelor", "source_url": "https://rptu.de/international/master/prospective-students/application-admission/application-deadlines", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "03-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "German or EU citizens, or German degree; the general RPTU page lists an earlier date (15 July / 15 January) for foreign certificates, which is safer", "source_url": "https://cs.rptu.de/en/studium/studiengaenge/bm-inf/how_to_apply.ma/", "confidence": "checked_twice"}
+    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "01-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. The general RPTU page gives the earlier day for foreign certificates.", "source_url": "https://cs.rptu.de/en/studium/studiengaenge/bm-inf/how_to_apply.ma/", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://rptu.de/international/master/prospective-students/application-admission/fees-finances", "confidence": "checked_twice"},
@@ -9827,7 +9918,36 @@
     "http://rptu.de/studium/im-studium/rueckmeldung"
    ],
    "notes": "EU/visa-free dates conflict between RPTU central page (15 Jul/15 Jan) and CS how-to-apply page (15 Sep/15 Mar). No German needed at start; international master's students must pass an A1-level exam at RPTU within the first year. 60 EUR is an assessment fee for foreign certificates. IELTS 6.5 or CEFR C1 are alternatives. The CS page (EU citizens 15 Sep/15 Mar) and the ISGS page (no-visa applicants 15 Jul/15 Jan) overlap for EU citizens with foreign degrees; the earlier date is safer.",
-   "conflicts": [],
+   "conflicts": [
+    {
+     "field": "deadlines.winter.eu",
+     "note": "The general RPTU page gives the earlier day for foreign certificates.",
+     "options": [
+      {
+       "value": ["07-15"],
+       "source_url": "https://cs.rptu.de/en/studium/studiengaenge/bm-inf/how_to_apply.ma/"
+      },
+      {
+       "value": ["09-15"],
+       "source_url": "https://cs.rptu.de/en/studium/studiengaenge/bm-inf/how_to_apply.ma/"
+      }
+     ]
+    },
+    {
+     "field": "deadlines.summer.eu",
+     "note": "The general RPTU page gives the earlier day for foreign certificates.",
+     "options": [
+      {
+       "value": ["01-15"],
+       "source_url": "https://cs.rptu.de/en/studium/studiengaenge/bm-inf/how_to_apply.ma/"
+      },
+      {
+       "value": ["03-15"],
+       "source_url": "https://cs.rptu.de/en/studium/studiengaenge/bm-inf/how_to_apply.ma/"
+      }
+     ]
+    }
+   ],
    "old_data": {
     "portal_name": "RPTU CS Application Portal",
     "daad_url": "https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/3629/",
@@ -10427,7 +10547,7 @@
     {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "03-01", "closes_date": null, "basis": "expected", "start_term": null, "note": "open-admission rule; holders of a relevant German degree or current RWTH students: 15 Jul", "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist?lidx=1", "confidence": "checked_twice"},
     {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "05-01", "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "EU/EEA", "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist?lidx=1", "confidence": "checked_twice"},
     {"intake": "summer", "group": "non_eu", "limited_to": null, "opens_md": "06-01", "opens_date": null, "closes_md": "09-01", "closes_date": null, "basis": "expected", "start_term": null, "note": "holders of a relevant German degree or current RWTH students: 15 Jan", "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist?lidx=1", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "EU/EEA", "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist?lidx=1", "confidence": "checked_twice"}
+    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-05", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. RWTH's page for applicants with a German degree says 5 January, the other page 15 January.", "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist?lidx=1", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/bewerbung/zulassungsvoraussetzungen/~bqmn/finanzierung?lidx=1", "confidence": "checked_twice"},
@@ -10476,7 +10596,22 @@
     "https://www.rwth-aachen.de/global/show_document.asp?id=aaaaaaaaaaainfq"
    ],
    "notes": "Semester contribution from the AStA breakdown (semester not labelled on page; an older AStA English table shows 358.34). Specialisation of M.Sc. Civil Engineering. IELTS minimum not found on an official page. A specialisation of the Civil Engineering M.Sc., not a separate degree. Record url is the student council's list, not the official page. GRE score must be submitted, no minimum; GRE list does not state who is exempt. Bridging courses (Auflagen), if imposed, are taught in German only. AStA page's top listed semester contribution is EUR 358.34; its line items match summer 2026, and the ticket share rose to EUR 226.80 from WS 2026/27, so the current total is probably higher.",
-   "conflicts": [],
+   "conflicts": [
+    {
+     "field": "deadlines.summer.eu",
+     "note": "RWTH's page for applicants with a German degree says 5 January, the other page 15 January.",
+     "options": [
+      {
+       "value": ["01-05"],
+       "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist?lidx=1"
+      },
+      {
+       "value": ["01-15"],
+       "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist?lidx=1"
+      }
+     ]
+    }
+   ],
    "old_data": {
     "portal_name": "RWTHonline",
     "daad_url": "https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/6318/",
@@ -10514,7 +10649,7 @@
     {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "03-01", "closes_date": null, "basis": "expected", "start_term": null, "note": "open-admission rule; holders of a relevant German degree or current RWTH students: 15 Jul", "source_url": "https://www.fgeo.rwth-aachen.de/cms/geowissenschaften-und-geographie/Studium/Studiengaenge/Master-courses-of-study/Angewandte-Geowissenschaften/~cajo/Kurzprofil-des-Studiengangs/lidx/1/", "confidence": "checked_twice"},
     {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "05-01", "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "EU/EEA", "source_url": "https://www.fgeo.rwth-aachen.de/cms/geowissenschaften-und-geographie/Studium/Studiengaenge/Master-courses-of-study/Angewandte-Geowissenschaften/~cajo/Kurzprofil-des-Studiengangs/lidx/1/", "confidence": "checked_twice"},
     {"intake": "summer", "group": "non_eu", "limited_to": null, "opens_md": "06-01", "opens_date": null, "closes_md": "09-01", "closes_date": null, "basis": "expected", "start_term": null, "note": "holders of a relevant German degree or current RWTH students: 15 Jan", "source_url": "https://www.fgeo.rwth-aachen.de/cms/geowissenschaften-und-geographie/Studium/Studiengaenge/Master-courses-of-study/Angewandte-Geowissenschaften/~cajo/Kurzprofil-des-Studiengangs/lidx/1/", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "EU/EEA", "source_url": "https://www.fgeo.rwth-aachen.de/cms/geowissenschaften-und-geographie/Studium/Studiengaenge/Master-courses-of-study/Angewandte-Geowissenschaften/~cajo/Kurzprofil-des-Studiengangs/lidx/1/", "confidence": "checked_twice"}
+    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-05", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. RWTH's page for applicants with a German degree says 5 January, the other page 15 January.", "source_url": "https://www.fgeo.rwth-aachen.de/cms/geowissenschaften-und-geographie/Studium/Studiengaenge/Master-courses-of-study/Angewandte-Geowissenschaften/~cajo/Kurzprofil-des-Studiengangs/lidx/1/", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/bewerbung/zulassungsvoraussetzungen/~bqmn/finanzierung?lidx=1", "confidence": "checked_twice"},
@@ -10559,7 +10694,22 @@
     "https://www.rwth-aachen.de/global/show_document.asp?id=aaaaaaaaaaainfq"
    ],
    "notes": "Semester contribution from the AStA breakdown (semester not labelled on page; an older AStA English table shows 358.34). GRE and NC status not stated on pages opened. CGG is one specialisation of Applied Geosciences M.Sc.; closing dates also on the programme page. GRE not mentioned on the programme page. Field training costs EUR 0-500 per year extra. AStA page's top listed semester contribution is EUR 358.34; its line items match summer 2026, and the ticket share rose to EUR 226.80 from WS 2026/27, so the current total is probably higher.",
-   "conflicts": [],
+   "conflicts": [
+    {
+     "field": "deadlines.summer.eu",
+     "note": "RWTH's page for applicants with a German degree says 5 January, the other page 15 January.",
+     "options": [
+      {
+       "value": ["01-05"],
+       "source_url": "https://www.fgeo.rwth-aachen.de/cms/geowissenschaften-und-geographie/Studium/Studiengaenge/Master-courses-of-study/Angewandte-Geowissenschaften/~cajo/Kurzprofil-des-Studiengangs/lidx/1/"
+      },
+      {
+       "value": ["01-15"],
+       "source_url": "https://www.fgeo.rwth-aachen.de/cms/geowissenschaften-und-geographie/Studium/Studiengaenge/Master-courses-of-study/Angewandte-Geowissenschaften/~cajo/Kurzprofil-des-Studiengangs/lidx/1/"
+      }
+     ]
+    }
+   ],
    "old_data": {
     "portal_name": "RWTHonline",
     "daad_url": "https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/10388/",
@@ -10597,7 +10747,7 @@
     {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "03-01", "closes_date": null, "basis": "expected", "start_term": null, "note": "open-admission rule; holders of a relevant German degree or current RWTH students: 15 Jul", "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist?lidx=1", "confidence": "checked_twice"},
     {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "05-01", "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "EU/EEA", "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist?lidx=1", "confidence": "checked_twice"},
     {"intake": "summer", "group": "non_eu", "limited_to": null, "opens_md": "06-01", "opens_date": null, "closes_md": "09-01", "closes_date": null, "basis": "expected", "start_term": null, "note": "holders of a relevant German degree or current RWTH students: 15 Jan", "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist?lidx=1", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "EU/EEA", "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist?lidx=1", "confidence": "checked_twice"}
+    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-05", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. RWTH's page for applicants with a German degree says 5 January, the other page 15 January.", "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist?lidx=1", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/bewerbung/zulassungsvoraussetzungen/~bqmn/finanzierung?lidx=1", "confidence": "checked_twice"},
@@ -10648,7 +10798,22 @@
     "https://www.rwth-aachen.de/global/show_document.asp?id=aaaaaaaaaaainfq"
    ],
    "notes": "Semester contribution from the AStA breakdown (semester not labelled on page; an older AStA English table shows 358.34). 2027 exam regulations (adopted Aug 2026) require GRE Quantitative above 85th percentile and Verbal above 15th. Record url is an old PDF application supplement, not the programme page. GRE for non-EU/EEA applicants without German qualification: quantitative above 85th percentile, verbal above 15th. German not needed for admission, but language courses (min. 8 CP) are mandatory unless B1 is already held. AStA page's top listed semester contribution is EUR 358.34; its line items match summer 2026, and the ticket share rose to EUR 226.80 from WS 2026/27, so the current total is probably higher.",
-   "conflicts": [],
+   "conflicts": [
+    {
+     "field": "deadlines.summer.eu",
+     "note": "RWTH's page for applicants with a German degree says 5 January, the other page 15 January.",
+     "options": [
+      {
+       "value": ["01-05"],
+       "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist?lidx=1"
+      },
+      {
+       "value": ["01-15"],
+       "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/~bsottx/bewerbungs-und-einschreibefrist?lidx=1"
+      }
+     ]
+    }
+   ],
    "old_data": {
     "portal_name": "RWTHonline",
     "daad_url": "https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/5226/",
@@ -10686,7 +10851,7 @@
     {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "03-01", "closes_date": null, "basis": "expected", "start_term": null, "note": "open-admission rule; holders of a relevant German degree or current RWTH students: 15 Jul", "source_url": "https://www.informatik.rwth-aachen.de/go/id/bwpnil?lidx=1", "confidence": "checked_twice"},
     {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "05-01", "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "EU/EEA", "source_url": "https://www.informatik.rwth-aachen.de/go/id/bwpnil?lidx=1", "confidence": "checked_twice"},
     {"intake": "summer", "group": "non_eu", "limited_to": null, "opens_md": "06-01", "opens_date": null, "closes_md": "09-01", "closes_date": null, "basis": "expected", "start_term": null, "note": "holders of a relevant German degree or current RWTH students: 15 Jan", "source_url": "https://www.informatik.rwth-aachen.de/go/id/bwpnil?lidx=1", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "EU/EEA", "source_url": "https://www.informatik.rwth-aachen.de/go/id/bwpnil?lidx=1", "confidence": "checked_twice"}
+    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-05", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. RWTH's page for applicants with a German degree says 5 January, the other page 15 January.", "source_url": "https://www.informatik.rwth-aachen.de/go/id/bwpnil?lidx=1", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.rwth-aachen.de/cms/root/studium/vor-dem-studium/bewerbung/zulassungsvoraussetzungen/~bqmn/finanzierung?lidx=1", "confidence": "checked_twice"},
@@ -10734,7 +10899,22 @@
     "https://www.rwth-aachen.de/global/show_document.asp?id=aaaaaaaaaaainfq"
    ],
    "notes": "Semester contribution from the AStA breakdown (semester not labelled on page; an older AStA English table shows 358.34). IELTS 5.5 in current record was not confirmed on any page opened. Record url read from a stored copy (14 Dec 2026); the old sc.informatik site appears to be moving to the faculty site, so prefer new_url. GRE for non-EU/EEA without German qualification: quant 75th percentile, verbal 15th, writing 3.5; no waivers. AStA page's top listed semester contribution is EUR 358.34; its line items match summer 2026, and the ticket share rose to EUR 226.80 from WS 2026/27, so the current total is probably higher.",
-   "conflicts": [],
+   "conflicts": [
+    {
+     "field": "deadlines.summer.eu",
+     "note": "RWTH's page for applicants with a German degree says 5 January, the other page 15 January.",
+     "options": [
+      {
+       "value": ["01-05"],
+       "source_url": "https://www.informatik.rwth-aachen.de/go/id/bwpnil?lidx=1"
+      },
+      {
+       "value": ["01-15"],
+       "source_url": "https://www.informatik.rwth-aachen.de/go/id/bwpnil?lidx=1"
+      }
+     ]
+    }
+   ],
    "old_data": {
     "portal_name": "RWTHonline",
     "daad_url": "https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/7636/",
@@ -11200,7 +11380,7 @@
    "last_checked": "2026-12-29",
    "deadlines": [
     {"intake": "winter", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Same for German and foreign certificates", "source_url": "https://www.hs-rm.de/ingenieurwissenschaften/studiengaenge/master/sustainable-and-digital-aviation", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": "2027-summer", "note": "same for German and foreign certificates", "source_url": "https://www.hs-rm.de/ingenieurwissenschaften/studiengaenge/master/sustainable-and-digital-aviation", "confidence": "checked_twice"}
+    {"intake": "summer", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": "2027-summer", "note": "same for German and foreign certificates", "source_url": "https://www.hs-rm.de/ingenieurwissenschaften/studiengaenge/master/sustainable-and-digital-aviation", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.hs-rm.de/studium/vor-dem-studium", "confidence": "checked_twice"},
@@ -11287,7 +11467,7 @@
    "last_checked": "2026-12-29",
    "deadlines": [
     {"intake": "winter", "group": "all", "limited_to": null, "opens_md": "05-01", "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "German and international applicants alike", "source_url": "https://www.hochschule-rhein-waal.de/design-and-interaction-ma", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "all", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": "2027-summer", "note": "German and international applicants alike", "source_url": "https://www.hochschule-rhein-waal.de/design-and-interaction-ma", "confidence": "checked_twice"}
+    {"intake": "summer", "group": "all", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": "2027-summer", "note": "German and international applicants alike", "source_url": "https://www.hochschule-rhein-waal.de/design-and-interaction-ma", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.hochschule-rhein-waal.de/en/academics/students/costs-scholarships-and-grants/tuition-and-fees", "confidence": "checked_twice"},
@@ -11366,7 +11546,7 @@
    "last_checked": "2026-12-29",
    "deadlines": [
     {"intake": "winter", "group": "all", "limited_to": null, "opens_md": "05-01", "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "German and international applicants alike", "source_url": "https://www.hochschule-rhein-waal.de/en/information-engineering-and-computer-science-msc", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "all", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": "2027-summer", "note": "German and international applicants alike", "source_url": "https://www.hochschule-rhein-waal.de/en/information-engineering-and-computer-science-msc", "confidence": "checked_twice"}
+    {"intake": "summer", "group": "all", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": "2027-summer", "note": "German and international applicants alike", "source_url": "https://www.hochschule-rhein-waal.de/en/information-engineering-and-computer-science-msc", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.hochschule-rhein-waal.de/en/academics/students/costs-scholarships-and-grants/tuition-and-fees", "confidence": "checked_twice"},
@@ -11831,8 +12011,10 @@
    "last_checked": "2026-12-29",
    "deadlines": [],
    "tuition": [
-    {"group": "non_eu", "amount_eur": 6950, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.srh-university.de/en/master/artificial-intelligence-ai-in-business/b/", "confidence": "checked_twice"},
-    {"group": "eu", "amount_eur": 5040, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.srh-university.de/en/master/artificial-intelligence-ai-in-business/b/", "confidence": "checked_twice"}
+    {"group": "non_eu", "amount_eur": 6950, "valid_from": null, "valid_to": "2027-summer", "note": "Other SRH programs change their fee for admission from 11 January 2027. It may apply here too.", "source_url": "https://www.srh-university.de/en/master/artificial-intelligence-ai-in-business/b/", "confidence": "checked_twice"},
+    {"group": "non_eu", "amount_eur": null, "valid_from": "2027-winter", "valid_to": null, "note": "Other SRH programs change their fee for admission from 11 January 2027. It may apply here too.", "source_url": null, "confidence": "not_confirmed"},
+    {"group": "eu", "amount_eur": 5040, "valid_from": null, "valid_to": "2027-summer", "note": "Other SRH programs change their fee for admission from 11 January 2027. It may apply here too.", "source_url": "https://www.srh-university.de/en/master/artificial-intelligence-ai-in-business/b/", "confidence": "checked_twice"},
+    {"group": "eu", "amount_eur": null, "valid_from": "2027-winter", "valid_to": null, "note": "Other SRH programs change their fee for admission from 11 January 2027. It may apply here too.", "source_url": null, "confidence": "not_confirmed"}
    ],
    "semester_contribution": [
     {"group": "all", "amount_eur": null, "valid_from": null, "valid_to": null, "note": "Old data: None (€1,000 one-time registration fee; optional discounted Deutschlandticket)", "source_url": null, "confidence": "not_confirmed"}
@@ -12054,8 +12236,10 @@
    "last_checked": "2026-12-29",
    "deadlines": [],
    "tuition": [
-    {"group": "non_eu", "amount_eur": 6950, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.srh-university.de/en/master/engineering-sustainable-technology-management-industry-40-automation-robotics-3d-manufacturing/e/", "confidence": "checked_twice"},
-    {"group": "eu", "amount_eur": 5040, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.srh-university.de/en/master/engineering-sustainable-technology-management-industry-40-automation-robotics-3d-manufacturing/e/", "confidence": "checked_twice"}
+    {"group": "non_eu", "amount_eur": 6950, "valid_from": null, "valid_to": "2027-summer", "note": "Other SRH programs change their fee for admission from 11 January 2027. It may apply here too.", "source_url": "https://www.srh-university.de/en/master/engineering-sustainable-technology-management-industry-40-automation-robotics-3d-manufacturing/e/", "confidence": "checked_twice"},
+    {"group": "non_eu", "amount_eur": null, "valid_from": "2027-winter", "valid_to": null, "note": "Other SRH programs change their fee for admission from 11 January 2027. It may apply here too.", "source_url": null, "confidence": "not_confirmed"},
+    {"group": "eu", "amount_eur": 5040, "valid_from": null, "valid_to": "2027-summer", "note": "Other SRH programs change their fee for admission from 11 January 2027. It may apply here too.", "source_url": "https://www.srh-university.de/en/master/engineering-sustainable-technology-management-industry-40-automation-robotics-3d-manufacturing/e/", "confidence": "checked_twice"},
+    {"group": "eu", "amount_eur": null, "valid_from": "2027-winter", "valid_to": null, "note": "Other SRH programs change their fee for admission from 11 January 2027. It may apply here too.", "source_url": null, "confidence": "not_confirmed"}
    ],
    "semester_contribution": [
     {"group": "all", "amount_eur": null, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "not_confirmed"}
@@ -12124,7 +12308,7 @@
    "group": "core",
    "last_checked": "2026-12-29",
    "deadlines": [
-    {"intake": "winter", "group": "non_eu", "limited_to": "early_bird", "opens_md": null, "opens_date": null, "closes_md": "11-15", "closes_date": "2026-11-15", "basis": "stated", "start_term": "2027-winter", "note": "Strongly recommended, not mandatory, for applicants who need a visa; date is in the year before the start", "source_url": "https://zbi-www.bioinf.uni-sb.de/en/studying-at-the-cbi/information-for-prospective-students/application/further-information-master-application", "confidence": "checked_twice"},
+    {"intake": "winter", "group": "non_eu", "limited_to": "early_bird", "opens_md": null, "opens_date": null, "closes_md": "11-15", "closes_date": "2026-11-15", "basis": "stated", "start_term": "2027-winter", "note": "Strongly recommended, not mandatory, for applicants who need a visa; date is in the year before the start", "source_url": "https://zbi-www.bioinf.uni-sb.de/en/studying-at-the-cbi/information-for-prospective-students/application/further-information-master-application", "confidence": "checked_once"},
     {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "05-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Regular deadline, also valid for non-EU applicants", "source_url": "https://www.uni-saarland.de/en/study/programmes/master/bioinformatics.html", "confidence": "checked_twice"},
     {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "05-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Regular deadline. Optional early date 15 Nov (previous year)", "source_url": "https://www.uni-saarland.de/en/study/programmes/master/bioinformatics.html", "confidence": "checked_twice"},
     {"intake": "summer", "group": "non_eu", "limited_to": "early_bird", "opens_md": null, "opens_date": null, "closes_md": "05-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Strongly recommended, not mandatory, for applicants who need a visa; date is in the year before the start", "source_url": "https://zbi-www.bioinf.uni-sb.de/en/studying-at-the-cbi/information-for-prospective-students/application/further-information-master-application", "confidence": "checked_twice"},
@@ -12909,7 +13093,7 @@
    "group": "core",
    "last_checked": "2026-12-29",
    "deadlines": [
-    {"intake": "winter", "group": "all", "limited_to": "early_bird", "opens_md": null, "opens_date": null, "closes_md": "10-31", "closes_date": "2026-10-31", "basis": "stated", "start_term": "2027-winter", "note": "Optional early decision; page says 'end of October 2026' for an October 2027 start; passed", "source_url": "https://www.graduateschool-computerscience.de/online-application", "confidence": "checked_twice"},
+    {"intake": "winter", "group": "all", "limited_to": "early_bird", "opens_md": null, "opens_date": null, "closes_md": "10-31", "closes_date": "2026-10-31", "basis": "stated", "start_term": "2027-winter", "note": "Optional early decision; page says 'end of October 2026' for an October 2027 start; passed", "source_url": "https://www.graduateschool-computerscience.de/online-application", "confidence": "checked_once"},
     {"intake": "winter", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "04-30", "closes_date": "2027-04-30", "basis": "stated", "start_term": "2027-winter", "note": "Regular deadline; page says 'end of April 2027', no exact day", "source_url": "https://www.graduateschool-computerscience.de/online-application", "confidence": "checked_twice"},
     {"intake": "summer", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "10-31", "closes_date": null, "basis": "expected", "start_term": null, "note": "For April intake", "source_url": "https://www.graduateschool-computerscience.de/?p=221", "confidence": "checked_twice"}
    ],
@@ -16792,9 +16976,9 @@
    "last_checked": "2026-12-29",
    "deadlines": [
     {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": "05-04", "opens_date": null, "closes_md": "05-31", "closes_date": "2027-05-31", "basis": "stated", "start_term": "2027-winter", "note": "Non-EU nationality", "source_url": "https://www.uni-trier.de/index.php?id=62798&L=2", "confidence": "checked_twice"},
-    {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "05-04", "opens_date": null, "closes_md": "09-15", "closes_date": "2027-09-15", "basis": "stated", "start_term": "2027-winter", "note": "German and EU applicants", "source_url": "https://www.uni-trier.de/index.php?id=62798&L=2", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "non_eu", "limited_to": null, "opens_md": "01-05", "opens_date": null, "closes_md": "01-31", "closes_date": "2027-01-31", "basis": "stated", "start_term": "2027-summer", "note": "One-off extension for summer 2027 after a portal outage; normal yearly date is 15 Jan (opens 15 Dec). Portal opening on 5 Jan 2027 is expected, not confirmed.", "source_url": "https://www.uni-trier.de/universitaet/news/beitrag?tx_news_pi1[action]=detail&tx_news_pi1[controller]=News&tx_news_pi1[news]=30756&cHash=0b016440239a0a615eb838c0431e5463", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "03-15", "closes_date": "2027-03-15", "basis": "stated", "start_term": "2027-summer", "note": "German and EU applicants", "source_url": "https://www.uni-trier.de/index.php?id=62798&L=2", "confidence": "checked_twice"}
+    {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "05-04", "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. The page on English-taught masters has an undated table with the earlier day; the dated list gives the later one.", "source_url": "https://www.uni-trier.de/index.php?id=62798&L=2", "confidence": "checked_once"},
+    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "01-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. The page on English-taught masters has an undated table with the earlier day; the dated list gives the later one.", "source_url": "https://www.uni-trier.de/index.php?id=62798&L=2", "confidence": "checked_once"},
+    {"intake": "summer", "group": "non_eu", "limited_to": null, "opens_md": "01-05", "opens_date": null, "closes_md": "01-31", "closes_date": "2027-01-31", "basis": "stated", "start_term": "2027-summer", "note": "One-off extension for summer 2027 after a portal outage; normal yearly date is 15 Jan (opens 15 Dec). Portal opening on 5 Jan 2027 is expected, not confirmed.", "source_url": "https://www.uni-trier.de/universitaet/news/beitrag?tx_news_pi1[action]=detail&tx_news_pi1[controller]=News&tx_news_pi1[news]=30756&cHash=0b016440239a0a615eb838c0431e5463", "confidence": "checked_twice"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.uni-trier.de/fileadmin/studium/ORGA/ZSB/Bilder/STUDIENANFANG/2026-2027-Broschuere_Studienanfang.pdf", "confidence": "checked_twice"},
@@ -16840,6 +17024,20 @@
    "notes": "393.80 is the SS 2027 enrolment amount; 371.80 is the SS 2027 re-registration amount. Restriction status shown for WS 2025/26. Winter start recommended. Admission is valid for two semesters. Normal SoSe non-EU deadline is 15 Jan; other university pages may still show it. Semester fee is the SoSe 2027 re-registration amount; first semester is higher (student card).",
    "conflicts": [
     {
+     "field": "deadlines.winter.eu",
+     "note": "The page on English-taught masters has an undated table with the earlier day; the dated list gives the later one.",
+     "options": [
+      {
+       "value": ["07-15"],
+       "source_url": "https://www.uni-trier.de/index.php?id=62798&L=2"
+      },
+      {
+       "value": ["09-15"],
+       "source_url": "https://www.uni-trier.de/index.php?id=62798&L=2"
+      }
+     ]
+    },
+    {
      "field": "deadlines.summer.eu.opens",
      "options": [
       {
@@ -16852,6 +17050,20 @@
       }
      ],
      "note": "Two checks give different opening days. Both say it closes on 03-15."
+    },
+    {
+     "field": "deadlines.summer.eu",
+     "note": "The page on English-taught masters has an undated table with the earlier day; the dated list gives the later one.",
+     "options": [
+      {
+       "value": ["01-15"],
+       "source_url": "https://www.uni-trier.de/index.php?id=62798&L=2"
+      },
+      {
+       "value": ["03-15"],
+       "source_url": "https://www.uni-trier.de/index.php?id=62798&L=2"
+      }
+     ]
     }
    ],
    "old_data": {
@@ -16889,9 +17101,9 @@
    "last_checked": "2026-12-29",
    "deadlines": [
     {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": "05-04", "opens_date": null, "closes_md": "05-31", "closes_date": "2027-05-31", "basis": "stated", "start_term": "2027-winter", "note": "Non-EU nationality", "source_url": "https://www.uni-trier.de/index.php?id=62798&L=2", "confidence": "checked_twice"},
-    {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "05-04", "opens_date": null, "closes_md": "09-15", "closes_date": "2027-09-15", "basis": "stated", "start_term": "2027-winter", "note": "German and EU applicants", "source_url": "https://www.uni-trier.de/index.php?id=62798&L=2", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "non_eu", "limited_to": null, "opens_md": "01-05", "opens_date": null, "closes_md": "01-31", "closes_date": "2027-01-31", "basis": "stated", "start_term": "2027-summer", "note": "One-off extension for summer 2027 after a portal outage; normal yearly date is 15 Jan (opens 15 Dec). Portal opening on 5 Jan 2027 is expected, not confirmed.", "source_url": "https://www.uni-trier.de/universitaet/news/beitrag?tx_news_pi1[action]=detail&tx_news_pi1[controller]=News&tx_news_pi1[news]=30756&cHash=0b016440239a0a615eb838c0431e5463", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "01-05", "opens_date": null, "closes_md": "03-15", "closes_date": "2027-03-15", "basis": "stated", "start_term": "2027-summer", "note": "Planned opening 15 Dec moved to about 5 Jan 2027. An undated table on the English-taught-masters page says 15 Jan, so applying by then is safest.", "source_url": "https://www.uni-trier.de/studium/beratung-service/service/fristen/termine/bewerbungsfristen-aktuelle", "confidence": "checked_twice"}
+    {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "05-04", "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. The page on English-taught masters has an undated table with the earlier day; the dated list gives the later one.", "source_url": "https://www.uni-trier.de/index.php?id=62798&L=2", "confidence": "checked_once"},
+    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "01-05", "opens_date": null, "closes_md": "01-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. The page on English-taught masters has an undated table with the earlier day; the dated list gives the later one.", "source_url": "https://www.uni-trier.de/studium/beratung-service/service/fristen/termine/bewerbungsfristen-aktuelle", "confidence": "checked_once"},
+    {"intake": "summer", "group": "non_eu", "limited_to": null, "opens_md": "01-05", "opens_date": null, "closes_md": "01-31", "closes_date": "2027-01-31", "basis": "stated", "start_term": "2027-summer", "note": "One-off extension for summer 2027 after a portal outage; normal yearly date is 15 Jan (opens 15 Dec). Portal opening on 5 Jan 2027 is expected, not confirmed.", "source_url": "https://www.uni-trier.de/universitaet/news/beitrag?tx_news_pi1[action]=detail&tx_news_pi1[controller]=News&tx_news_pi1[news]=30756&cHash=0b016440239a0a615eb838c0431e5463", "confidence": "checked_twice"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.uni-trier.de/fileadmin/studium/ORGA/ZSB/Bilder/STUDIENANFANG/2026-2027-Broschuere_Studienanfang.pdf", "confidence": "checked_twice"},
@@ -16935,7 +17147,36 @@
     "https://www.uni-trier.de/index.php?id=742&L=2"
    ],
    "notes": "393.80 is the SS 2027 enrolment amount; 371.80 is the SS 2027 re-registration amount. Restriction status shown for WS 2025/26. University-wide summer deadlines exist (non-EU 15 Jan) but the program page does not say summer entry is possible; confirm with the department. Programme page lists only a winter start; the summer dates are the general ones for all admission-free English-taught masters. Admission is valid for two semesters. Normal SoSe non-EU deadline is 15 Jan; other university pages may still show it. Semester fee is the SoSe 2027 re-registration amount; first semester is higher (student card).",
-   "conflicts": [],
+   "conflicts": [
+    {
+     "field": "deadlines.winter.eu",
+     "note": "The page on English-taught masters has an undated table with the earlier day; the dated list gives the later one.",
+     "options": [
+      {
+       "value": ["07-15"],
+       "source_url": "https://www.uni-trier.de/index.php?id=62798&L=2"
+      },
+      {
+       "value": ["09-15"],
+       "source_url": "https://www.uni-trier.de/index.php?id=62798&L=2"
+      }
+     ]
+    },
+    {
+     "field": "deadlines.summer.eu",
+     "note": "The page on English-taught masters has an undated table with the earlier day; the dated list gives the later one.",
+     "options": [
+      {
+       "value": ["01-15"],
+       "source_url": "https://www.uni-trier.de/studium/beratung-service/service/fristen/termine/bewerbungsfristen-aktuelle"
+      },
+      {
+       "value": ["03-15"],
+       "source_url": "https://www.uni-trier.de/studium/beratung-service/service/fristen/termine/bewerbungsfristen-aktuelle"
+      }
+     ]
+    }
+   ],
    "old_data": {
     "portal_name": "PORTA",
     "daad_url": "https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/6304/",
@@ -17055,7 +17296,7 @@
     {"intake": "winter", "group": "all", "limited_to": null, "opens_md": "04-01", "opens_date": null, "closes_md": "05-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "first window", "source_url": "https://www.uni-ulm.de/en/einrichtungen/saps/studiengaenge/artificial-intelligence-for-connected-industries", "confidence": "checked_twice"},
     {"intake": "winter", "group": "all", "limited_to": null, "opens_md": "06-01", "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "second window", "source_url": "https://www.uni-ulm.de/en/einrichtungen/saps/studiengaenge/artificial-intelligence-for-connected-industries", "confidence": "checked_twice"},
     {"intake": "summer", "group": "all", "limited_to": null, "opens_md": "10-15", "opens_date": null, "closes_md": "11-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "first window", "source_url": "https://www.uni-ulm.de/en/einrichtungen/saps/studiengaenge/artificial-intelligence-for-connected-industries", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "all", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": "2027-summer", "note": "second window; another Ulm page says opens 2 Dec", "source_url": "https://www.uni-ulm.de/en/einrichtungen/saps/studiengaenge/artificial-intelligence-for-connected-industries", "confidence": "checked_twice"}
+    {"intake": "summer", "group": "all", "limited_to": null, "opens_md": "12-01", "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": "2027-summer", "note": "second window; another Ulm page says opens 2 Dec", "source_url": "https://www.uni-ulm.de/en/einrichtungen/saps/studiengaenge/artificial-intelligence-for-connected-industries", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": null, "valid_from": null, "valid_to": null, "note": null, "source_url": null, "confidence": "not_confirmed"},
@@ -18790,7 +19031,7 @@
    "group": "core",
    "last_checked": "2026-12-29",
    "deadlines": [
-    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": "04-01", "opens_date": null, "closes_md": "05-31", "closes_date": "2027-05-31", "basis": "stated", "start_term": "2027-winter", "note": "Same date for UNI (M.Sc.) and HfK (M.A.)", "source_url": "https://www.uni-bremen.de/studium/orientieren-bewerben/studienangebot/dbs/study/digital-media-media-informatics-media-design-master", "confidence": "checked_twice"},
+    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": "04-01", "opens_date": null, "closes_md": "05-31", "closes_date": "2027-05-31", "basis": "stated", "start_term": "2027-winter", "note": "Same date for UNI (M.Sc.) and HfK (M.A.)", "source_url": "https://www.uni-bremen.de/studium/orientieren-bewerben/studienangebot/dbs/study/digital-media-media-informatics-media-design-master", "confidence": "checked_once"},
     {"intake": "summer", "group": "all", "limited_to": "other", "opens_md": "12-01", "opens_date": null, "closes_md": "01-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "Advanced-semester entry only; beginners start in winter only", "source_url": "https://www.uni-bremen.de/studium/orientieren-bewerben/studienangebot/dbs/study/digital-media-media-informatics-media-design-master", "confidence": "checked_twice"}
    ],
    "tuition": [
@@ -19908,7 +20149,7 @@
     {"intake": "winter", "group": "eu", "limited_to": "german_degree", "opens_md": null, "opens_date": null, "closes_md": "09-30", "closes_date": null, "basis": "expected", "start_term": null, "note": "General deadline, not for foreign degrees; English programme page says 11 October", "source_url": "https://www.uni-koblenz.de/de/studium/studienangebot/e-government-msc", "confidence": "checked_twice"},
     {"intake": "summer", "group": "non_eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "12-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "International applicants, non-EU citizens", "source_url": "https://www.uni-koblenz.de/de/studium/studienangebot/e-government-msc", "confidence": "checked_twice"},
     {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "01-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "International applicants, EU citizens", "source_url": "https://www.uni-koblenz.de/de/studium/studienangebot/e-government-msc", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "eu", "limited_to": "german_degree", "opens_md": null, "opens_date": null, "closes_md": "03-15", "closes_date": "2027-03-15", "basis": "stated", "start_term": null, "note": "General deadline, not for foreign degrees; English programme page says 28 March", "source_url": "https://www.uni-koblenz.de/en/studies/application-and-admission/the-path-to-studying/deadlines-and-dates", "confidence": "checked_twice"}
+    {"intake": "summer", "group": "eu", "limited_to": "german_degree", "opens_md": null, "opens_date": null, "closes_md": "03-15", "closes_date": "2027-03-15", "basis": "stated", "start_term": null, "note": "General deadline, not for foreign degrees; English programme page says 28 March", "source_url": "https://www.uni-koblenz.de/en/studies/application-and-admission/the-path-to-studying/deadlines-and-dates", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.uni-koblenz.de/en/international-relations-office/incomings/degree-seeking-students/fees-and-funding", "confidence": "checked_twice"},
@@ -20358,8 +20599,8 @@
    "deadlines": [
     {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "05-31", "closes_date": null, "basis": "expected", "start_term": null, "note": "Portal opens mid April", "source_url": "https://master-geoinformatics.com/apply", "confidence": "checked_twice"},
     {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "From early June", "source_url": "https://master-geoinformatics.com/apply", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "non_eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "11-30", "closes_date": "2026-11-30", "basis": "stated", "start_term": "2027-summer", "note": "Portal opens late September", "source_url": "https://master-geoinformatics.com/apply", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": "2027-summer", "note": "From early December", "source_url": "https://master-geoinformatics.com/apply", "confidence": "checked_twice"}
+    {"intake": "summer", "group": "non_eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "11-30", "closes_date": "2026-11-30", "basis": "stated", "start_term": "2027-summer", "note": "Portal opens late September", "source_url": "https://master-geoinformatics.com/apply", "confidence": "checked_once"},
+    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": "2027-summer", "note": "From early December", "source_url": "https://master-geoinformatics.com/apply", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.uni-muenster.de/studium/kosten/semesterbeitrag.html", "confidence": "checked_twice"},
@@ -20984,7 +21225,7 @@
    "group": "core",
    "last_checked": "2026-12-29",
    "deadlines": [
-    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": "04-01", "opens_date": null, "closes_md": "08-15", "closes_date": "2026-08-15", "basis": "stated", "start_term": "2026-winter", "note": "Date listed for WS 2026/27; WS 2027/28 date not yet in table", "source_url": "https://www.uni-potsdam.de/en/studium/application-enrollment/application-master", "confidence": "checked_twice"}
+    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": "04-01", "opens_date": null, "closes_md": "08-15", "closes_date": "2026-08-15", "basis": "stated", "start_term": "2026-winter", "note": "Date listed for WS 2026/27; WS 2027/28 date not yet in table", "source_url": "https://www.uni-potsdam.de/en/studium/application-enrollment/application-master", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.uni-potsdam.de/en/studium/what-to-study/master/bioinformatics", "confidence": "checked_twice"},
@@ -21601,7 +21842,7 @@
    "group": "core",
    "last_checked": "2026-12-29",
    "deadlines": [
-    {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": "01-01", "opens_date": null, "closes_md": "04-30", "closes_date": "2027-04-30", "basis": "stated", "start_term": "2027-winter", "note": "non-EU nationals", "source_url": "https://www.uni-siegen.de/studium/master/computer-science", "confidence": "checked_twice"},
+    {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": "01-01", "opens_date": null, "closes_md": "04-30", "closes_date": "2027-04-30", "basis": "stated", "start_term": "2027-winter", "note": "non-EU nationals", "source_url": "https://www.uni-siegen.de/studium/master/computer-science", "confidence": "checked_once"},
     {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "04-01", "opens_date": null, "closes_md": "09-30", "closes_date": null, "basis": "expected", "start_term": null, "note": "general window (not non-EU)", "source_url": "https://www.uni-siegen.de/studium/master/computer-science", "confidence": "checked_twice"},
     {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "10-01", "opens_date": null, "closes_md": "03-31", "closes_date": null, "basis": "expected", "start_term": null, "note": "general window; no non-EU summer window listed", "source_url": "https://www.uni-siegen.de/studium/master/computer-science", "confidence": "checked_twice"}
    ],
@@ -21767,7 +22008,7 @@
     {"intake": "winter", "group": "non_eu", "limited_to": null, "opens_md": "01-01", "opens_date": null, "closes_md": "04-30", "closes_date": null, "basis": "expected", "start_term": null, "note": "Non-EU", "source_url": "https://www.uni-siegen.de/studium/master/quantum-science", "confidence": "checked_twice"},
     {"intake": "winter", "group": "eu", "limited_to": null, "opens_md": "04-01", "opens_date": null, "closes_md": "08-31", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree", "source_url": "https://www.uni-siegen.de/nt/quantumscience/admission.html?lang=de", "confidence": "checked_once"},
     {"intake": "summer", "group": "non_eu", "limited_to": null, "opens_md": "08-01", "opens_date": null, "closes_md": "10-31", "closes_date": null, "basis": "expected", "start_term": null, "note": "Non-EU; year before start", "source_url": "https://www.uni-siegen.de/studium/master/quantum-science", "confidence": "checked_twice"},
-    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "10-01", "opens_date": null, "closes_md": "03-31", "closes_date": null, "basis": "expected", "start_term": null, "note": "EU; English programme page says 30 March", "source_url": "https://www.uni-siegen.de/studium/master/quantum-science", "confidence": "checked_twice"}
+    {"intake": "summer", "group": "eu", "limited_to": null, "opens_md": "10-01", "opens_date": null, "closes_md": "03-30", "closes_date": null, "basis": "expected", "start_term": null, "note": "Official pages disagree. The English program page says 30 March, the German one 31 March.", "source_url": "https://www.uni-siegen.de/studium/master/quantum-science", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 0, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://www.uni-siegen.de/studentsstudyprogram/msc-quantenwissenschaften", "confidence": "checked_once"},
@@ -21824,6 +22065,20 @@
       }
      ],
      "note": "The central page https://www.uni-siegen.de/studium/master/quantum-science says 30 September, the department page https://www.uni-siegen.de/en/studentsstudyprogram/m-sc-quantum-science (modified 25 Nov 2026) says 31 August."
+    },
+    {
+     "field": "deadlines.summer.eu",
+     "note": "The English program page says 30 March, the German one 31 March.",
+     "options": [
+      {
+       "value": ["03-30"],
+       "source_url": "https://www.uni-siegen.de/studium/master/quantum-science"
+      },
+      {
+       "value": ["03-31"],
+       "source_url": "https://www.uni-siegen.de/studium/master/quantum-science"
+      }
+     ]
     }
    ],
    "old_data": {
@@ -21942,7 +22197,7 @@
    },
    "last_checked": "2026-12-29",
    "deadlines": [
-    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": "11-15", "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": "2027-winter", "note": "about 9 months before start", "source_url": "https://www.infotech.uni-stuttgart.de/", "confidence": "checked_twice"},
+    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": "11-15", "opens_date": null, "closes_md": "01-15", "closes_date": "2027-01-15", "basis": "stated", "start_term": "2027-winter", "note": "about 9 months before start", "source_url": "https://www.infotech.uni-stuttgart.de/", "confidence": "checked_once"},
     {"intake": "summer", "group": "all", "limited_to": null, "opens_md": "05-15", "opens_date": null, "closes_md": "07-15", "closes_date": null, "basis": "expected", "start_term": null, "note": "about 9 months before start, in the year before", "source_url": "https://www.infotech.uni-stuttgart.de/", "confidence": "checked_twice"}
    ],
    "tuition": [
@@ -22324,7 +22579,7 @@
    "group": "core",
    "last_checked": "2026-12-29",
    "deadlines": [
-    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "04-30", "closes_date": "2027-04-30", "basis": "stated", "start_term": "2027-winter", "note": "Same date for EU and non-EU; portal expected to open February 2027", "source_url": "https://uni-tuebingen.de/en/study/finding-a-course/degree-programs-available/detail/course/machine-learning-master/", "confidence": "checked_twice"}
+    {"intake": "winter", "group": "all", "limited_to": null, "opens_md": null, "opens_date": null, "closes_md": "04-30", "closes_date": "2027-04-30", "basis": "stated", "start_term": "2027-winter", "note": "Same date for EU and non-EU; portal expected to open February 2027", "source_url": "https://uni-tuebingen.de/en/study/finding-a-course/degree-programs-available/detail/course/machine-learning-master/", "confidence": "checked_once"}
    ],
    "tuition": [
     {"group": "non_eu", "amount_eur": 1500, "valid_from": null, "valid_to": null, "note": null, "source_url": "https://uni-tuebingen.de/en/study/organizing-your-studies/fees/tuition-fees/", "confidence": "checked_twice"},
