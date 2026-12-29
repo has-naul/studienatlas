@@ -2,7 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import {
-  AALEN_ELECTRICAL, AALEN_MARKETING, PREFIX, basePrograms, blobText, button, captureDownloads, count, nav,
+  AALEN_ELECTRICAL, AALEN_MARKETING, PREFIX, basePrograms, blobText, button, captureDownloads, cells, count, nav,
   openApp, rowOf, rows, store, stored, summary,
 } from './helpers';
 
@@ -52,14 +52,12 @@ describe('shortlist', () => {
     expect(stored('shortlist')).toEqual(['gone']);
   });
 
-  // Existing fault, fixed in T8: Explorer filters also hide programs in the shortlist.
-  it('hides shortlisted programs that do not match the Explorer filters', async () => {
+  it('shows every shortlisted program, whatever the Explorer filters say', async () => {
     store('shortlist', TWO);
     const { user } = openApp('/?city=Berlin');
     await user.click(nav('Shortlist'));
     expect(nav('Shortlist').textContent).toBe('Shortlist2');
-    expect(count()).toBe(0);
-    expect(screen.getByText('No programs match your current filters')).toBeTruthy();
+    expect(count()).toBe(2);
   });
 });
 
@@ -81,7 +79,7 @@ describe('compare', () => {
     expect(heads[2]).toContain(AALEN_MARKETING.name);
     expect([...dialog.querySelectorAll('tbody th')].map((h) => h.textContent)).toEqual([
       'City', 'Degree & ECTS', 'Intake', 'Deadline', 'Application route', 'Portal', 'VPD required',
-      'Restricted', 'IELTS', 'GRE', 'Exam / interview', 'Tuition per semester', 'Application fee',
+      'Restricted', 'Minimum grade (German scale)', 'Subject credits (ECTS)', 'IELTS', 'GRE', 'Exam / interview', 'Tuition per semester', 'Application fee',
       'QS / THE Rank',
     ]);
     expect(dialog.querySelectorAll('tbody tr')[3].textContent)
@@ -114,21 +112,26 @@ describe('CSV export', () => {
     expect(files[0].blob.type).toBe('text/csv;charset=utf-8');
 
     const text = await blobText(files[0].blob);
-    expect(text.startsWith('\uFEFF"University","City","Course","Degree","ECTS","Duration (sem)","Intake","Applicant Group",' +
-      '"Deadline","Deadline Status","Deadline Note","Start of Studies","Application Route","Portal Name","Portal URL","VPD Required","Restricted","IELTS","GRE",' +
-      '"Exam / Interview","Exam Details","Tuition / Sem (EUR)","Annual Tuition (EUR)","Tuition Note",' +
-      '"Application Fee (EUR)","QS Rank","THE Rank","Course URL","DAAD URL","Personal Notes"\r\n')).toBe(true);
-    const lines = text.split('\r\n');
-    expect(lines).toHaveLength(284);
+    // Every column from before T8 keeps its name and order.
+    const [headers, ...programs] = text.slice(1).split('\r\n').map(cells);
+    const old = ['University', 'City', 'Course', 'Degree', 'ECTS', 'Duration (sem)', 'Intake', 'Applicant Group',
+      'Deadline', 'Deadline Status', 'Deadline Note', 'Start of Studies', 'Application Route', 'Portal Name', 'Portal URL',
+      'VPD Required', 'Restricted', 'IELTS', 'GRE', 'Exam / Interview', 'Exam Details', 'Tuition / Sem (EUR)',
+      'Annual Tuition (EUR)', 'Tuition Note', 'Application Fee (EUR)', 'QS Rank', 'THE Rank', 'Course URL', 'DAAD URL',
+      'Personal Notes'];
+    expect(headers.filter((name) => old.includes(name))).toEqual(old);
+    expect(programs).toHaveLength(283);
     const url = 'https://www.hs-aalen.de/en/study-programmes/economy-management/master/marketing-and-artificial-intelligence/';
-    expect(lines.find((line) => line.includes(AALEN_MARKETING.name))).toBe(
-      `"Aalen University","Aalen","${AALEN_MARKETING.name}","Master of Arts","90","3","Winter & Summer",` +
-      `"Non-EU","2027-03-15","Opening date unknown","","winter 2027/28",` +
-      `"VPD + Uni own portal (not confirmed)","Aalen Application Portal","${url}","Yes","NC","6",` +
-      `"Not required (not confirmed)","None (not confirmed)","None (document and grade review)","1500","3000","","75","","","${url}",` +
-      '"https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/9129/",' +
-      '"Say ""hello"", twice"'
-    );
+    const row = programs.find((p) => p[2] === AALEN_MARKETING.name)!;
+    expect(old.map((name) => row[headers.indexOf(name)])).toEqual([
+      'Aalen University', 'Aalen', AALEN_MARKETING.name, 'Master of Arts', '90', '3', 'Winter & Summer',
+      'Non-EU', '2027-03-15', 'Opening date unknown', '', 'winter 2027/28',
+      'VPD + Uni own portal (not confirmed)', 'Aalen Application Portal', url, 'Yes', 'NC', '6',
+      'Not required (not confirmed)', 'None (not confirmed)', 'None (document and grade review) (not confirmed)',
+      '1500', '3000', '', '75', '', '', url,
+      'https://www2.daad.de/deutschland/studienangebote/international-programmes/en/detail/9129/',
+      'Say "hello", twice',
+    ]);
   });
 
   it('exports the shortlist under its own name', async () => {
@@ -182,7 +185,7 @@ describe('print', () => {
     expect(window.print).toHaveBeenCalledTimes(1);
   });
 
-  it('marks controls as not printed and leaves the table printed', () => {
+  it('leaves the whole screen out of the print, which has its own page', () => {
     store('shortlist', basePrograms.slice(0, 30).map((p) => p.id));
     store('hiddenColumns', ['gre']);
     openApp('/#shortlist');
@@ -193,18 +196,18 @@ describe('print', () => {
     expect(hidden(button('Compare (0)'))).toBe(true);
     expect(hidden(button('+ GRE'))).toBe(true);
     expect(hidden(screen.getByRole('navigation', { name: 'Pagination' }))).toBe(true);
-    expect(hidden(screen.getByRole('heading', { level: 1 }))).toBe(false);
-    expect(hidden(document.querySelector('main table'))).toBe(false);
+    expect(hidden(document.querySelector('main table'))).toBe(true);
+    expect(hidden(screen.getByRole('region', { name: 'Shortlist for printing' }))).toBe(false);
     const css = readFileSync('src/index.css', 'utf8');
     expect(css).toMatch(/@media print \{\s*\.no-print \{\s*display: none !important;/);
   });
 
-  // Existing fault, fixed in T8: only the page on screen is in the document that gets printed.
-  it('prints only the first 25 of 30 shortlisted programs', () => {
+  it('prints all 30 of 30 shortlisted programs', () => {
     store('shortlist', basePrograms.slice(0, 30).map((p) => p.id));
     openApp('/#shortlist');
     expect(count()).toBe(30);
     expect(rows()).toHaveLength(25);
+    expect(screen.getByRole('region', { name: 'Shortlist for printing' }).querySelectorAll('ol > li')).toHaveLength(30);
   });
 });
 

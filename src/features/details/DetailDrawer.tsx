@@ -1,7 +1,7 @@
 import { NotConfirmed } from '../../components/NotConfirmed';
 import { ProgramName } from '../../components/ProgramName';
 import { NEEDS_CHECKING, UNKNOWN, confidenceText } from '../../rules/text';
-import { Bookmark, ExternalLink, Link, Mail, Pencil, X } from 'lucide-react';
+import { Bookmark, ExternalLink, Flag, Link, Mail, Pencil, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { DeadlineSchedule, DeadlineText } from '../deadlines/DeadlineText';
 import { DetailsTuition, FeeDetails } from '../fees/Tuition';
@@ -26,6 +26,7 @@ interface DetailDrawerProps {
   note: string;
   onNoteChange: (id: string, text: string) => void;
   onEdit: (program: Program) => void;
+  onReport: (program: Program) => void;
   profile: StudentProfile;
   showToast: (msg: string) => void;
 }
@@ -38,6 +39,7 @@ export function DetailDrawer({
   note,
   onNoteChange,
   onEdit,
+  onReport,
   profile,
   showToast,
 }: DetailDrawerProps) {
@@ -180,6 +182,15 @@ export function DetailDrawer({
           >
             <Pencil className="h-3.5 w-3.5" />
             Suggest correction
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onReport(program)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#D8DFE9] px-3 py-2 text-xs font-semibold text-[#526075] hover:bg-[#F1F4F9] dark:border-[#2A3950] dark:text-[#C3CFDF] dark:hover:bg-[#1E2B3E]"
+          >
+            <Flag className="h-3.5 w-3.5" />
+            Report issue
           </button>
         </div>
 

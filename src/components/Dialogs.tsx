@@ -27,10 +27,10 @@ export function Dialogs({ dialogs, programById, shortlist, profile, showToast }:
     setShowCompare,
     suggestTarget,
     setSuggestTarget,
-    showReportModal,
-    setShowReportModal,
+    reportTarget,
+    setReportTarget,
   } = dialogs;
-  const { shortlistSet, toggleShortlist, notes, setNote, compareIds } = shortlist;
+  const { shortlistSet, toggleShortlist, notes, noteOf, setNote, compareIds, missingIds } = shortlist;
 
   const selectedProgram = selectedProgramId ? programById.get(selectedProgramId) ?? null : null;
   const requirementsProgram = requirementsProgramId
@@ -51,11 +51,21 @@ export function Dialogs({ dialogs, programById, shortlist, profile, showToast }:
         note={selectedProgram ? notes[selectedProgram.id] ?? '' : ''}
         onNoteChange={setNote}
         onEdit={(p) => setSuggestTarget(p)}
+        onReport={(p) => setReportTarget(p)}
         profile={profile}
         showToast={showToast}
       />
       {selectedProgramId && !selectedProgram && (
-        <UnknownProgram onClose={() => setSelectedProgramId(null)} />
+        <UnknownProgram
+          id={selectedProgramId}
+          isSaved={missingIds.includes(selectedProgramId)}
+          note={noteOf(selectedProgramId)}
+          onTakeOff={() => {
+            toggleShortlist(selectedProgramId);
+            setSelectedProgramId(null);
+          }}
+          onClose={() => setSelectedProgramId(null)}
+        />
       )}
 
       {/* Requirements Pop-up Modal */}
@@ -68,7 +78,7 @@ export function Dialogs({ dialogs, programById, shortlist, profile, showToast }:
       />
 
       {/* Side-by-side Compare Modal */}
-      {showCompare && (
+      {showCompare && compareList.length >= 2 && (
         <CompareModal programs={compareList} onClose={() => setShowCompare(false)} />
       )}
 
@@ -82,9 +92,11 @@ export function Dialogs({ dialogs, programById, shortlist, profile, showToast }:
       )}
 
       {/* Report Issue / Feedback Modal */}
-      {showReportModal && (
+      {reportTarget !== undefined && (
         <ReportIssueModal
-          onClose={() => setShowReportModal(false)}
+          initial={reportTarget}
+          programs={[...programById.values()]}
+          onClose={() => setReportTarget(undefined)}
           onSubmittedToast={showToast}
         />
       )}

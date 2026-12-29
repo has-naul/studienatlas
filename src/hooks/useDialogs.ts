@@ -9,7 +9,8 @@ export function useDialogs() {
   const [showCompare, setShowCompare] = useState(false);
   // undefined = closed, null = suggest a new program, a program = suggest a correction
   const [suggestTarget, setSuggestTarget] = useState<Program | null | undefined>(undefined);
-  const [showReportModal, setShowReportModal] = useState(false);
+  // The same for the report form: null = no program chosen yet.
+  const [reportTarget, setReportTarget] = useState<Program | null | undefined>(undefined);
 
   return {
     selectedProgramId,
@@ -20,8 +21,8 @@ export function useDialogs() {
     setShowCompare,
     suggestTarget,
     setSuggestTarget,
-    showReportModal,
-    setShowReportModal,
+    reportTarget,
+    setReportTarget,
   };
 }
 

@@ -96,6 +96,10 @@ export function blobText(blob: Blob): Promise<string> {
   });
 }
 
+/** The cells of one line of the CSV export. */
+export const cells = (line: string) =>
+  [...line.matchAll(/"((?:[^"]|"")*)"(?:,|$)/g)].map((m) => m[1].replaceAll('""', '"'));
+
 /** All programs as a non-EU student sees them at the fixed test time, for any intake. */
 export const basePrograms = programsFor({ group: 'non_eu', intake: 'all' }, new Date(NOW));
 

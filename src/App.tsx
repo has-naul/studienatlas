@@ -19,7 +19,9 @@ import { useResults } from './features/explorer/useResults';
 import { ProfileBar } from './features/matching/ProfileBar';
 import { CompareBar } from './features/shortlist/CompareBar';
 import { programsForTab } from './features/shortlist/programsForTab';
+import { RemovedPrograms } from './features/shortlist/RemovedPrograms';
 import { ShortlistActions } from './features/shortlist/ShortlistActions';
+import { ShortlistPrint } from './features/shortlist/ShortlistPrint';
 import { useDialogs } from './hooks/useDialogs';
 import { DEFAULT_FILTERS, useFilters } from './hooks/useFilters';
 import { useMatchStats, useProfile } from './hooks/useProfile';
@@ -53,12 +55,14 @@ export default function App() {
   const columns = useColumns();
   const dialogs = useDialogs();
 
-  const { shownCount, shortlistSet, toggleShortlist, compareIds } = shortlist;
+  const { missingIds, shortlistSet, toggleShortlist, compareIds } = shortlist;
   const programs = useMemo(
     () => programsForTab(tab, student.programs, shortlistSet),
     [tab, student.programs, shortlistSet]
   );
   const results = useResults({ programs, filters, profile, tab });
+  const intake = chosenIntake(filters, profile);
+  const savedCount = shortlistSet.size;
   const matchStats = useMatchStats(programs, profile);
   const showClosed = (show: boolean) => setFilters((f) => ({ ...f, showClosed: show }));
   const openDetails = (p: Program) => dialogs.setSelectedProgramId(p.id);
@@ -68,25 +72,28 @@ export default function App() {
       <Header
         tab={tab}
         onTabChange={setTab}
-        shortlistCount={shownCount}
+        shortlistCount={savedCount}
         student={student}
         dark={dark}
         onToggleDark={toggleDark}
         onSuggest={() => dialogs.setSuggestTarget(null)}
-        onReport={() => dialogs.setShowReportModal(true)}
+        onReport={() => dialogs.setReportTarget(null)}
       />
 
       <SavedDataPanel backup={backup} />
 
-      <main className="mx-auto w-full px-4 py-3 sm:px-6 sm:py-5 lg:px-8">
+      <main
+        // The shortlist has its own page for printing.
+        className={`mx-auto w-full px-4 py-3 sm:px-6 sm:py-5 lg:px-8 ${tab === 'shortlist' ? 'no-print' : ''}`}
+      >
         <Hero tab={tab} programCount={student.programs.length}>
-          {tab === 'explorer' && <IntakeSwitch filters={filters} setFilters={setFilters} />}
+          {tab !== 'calendar' && <IntakeSwitch filters={filters} setFilters={setFilters} />}
         </Hero>
 
         {tab === 'calendar' ? (
           <DeadlineCalendar
             programs={student.programs}
-            situation={{ group: student.group, intake: chosenIntake(filters, profile) }}
+            situation={{ group: student.group, intake }}
             now={student.now}
             shortlist={shortlistSet}
             onToggleShortlist={toggleShortlist}
@@ -102,15 +109,16 @@ export default function App() {
               totalCount={programs.length}
               open={profileOpen}
               onToggleOpen={() => setProfileOpen((o) => !o)}
+              canHide={tab === 'explorer'}
             />
-            <FilterPanel
+            {tab === 'explorer' && <FilterPanel
               filters={filters}
               cities={cities}
               open={filtersOpen}
               onToggleOpen={() => setFiltersOpen((o) => !o)}
               onChange={setFilters}
               onReset={() => setFilters({ ...DEFAULT_FILTERS, intake: filters.intake, showClosed: filters.showClosed })}
-            />
+            />}
             <Toolbar
               {...{ tab, filters, setFilters, results, columns, viewMode, setViewMode, showToast }}
               notes={shortlist.notes}
@@ -119,8 +127,11 @@ export default function App() {
                 <ShortlistActions printDisabled={results.sorted.length === 0} backup={backup} />
               )}
             </Toolbar>
+            {tab === 'shortlist' && (
+              <RemovedPrograms ids={missingIds} noteOf={shortlist.noteOf} onTakeOff={toggleShortlist} />
+            )}
             <SummaryStrip results={results} showClosed={filters.showClosed} onShowClosed={showClosed} />
-            {tab === 'shortlist' && shownCount > 0 && (
+            {tab === 'shortlist' && savedCount > 0 && (
               <CompareBar
                 compareIds={compareIds}
                 onClear={shortlist.clearCompare}
@@ -130,7 +141,7 @@ export default function App() {
             {viewMode === 'table' && <HiddenColumnsStrip columns={columns} />}
             {results.sorted.length === 0 ? (
               <EmptyState
-                shortlistEmpty={tab === 'shortlist' && shownCount === 0}
+                shortlistEmpty={tab === 'shortlist'}
                 hiddenClosed={results.closedCount}
                 onShowClosed={() => showClosed(true)}
                 onBrowse={() => setTab('explorer')}
@@ -153,6 +164,15 @@ export default function App() {
           </>
         )}
       </main>
+      {tab === 'shortlist' && (
+        <ShortlistPrint
+          programs={results.sorted}
+          missingIds={missingIds}
+          noteOf={shortlist.noteOf}
+          situation={{ group: student.group, intake }}
+          now={student.now}
+        />
+      )}
 
       <Footer programCount={student.programs.length} onClearData={backup.askToClear} />
       <Dialogs {...{ dialogs, shortlist, profile, showToast }} programById={student.programById} />

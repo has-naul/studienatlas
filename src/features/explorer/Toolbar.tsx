@@ -37,7 +37,8 @@ export function Toolbar({
 }: ToolbarProps) {
   return (
     <div ref={resultsTopRef} className="no-print mt-3 mb-3 flex sm:mt-4 flex-wrap items-center justify-between gap-3 scroll-mt-20">
-      <div className="relative min-w-[260px] flex-1 max-w-xl">
+      {/* The search is for the Explorer. The shortlist always shows every saved program. */}
+      {tab === 'explorer' && <div className="relative min-w-[260px] flex-1 max-w-xl">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#526075]" />
         <input
           type="search"
@@ -46,7 +47,7 @@ export function Toolbar({
           placeholder="Search university, course, portal (TUMonline, campo, RWTHonline), city…"
           className="h-10 w-full rounded-lg border border-[#D8DFE9] bg-white pl-9 pr-3 text-sm text-[#101828] focus:border-[#1E40AF] focus:outline-none dark:border-[#2A3950] dark:bg-[#151F2E] dark:text-[#EEF2F7]"
         />
-      </div>
+      </div>}
 
       <div className="flex flex-wrap items-center gap-2">
         <label className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#17162E] bg-white px-2.5 py-1.5 text-xs font-bold text-[#17162E] dark:border-[#7666EE] dark:bg-[#16152B] dark:text-[#F4F3FF]">

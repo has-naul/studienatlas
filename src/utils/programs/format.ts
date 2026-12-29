@@ -1,5 +1,5 @@
 import { UNKNOWN } from '../../rules/text';
-import type { Program } from '../../types';
+import type { CheckedField, Program } from '../../types';
 
 const euroFmt = new Intl.NumberFormat('en-IE', {
   style: 'currency',
@@ -78,6 +78,21 @@ export function gpaText(p: Program): string {
   const limit = p.min_gpa.toFixed(1);
   if (p.gpa_flexibility === 'tiered' && p.min_gpa_direct != null) return `≤ ${p.min_gpa_direct.toFixed(1)}–${limit}`;
   return p.gpa_flexibility === 'alternative_route' ? `≤ ${limit} (or alt. route)` : `≤ ${limit}`;
+}
+
+/** The value, the word for a missing value, or the value with the words "not confirmed". */
+export function known(p: Program, field: CheckedField, value: string | number | null, missing = UNKNOWN): string {
+  if (value === null || value === '') return missing;
+  return p.unconfirmed.has(field) ? `${value} (not confirmed)` : String(value);
+}
+
+/** The minimum grade with its trust. */
+export const gradeText = (p: Program) => (gpaText(p) === UNKNOWN ? UNKNOWN : known(p, 'gpa', gpaText(p)));
+
+/** The degree and credits by subject that are asked for, with their trust. */
+export function creditsText({ record: { subject_credits: credits } }: Program): string {
+  if (!credits.value) return UNKNOWN;
+  return credits.confidence === 'not_confirmed' ? `${credits.value} (not confirmed)` : credits.value;
 }
 
 export function parseRankNumber(rank: string | null | undefined): number | null {

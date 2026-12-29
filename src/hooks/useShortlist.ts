@@ -8,16 +8,16 @@ export function useShortlist(showToast: (msg: string) => void) {
   const [notes, setNotes] = useSavedState<Record<string, string>>('notes', {});
   const [chosenIds, setCompareIds] = useState<Set<string>>(new Set());
 
-  const shortlistSet = useMemo(() => new Set(shortlistIds), [shortlistIds]);
+  const shortlistSet = useMemo(
+    () => new Set(shortlistIds.filter((id) => recordById.has(id))),
+    [shortlistIds]
+  );
+  // Programs that left the data stay saved until the student takes them off. They are not counted.
+  const missingIds = useMemo(() => shortlistIds.filter((id) => !recordById.has(id)), [shortlistIds]);
   // A restore or a deletion can take programs out of the shortlist.
   const compareIds = useMemo(
     () => new Set([...chosenIds].filter((id) => shortlistSet.has(id))),
     [chosenIds, shortlistSet]
-  );
-  // Programs that left the data stay saved, in case they come back, but are not counted or shown.
-  const shownCount = useMemo(
-    () => shortlistIds.filter((id) => recordById.has(id)).length,
-    [shortlistIds]
   );
 
   const toggleShortlist = (id: string) => {
@@ -47,14 +47,17 @@ export function useShortlist(showToast: (msg: string) => void) {
   };
 
   const setNote = (id: string, text: string) => setNotes((prev) => ({ ...prev, [id]: text }));
+  /** Safe for any id, also one like "constructor" from a damaged file or link. */
+  const noteOf = (id: string) => (Object.hasOwn(notes, id) ? notes[id] : '');
   const clearCompare = () => setCompareIds(new Set());
 
   return {
     shortlistIds,
-    shownCount,
+    missingIds,
     shortlistSet,
     toggleShortlist,
     notes,
+    noteOf,
     setNote,
     compareIds,
     toggleCompare,

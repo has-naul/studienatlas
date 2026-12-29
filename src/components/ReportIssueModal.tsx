@@ -1,11 +1,21 @@
-import { CheckCircle2, Copy, Flag, Mail, Send, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { hasAutomatedEndpoint, SUBMISSION_CONFIG } from '../config/submission';
+import { Flag, X } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { useDialogKeys } from '../hooks/useDialogKeys';
+import { groupName } from '../rules/text';
+import type { Program } from '../types';
+import { programLink } from '../utils/programLink';
+import { CannotSendNotice, SentMessage, SubmissionNotice, SubmitLabel, useSubmission } from './Submission';
 
 interface ReportIssueModalProps {
+  /** The program the report is about, if it was opened from one. */
+  initial: Program | null;
+  programs: Program[];
   onClose: () => void;
   onSubmittedToast: (msg: string) => void;
 }
+
+/** Different for every program, so that the text leads back to it. */
+const labelOf = (p: Program) => `${p.name} (${p.university}, ${p.city})`;
 
 type ReportCategory =
   | 'Incorrect program information'
@@ -13,125 +23,47 @@ type ReportCategory =
   | 'Website bug / UI issue'
   | 'Feature request / feedback';
 
-export function ReportIssueModal({ onClose, onSubmittedToast }: ReportIssueModalProps) {
+export function ReportIssueModal({ initial, programs, onClose, onSubmittedToast }: ReportIssueModalProps) {
   const [category, setCategory] = useState<ReportCategory>('Incorrect program information');
-  const [programRef, setProgramRef] = useState('');
+  const [programRef, setProgramRef] = useState(initial ? labelOf(initial) : '');
   const [email, setEmail] = useState('');
   const [sourceUrl, setSourceUrl] = useState('');
   const [details, setDetails] = useState('');
   const [botcheck, setBotcheck] = useState('');
+  const program = programs.find((p) => labelOf(p) === programRef.trim()) ?? null;
 
-  const [submitting, setSubmitting] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [submittedPayload, setSubmittedPayload] = useState<string | null>(null);
-  const [sentAutomatically, setSentAutomatically] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const submission = useSubmission({
+    trap: botcheck,
+    onSent: () => onSubmittedToast('Report sent! Thank you for helping improve Studienatlas.'),
+    message: () => {
+      const about = program ? program.name : programRef.trim() || null;
+      const fields = {
+        category,
+        program: about,
+        university: program?.university ?? null,
+        program_id: program?.id ?? null,
+        program_link: program && programLink(program.id),
+        shown_for: program && `${groupName(program.group)} applicants, intake: ${program.intake}`,
+        submitter_email: email.trim(),
+        source_url: sourceUrl.trim() || null,
+        details: details.trim(),
+        page_url: window.location.href,
+      };
+      return {
+        subject: `[Studienatlas Report] ${category}${about ? `: ${about}` : ''}`,
+        senderName: 'Studienatlas User Report',
+        senderEmail: email.trim(),
+        fields,
+        json: { request_type: 'issue_or_feedback', ...fields, submitted_at_utc: new Date().toISOString() },
+      };
+    },
+  });
+  const { submitting, outcome } = submission;
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (botcheck) return;
-    if (!email.trim() || !details.trim()) return;
-
-    setErrorMsg(null);
-    const payload = {
-      request_type: 'issue_or_feedback',
-      category,
-      affected_program: programRef.trim() || null,
-      submitter_email: email.trim(),
-      source_url: sourceUrl.trim() || null,
-      details: details.trim(),
-      page_url: window.location.href,
-      submitted_at_utc: new Date().toISOString(),
-    };
-    const prettyJson = JSON.stringify(payload, null, 2);
-    const subject = `[Studienatlas Report] ${category}${programRef.trim() ? ` — ${programRef.trim()}` : ''}`;
-
-    if (hasAutomatedEndpoint()) {
-      setSubmitting(true);
-      try {
-        if (SUBMISSION_CONFIG.web3formsKey) {
-          const res = await fetch('https://api.web3forms.com/submit', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({
-              access_key: SUBMISSION_CONFIG.web3formsKey,
-              subject,
-              from_name: 'Studienatlas User Report',
-              replyto: email.trim(),
-              submitter_email: email.trim(),
-              category,
-              affected_program: programRef.trim() || '(general)',
-              source_url: sourceUrl.trim() || '(none)',
-              details: details.trim(),
-              json_payload: prettyJson,
-            }),
-          });
-          const data = (await res.json()) as { success?: boolean; message?: string };
-          if (!res.ok || !data.success) throw new Error(data.message || 'Submission failed');
-        } else if (SUBMISSION_CONFIG.formspreeEndpoint) {
-          const res = await fetch(SUBMISSION_CONFIG.formspreeEndpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({
-              _subject: subject,
-              email: email.trim(),
-              category,
-              affected_program: programRef.trim(),
-              source_url: sourceUrl.trim(),
-              details: details.trim(),
-              json_payload: prettyJson,
-            }),
-          });
-          if (!res.ok) throw new Error('Formspree rejected submission');
-        }
-        setSentAutomatically(true);
-        setSubmittedPayload(prettyJson);
-        onSubmittedToast('Report sent! Thank you for helping improve Studienatlas.');
-      } catch (err) {
-        setErrorMsg(
-          err instanceof Error
-            ? `Could not send automatically (${err.message}). Use Email or Copy below.`
-            : 'Could not send automatically. Use Email or Copy below.'
-        );
-        setSentAutomatically(false);
-        setSubmittedPayload(prettyJson);
-      } finally {
-        setSubmitting(false);
-      }
-      return;
-    }
-
-    setSentAutomatically(false);
-    setSubmittedPayload(prettyJson);
-  };
-
-  const mailtoHref = submittedPayload
-    ? `mailto:${encodeURIComponent(SUBMISSION_CONFIG.ownerEmail)}?subject=${encodeURIComponent(
-        `[Studienatlas Report] ${category}`
-      )}&body=${encodeURIComponent(
-        `Category: ${category}\nAffected program: ${programRef || 'General'}\nReporter email: ${email}\nSource URL: ${sourceUrl || 'None'}\n\nDetails:\n${details}`
-      )}`
-    : '#';
-
-  const copyPayload = async () => {
-    if (!submittedPayload) return;
-    try {
-      await navigator.clipboard.writeText(submittedPayload);
-      setCopied(true);
-      onSubmittedToast('Report copied to clipboard');
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      // ignore
-    }
-  };
+  // While a message is on its way, closing would hide whether it arrived.
+  const close = () => !submitting && onClose();
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogKeys(panelRef, close);
 
   const cls =
     'h-9 w-full rounded-lg border-2 border-[#17162E]/70 bg-white px-2.5 text-sm text-[#17162E] focus:border-[#5B4CE6] focus:outline-none dark:border-[#3A465C] dark:bg-[#0F131D] dark:text-[#F8FAFC] dark:focus:border-[#FACC15]';
@@ -139,14 +71,16 @@ export function ReportIssueModal({ onClose, onSubmittedToast }: ReportIssueModal
   return (
     <div
       className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[1px]"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="report-modal-title"
+      onClick={close}
     >
       <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="report-modal-title"
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border-2 border-[#17162E] bg-white p-6 shadow-[6px_6px_0px_#17162E] dark:border-[#3B3870] dark:bg-[#141824] dark:shadow-2xl"
+        className="max-h-[90vh] w-full max-w-xl overflow-y-auto focus:outline-none rounded-2xl border-2 border-[#17162E] bg-white p-6 shadow-[6px_6px_0px_#17162E] dark:border-[#3B3870] dark:bg-[#141824] dark:shadow-2xl"
       >
         <div className="mb-4 flex items-start justify-between gap-4 border-b border-[#E2E7F0] pb-3 dark:border-[#252E42]">
           <div>
@@ -163,7 +97,7 @@ export function ReportIssueModal({ onClose, onSubmittedToast }: ReportIssueModal
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={close}
             aria-label="Close modal"
             className="rounded-lg border border-[#E2E7F0] p-1.5 text-[#526075] hover:bg-[#F1F4F9] dark:border-[#3A465C] dark:text-[#C3CFDF]"
           >
@@ -171,58 +105,13 @@ export function ReportIssueModal({ onClose, onSubmittedToast }: ReportIssueModal
           </button>
         </div>
 
-        {submittedPayload ? (
-          <div className="space-y-4">
-            <div className="rounded-xl border border-[#B6E3C8] bg-[#E9F7EF] p-4 text-sm text-[#157347] dark:border-[#1E6B53] dark:bg-[#0F3329] dark:text-[#6EE7B7]">
-              <div className="flex items-center gap-2 font-bold">
-                <CheckCircle2 className="h-5 w-5" />
-                {sentAutomatically ? 'Report received!' : 'Report ready to send!'}
-              </div>
-              <p className="mt-1 text-xs leading-relaxed">
-                {sentAutomatically
-                  ? `Thanks for helping keep Studienatlas accurate. We’ll review your report and follow up at ${email}.`
-                  : `Automated email delivery isn’t configured in .env yet — use the Email or Copy button below to send your report.`}
-              </p>
-            </div>
-
-            {errorMsg && (
-              <p className="rounded-lg border border-[#F5C2C2] bg-[#FDECEC] px-3 py-2 text-xs text-[#B42318] dark:border-[#6E2626] dark:bg-[#3A1919] dark:text-[#FCA5A5]">
-                {errorMsg}
-              </p>
-            )}
-
-            {!sentAutomatically && (
-              <div className="flex flex-wrap items-center gap-2.5">
-                <a
-                  href={mailtoHref}
-                  className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#17162E] bg-[#2EE5B0] px-4 py-2 text-xs font-extrabold text-[#17162E] shadow-[2px_2px_0px_#17162E]"
-                >
-                  <Mail className="h-4 w-4" />
-                  Open in Email Client
-                </a>
-                <button
-                  type="button"
-                  onClick={copyPayload}
-                  className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#17162E] bg-[#FFD426] px-4 py-2 text-xs font-extrabold text-[#17162E] shadow-[2px_2px_0px_#17162E]"
-                >
-                  <Copy className="h-4 w-4" />
-                  {copied ? 'Copied!' : 'Copy Report JSON'}
-                </button>
-              </div>
-            )}
-
-            <div className="flex justify-end pt-2">
-              <button
-                type="button"
-                onClick={onClose}
-                className="rounded-xl border-2 border-[#17162E] bg-[#5B4CE6] px-4 py-2 text-xs font-bold text-white"
-              >
-                Done
-              </button>
-            </div>
-          </div>
+        {outcome?.kind === 'sent' ? (
+          <SentMessage title="Report received!" onClose={onClose}>
+            Thanks for helping keep Studienatlas accurate. We’ll review your report and follow up at {email.trim()}.
+          </SentMessage>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-3.5">
+          <form onSubmit={submission.submit} className="space-y-3.5">
+            <CannotSendNotice submission={submission} />
             <input
               type="text"
               name="botcheck"
@@ -256,11 +145,16 @@ export function ReportIssueModal({ onClose, onSubmittedToast }: ReportIssueModal
             <label className="grid gap-1 text-xs font-bold text-[#17162E] dark:text-[#E2E8F0]">
               Affected university / program (optional)
               <input
-                placeholder="e.g., TUM — M.Sc. Informatics"
+                list="report-programs"
+                placeholder="Type a name and choose it from the list"
                 value={programRef}
                 onChange={(e) => setProgramRef(e.target.value)}
                 className={cls}
               />
+              <datalist id="report-programs">
+                {programs.map((p) => <option key={p.id} value={labelOf(p)} />)}
+              </datalist>
+              {program && <span className="font-medium">The link to this program is added to your report.</span>}
             </label>
 
             <label className="grid gap-1 text-xs font-bold text-[#17162E] dark:text-[#E2E8F0]">
@@ -298,10 +192,12 @@ export function ReportIssueModal({ onClose, onSubmittedToast }: ReportIssueModal
               />
             </label>
 
+            <SubmissionNotice submission={submission} />
+
             <div className="flex items-center justify-end gap-2.5 border-t border-[#E2E7F0] pt-4 dark:border-[#252E42]">
               <button
                 type="button"
-                onClick={onClose}
+                onClick={close}
                 className="rounded-xl border border-[#D8DFE9] px-4 py-2 text-xs font-semibold text-[#526075] hover:bg-[#F1F4F9] dark:border-[#3A465C] dark:text-[#C3CFDF]"
               >
                 Cancel
@@ -311,8 +207,7 @@ export function ReportIssueModal({ onClose, onSubmittedToast }: ReportIssueModal
                 disabled={submitting}
                 className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#17162E] bg-[#FFD426] px-4 py-2 text-xs font-extrabold text-[#17162E] shadow-[2px_2px_0px_#17162E] hover:bg-[#F5C818] disabled:opacity-50"
               >
-                <Send className="h-3.5 w-3.5" />
-                {submitting ? 'Sending…' : 'Send report'}
+                <SubmitLabel submission={submission} send="Send report" />
               </button>
             </div>
           </form>

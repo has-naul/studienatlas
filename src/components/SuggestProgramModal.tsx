@@ -1,6 +1,7 @@
-import { CheckCircle2, Copy, Mail, Send, ShieldCheck, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { hasAutomatedEndpoint, SUBMISSION_CONFIG } from '../config/submission';
+import { ShieldCheck, X } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { useDialogKeys } from '../hooks/useDialogKeys';
+import { groupName, termText } from '../rules/text';
 import type {
   ApplicationRoute,
   ExamInterviewType,
@@ -9,6 +10,8 @@ import type {
   RestrictionStatus,
   VpdStatus,
 } from '../types';
+import { programLink } from '../utils/programLink';
+import { CannotSendNotice, SentMessage, SubmissionNotice, SubmitLabel, useSubmission } from './Submission';
 
 interface SuggestProgramModalProps {
   initial: Program | null; // null = Suggest new program, Program = Suggest correction
@@ -62,158 +65,92 @@ export function SuggestProgramModal({
   );
   const [fee, setFee] = useState(initial ? String(initial.fee ?? '') : '0');
 
-  const [submitting, setSubmitting] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [submittedPayload, setSubmittedPayload] = useState<string | null>(null);
-  const [sentAutomatically, setSentAutomatically] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
-  const buildPayload = () => {
-    const months: number[] = [];
-    if (summer) months.push(4);
-    if (winter) months.push(10);
-    if (months.length === 0) months.push(10);
-    const semNum = tuitionSem.trim() !== '' ? Number(tuitionSem) : null;
-
-    return {
-      request_type: isCorrection ? 'correction' : 'new_program',
-      existing_program_id: initial?.id ?? null,
-      submitted_at_utc: new Date().toISOString(),
-      submitter: {
-        email: submitterEmail.trim(),
-        name: submitterName.trim() || null,
-        notes: reasonNotes.trim() || null,
-        source_url: sourceUrl.trim(),
-      },
-      proposed_program: {
-        university: university.trim(),
-        city: city.trim() || 'Germany',
-        name: name.trim(),
-        degree: degree.trim() || 'Master of Science',
-        ects: ects.trim() ? Number(ects) : null,
-        duration: duration.trim() ? Number(duration) : null,
-        intakeMonths: months,
-        deadline: deadline.trim() || null,
-        application_route: route,
-        portal_name: portalName.trim() || 'University Portal',
-        portal_url: portalUrl.trim() || sourceUrl.trim(),
-        vpd_required: vpd,
-        restricted,
-        min_gpa: minGpa.trim() ? Number(minGpa) : null,
-        ielts: ielts.trim() ? Number(ielts) : null,
-        gre,
-        exam_interview: exam,
-        tuition_semester: semNum,
-        tuition: semNum === null ? null : semNum * 2,
-        fee: fee.trim() ? Number(fee) : null,
-        url: sourceUrl.trim(),
-      },
-    };
+  const numberOf = (text: string) => (text.trim() ? Number(text) : null);
+  const proposed = {
+    university: university.trim(),
+    city: city.trim() || null,
+    name: name.trim(),
+    degree: degree.trim() || null,
+    ects: numberOf(ects),
+    duration: numberOf(duration),
+    intakes: [winter && 'winter', summer && 'summer'].filter(Boolean).join(', ') || null,
+    deadline: deadline || null,
+    application_route: route,
+    portal_name: portalName.trim() || null,
+    portal_url: portalUrl.trim() || null,
+    vpd_required: vpd,
+    restricted,
+    min_gpa: numberOf(minGpa),
+    ielts: numberOf(ielts),
+    gre,
+    exam_interview: exam,
+    tuition_semester: numberOf(tuitionSem),
+    fee: numberOf(fee),
+    url: sourceUrl.trim(),
   };
+  // The form starts with values, also for facts that nobody knows. Only what the person changed is news.
+  const [atStart] = useState(proposed);
+  const names = Object.keys(proposed) as (keyof typeof proposed)[];
+  const changed = names.filter((field) => proposed[field] !== atStart[field]);
+  const shown = (value: string | number | null) => (value === null ? 'empty' : String(value));
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (botcheck) return; // Silent honeypot drop
-    if (!submitterEmail.trim() || !university.trim() || !name.trim() || !sourceUrl.trim()) return;
+  const submission = useSubmission({
+    trap: botcheck,
+    onSent: () => onSubmittedToast('Submission sent for review!'),
+    message: () => {
+      const shownFor = initial &&
+        `${groupName(initial.group)} applicants, ${termText(initial.next.deadline?.term ?? initial.tuitionFee.term)} start`;
+      const about = {
+        program: initial?.name ?? proposed.name,
+        university: initial?.university ?? proposed.university,
+        program_id: initial?.id ?? null,
+        program_link: initial && programLink(initial.id),
+      };
+      const facts = Object.fromEntries(
+        initial
+          ? changed.map((field) => [`change_${field}`, `${shown(atStart[field])} -> ${shown(proposed[field])}`])
+          : names.map((field) => [
+              `proposed_${field}`,
+              shown(proposed[field]) + (changed.includes(field) ? '' : ' (not changed in the form)'),
+            ])
+      );
+      return {
+        subject: `[Studienatlas ${isCorrection ? 'Correction' : 'New Program'}] ${about.university}: ${about.program}`,
+        senderName: submitterName.trim() || 'Studienatlas Contributor',
+        senderEmail: submitterEmail.trim(),
+        fields: {
+          ...about,
+          shown_for: shownFor,
+          submitter_email: submitterEmail.trim(),
+          submitter_name: submitterName.trim() || null,
+          official_source_url: sourceUrl.trim(),
+          notes: reasonNotes.trim() || null,
+          ...facts,
+        },
+        json: {
+          request_type: isCorrection ? 'correction' : 'new_program',
+          existing_program_id: about.program_id,
+          existing_program_link: about.program_link,
+          shown_for: shownFor,
+          submitted_at_utc: new Date().toISOString(),
+          submitter: {
+            email: submitterEmail.trim(),
+            name: submitterName.trim() || null,
+            notes: reasonNotes.trim() || null,
+            source_url: sourceUrl.trim(),
+          },
+          changed_fields: changed,
+          proposed_program: proposed,
+        },
+      };
+    },
+  });
+  const { submitting, outcome } = submission;
 
-    setErrorMsg(null);
-    const payload = buildPayload();
-    const prettyJson = JSON.stringify(payload, null, 2);
-    const subject = isCorrection
-      ? `[Studienatlas Correction] ${payload.proposed_program.university} — ${payload.proposed_program.name}`
-      : `[Studienatlas New Program] ${payload.proposed_program.university} — ${payload.proposed_program.name}`;
-
-    // If Web3Forms or Formspree is configured, submit directly
-    if (hasAutomatedEndpoint()) {
-      setSubmitting(true);
-      try {
-        if (SUBMISSION_CONFIG.web3formsKey) {
-          const res = await fetch('https://api.web3forms.com/submit', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({
-              access_key: SUBMISSION_CONFIG.web3formsKey,
-              subject,
-              from_name: submitterName.trim() || 'Studienatlas Contributor',
-              replyto: submitterEmail.trim(),
-              submitter_email: submitterEmail.trim(),
-              university: payload.proposed_program.university,
-              program: payload.proposed_program.name,
-              official_source_url: sourceUrl.trim(),
-              notes: reasonNotes.trim() || '(none)',
-              json_payload: prettyJson,
-            }),
-          });
-          const data = (await res.json()) as { success?: boolean; message?: string };
-          if (!res.ok || !data.success) {
-            throw new Error(data.message || 'Submission failed');
-          }
-        } else if (SUBMISSION_CONFIG.formspreeEndpoint) {
-          const res = await fetch(SUBMISSION_CONFIG.formspreeEndpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-            body: JSON.stringify({
-              _subject: subject,
-              email: submitterEmail.trim(),
-              name: submitterName.trim(),
-              source_url: sourceUrl.trim(),
-              notes: reasonNotes.trim(),
-              json_payload: prettyJson,
-            }),
-          });
-          if (!res.ok) throw new Error('Formspree rejected submission');
-        }
-        setSentAutomatically(true);
-        setSubmittedPayload(prettyJson);
-        onSubmittedToast('Submission sent for review!');
-      } catch (err) {
-        setErrorMsg(
-          err instanceof Error
-            ? `Could not send automatically (${err.message}). You can still send via Email or Copy JSON below.`
-            : 'Could not send automatically. Use Email or Copy JSON below.'
-        );
-        setSentAutomatically(false);
-        setSubmittedPayload(prettyJson);
-      } finally {
-        setSubmitting(false);
-      }
-      return;
-    }
-
-    // Fallback when endpoint key isn't configured yet: show ready-to-send Email / Copy JSON view
-    setSentAutomatically(false);
-    setSubmittedPayload(prettyJson);
-  };
-
-  const mailtoHref = submittedPayload
-    ? `mailto:${encodeURIComponent(SUBMISSION_CONFIG.ownerEmail)}?subject=${encodeURIComponent(
-        isCorrection
-          ? `[Studienatlas Correction] ${university} — ${name}`
-          : `[Studienatlas New Program] ${university} — ${name}`
-      )}&body=${encodeURIComponent(
-        `Submitter email: ${submitterEmail}\nOfficial URL: ${sourceUrl}\nNotes: ${reasonNotes || 'None'}\n\nStructured JSON for review:\n${submittedPayload}`
-      )}`
-    : '#';
-
-  const copyPayload = async () => {
-    if (!submittedPayload) return;
-    try {
-      await navigator.clipboard.writeText(submittedPayload);
-      setCopied(true);
-      onSubmittedToast('Request JSON copied to clipboard');
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      // ignore
-    }
-  };
+  // While a message is on its way, closing would hide whether it arrived.
+  const close = () => !submitting && onClose();
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogKeys(panelRef, close);
 
   const cls =
     'h-9 w-full rounded-lg border-2 border-[#17162E]/70 bg-white px-2.5 text-sm text-[#17162E] focus:border-[#5B4CE6] focus:outline-none dark:border-[#3A465C] dark:bg-[#0F131D] dark:text-[#F8FAFC] dark:focus:border-[#FACC15]';
@@ -221,14 +158,16 @@ export function SuggestProgramModal({
   return (
     <div
       className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[1px]"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="suggest-modal-title"
+      onClick={close}
     >
       <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="suggest-modal-title"
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border-2 border-[#17162E] bg-white p-6 shadow-[6px_6px_0px_#17162E] dark:border-[#3B3870] dark:bg-[#141824] dark:shadow-2xl"
+        className="max-h-[90vh] w-full max-w-3xl overflow-y-auto focus:outline-none rounded-2xl border-2 border-[#17162E] bg-white p-6 shadow-[6px_6px_0px_#17162E] dark:border-[#3B3870] dark:bg-[#141824] dark:shadow-2xl"
       >
         <div className="mb-4 flex items-start justify-between gap-4 border-b border-[#E2E7F0] pb-3 dark:border-[#252E42]">
           <div>
@@ -245,7 +184,7 @@ export function SuggestProgramModal({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={close}
             aria-label="Close modal"
             className="rounded-lg border border-[#E2E7F0] p-1.5 text-[#526075] hover:bg-[#F1F4F9] dark:border-[#3A465C] dark:text-[#C3CFDF]"
           >
@@ -253,69 +192,14 @@ export function SuggestProgramModal({
           </button>
         </div>
 
-        {submittedPayload ? (
-          <div className="space-y-4">
-            <div className="rounded-xl border border-[#B6E3C8] bg-[#E9F7EF] p-4 text-sm text-[#157347] dark:border-[#1E6B53] dark:bg-[#0F3329] dark:text-[#6EE7B7]">
-              <div className="flex items-center gap-2 font-bold">
-                <CheckCircle2 className="h-5 w-5" />
-                {sentAutomatically
-                  ? 'Request submitted for review!'
-                  : 'Request formatted & ready to send!'}
-              </div>
-              <p className="mt-1 text-xs leading-relaxed">
-                {sentAutomatically
-                  ? `Thank you! The maintainer will verify the details on the official university page and send feedback to ${submitterEmail}.`
-                  : `Automated email delivery is not configured yet (add VITE_WEB3FORMS_ACCESS_KEY or VITE_FORMSPREE_ENDPOINT in .env). Meanwhile, send this request via email or copy the JSON below so the maintainer can review it and reply to ${submitterEmail}.`}
-              </p>
-            </div>
-
-            {errorMsg && (
-              <p className="rounded-lg border border-[#F5C2C2] bg-[#FDECEC] px-3 py-2 text-xs text-[#B42318] dark:border-[#6E2626] dark:bg-[#3A1919] dark:text-[#FCA5A5]">
-                {errorMsg}
-              </p>
-            )}
-
-            {!sentAutomatically && (
-              <div className="flex flex-wrap items-center gap-2.5">
-                <a
-                  href={mailtoHref}
-                  className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#17162E] bg-[#2EE5B0] px-4 py-2 text-xs font-extrabold text-[#17162E] shadow-[2px_2px_0px_#17162E]"
-                >
-                  <Mail className="h-4 w-4" />
-                  Open in Email Client
-                </a>
-                <button
-                  type="button"
-                  onClick={copyPayload}
-                  className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#17162E] bg-[#FFD426] px-4 py-2 text-xs font-extrabold text-[#17162E] shadow-[2px_2px_0px_#17162E]"
-                >
-                  <Copy className="h-4 w-4" />
-                  {copied ? 'Copied!' : 'Copy Request JSON'}
-                </button>
-              </div>
-            )}
-
-            <details className="rounded-xl border border-[#E2E7F0] bg-[#F8F9FC] p-3 text-xs dark:border-[#252E42] dark:bg-[#0F131D]">
-              <summary className="cursor-pointer font-semibold text-[#545270] dark:text-[#C3CFDF]">
-                View structured submission payload
-              </summary>
-              <pre className="mt-2 max-h-56 overflow-auto text-[11px] text-[#17162E] dark:text-[#E2E8F0]">
-                {submittedPayload}
-              </pre>
-            </details>
-
-            <div className="flex justify-end pt-2">
-              <button
-                type="button"
-                onClick={onClose}
-                className="rounded-xl border-2 border-[#17162E] bg-[#5B4CE6] px-4 py-2 text-xs font-bold text-white"
-              >
-                Done
-              </button>
-            </div>
-          </div>
+        {outcome?.kind === 'sent' ? (
+          <SentMessage title="Request submitted for review!" onClose={onClose}>
+            Thank you! The maintainer will verify the details on the official university page and send feedback to{' '}
+            {submitterEmail.trim()}.
+          </SentMessage>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={submission.submit} className="space-y-4">
+            <CannotSendNotice submission={submission} />
             {/* Hidden anti-spam honeypot */}
             <input
               type="text"
@@ -517,10 +401,12 @@ export function SuggestProgramModal({
               </label>
             </div>
 
+            <SubmissionNotice submission={submission} />
+
             <div className="flex items-center justify-end gap-2.5 border-t border-[#E2E7F0] pt-4 dark:border-[#252E42]">
               <button
                 type="button"
-                onClick={onClose}
+                onClick={close}
                 className="rounded-xl border border-[#D8DFE9] px-4 py-2 text-xs font-semibold text-[#526075] hover:bg-[#F1F4F9] dark:border-[#3A465C] dark:text-[#C3CFDF]"
               >
                 Cancel
@@ -530,8 +416,7 @@ export function SuggestProgramModal({
                 disabled={submitting}
                 className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#17162E] bg-[#2EE5B0] px-4 py-2 text-xs font-extrabold text-[#17162E] shadow-[2px_2px_0px_#17162E] hover:bg-[#23D4A0] disabled:opacity-50"
               >
-                <Send className="h-3.5 w-3.5" />
-                {submitting ? 'Sending…' : 'Submit request for review'}
+                <SubmitLabel submission={submission} send="Submit request for review" />
               </button>
             </div>
           </form>

@@ -4,7 +4,7 @@ import type { StudentProfile } from '../../types';
 import { hasActiveProfile } from '../../utils/programs';
 
 /** What is filled in, on one line. */
-function profileSummary(profile: StudentProfile): string {
+function profileSummary(profile: StudentProfile, canHide: boolean): string {
   const parts = [
     profile.germanGpa && `Grade ${profile.germanGpa}`,
     profile.ielts && `IELTS ${profile.ielts}`,
@@ -13,7 +13,7 @@ function profileSummary(profile: StudentProfile): string {
     profile.intake !== 'all' && (profile.intake === 'winter' ? 'Winter' : 'Summer'),
     profile.preferNoNc && 'No NC',
     profile.preferNoVpd && 'No VPD',
-    profile.eligibleOnly && 'Mismatches hidden',
+    canHide && profile.eligibleOnly && 'Mismatches hidden',
   ].filter(Boolean);
   return parts.length > 0 ? parts.join(' · ') : 'Nothing filled in';
 }
@@ -26,6 +26,8 @@ interface ProfileBarProps {
   totalCount: number;
   open: boolean;
   onToggleOpen: () => void;
+  /** False in the shortlist, which never hides a program. */
+  canHide: boolean;
 }
 
 export function ProfileBar({
@@ -36,6 +38,7 @@ export function ProfileBar({
   totalCount,
   open,
   onToggleOpen,
+  canHide,
 }: ProfileBarProps) {
   const active = hasActiveProfile(profile);
   // Phones start with the panel closed. `open` is for wider screens only.
@@ -73,7 +76,7 @@ export function ProfileBar({
         <span className="min-w-0 flex-1">
           <span className="font-editorial block text-base font-extrabold">My profile</span>
           <span className="block truncate text-xs font-semibold text-[#17162E]/75 dark:text-[#C3CFDF]">
-            {profileSummary(profile)}
+            {profileSummary(profile, canHide)}
           </span>
         </span>
         {phoneOpen ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
@@ -101,7 +104,7 @@ export function ProfileBar({
                 {eligibleCount} match
                 {checkCount > 0 ? ` · ${checkCount} check` : ''} / {totalCount}
               </span>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-[#17162E] dark:text-[#F8FAFC]">
+              {canHide && <label className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-[#17162E] dark:text-[#F8FAFC]">
                 <input
                   type="checkbox"
                   checked={profile.eligibleOnly}
@@ -109,7 +112,7 @@ export function ProfileBar({
                   className="h-4 w-4 rounded accent-[#5B4CE6] dark:accent-[#FACC15]"
                 />
                 Hide mismatches
-              </label>
+              </label>}
               <button
                 type="button"
                 onClick={resetProfile}

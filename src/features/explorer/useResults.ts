@@ -24,9 +24,9 @@ export function useResults({ programs, filters, profile, tab }: ResultsOptions) 
   }, [filters, profile, tab, sortKey, sortDir, pageSize]);
 
   const { filtered, closedCount } = useMemo(() => {
+    // Saved programs never disappear from the shortlist, whatever is set in the Explorer.
+    if (tab === 'shortlist') return { filtered: programs, closedCount: 0 };
     const found = filterPrograms(programs, filters, profile);
-    // Saved programs never disappear from the shortlist.
-    if (tab === 'shortlist') return { filtered: found, closedCount: 0 };
     const notClosed = found.filter((p) => !isSurelyClosed(p));
     return {
       filtered: filters.showClosed ? found : notClosed,
@@ -36,7 +36,7 @@ export function useResults({ programs, filters, profile, tab }: ResultsOptions) 
 
   const { sorted, confirmationCount } = useMemo(() => {
     const ordered = sortPrograms(filtered, sortKey, sortDir, profile);
-    if (!filters.deadlineBy) return { sorted: ordered, confirmationCount: 0 };
+    if (!filters.deadlineBy || tab === 'shortlist') return { sorted: ordered, confirmationCount: 0 };
 
     const matches: Program[] = [];
     const needsConfirmation: Program[] = [];
@@ -50,7 +50,7 @@ export function useResults({ programs, filters, profile, tab }: ResultsOptions) 
       sorted: [...matches, ...needsConfirmation],
       confirmationCount: needsConfirmation.length,
     };
-  }, [filtered, sortKey, sortDir, filters, profile]);
+  }, [filtered, sortKey, sortDir, filters, profile, tab]);
 
   const totalPages = pageSize === 0 ? 1 : Math.max(1, Math.ceil(sorted.length / pageSize));
   const safePage = Math.min(currentPage, totalPages);

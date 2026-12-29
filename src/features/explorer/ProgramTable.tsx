@@ -173,7 +173,7 @@ export function ProgramTable({
       <div
         ref={bottomScrollRef}
         onScroll={handleBottomScroll}
-        className="table-slider overflow-x-auto rounded-2xl border-2 border-[#17162E] bg-white shadow-[5px_5px_0px_#17162E] dark:border-[#3B3870] dark:bg-[#141824] dark:shadow-xl dark:shadow-black/40"
+        className="table-slider relative overflow-x-auto rounded-2xl border-2 border-[#17162E] bg-white shadow-[5px_5px_0px_#17162E] dark:border-[#3B3870] dark:bg-[#141824] dark:shadow-xl dark:shadow-black/40"
       >
         <table ref={tableRef} className="w-full border-collapse text-left tabular-nums">
           <thead>

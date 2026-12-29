@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef } from 'react';
+import { useId, useRef } from 'react';
 import type { ReactNode } from 'react';
+import { useDialogKeys } from '../hooks/useDialogKeys';
 
 interface DialogProps {
   title: string;
@@ -13,33 +14,7 @@ interface DialogProps {
 export function Dialog({ title, onClose, children, actions }: DialogProps) {
   const id = useId();
   const panelRef = useRef<HTMLDivElement>(null);
-  const closeRef = useRef(onClose);
-  closeRef.current = onClose;
-
-  useEffect(() => {
-    const panel = panelRef.current!;
-    const opener = document.activeElement;
-    (panel.querySelector<HTMLElement>('[data-autofocus]') ?? panel).focus();
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        closeRef.current();
-      }
-      if (e.key !== 'Tab') return;
-      const stops = [...panel.querySelectorAll<HTMLElement>('button:not(:disabled), summary, a[href]')];
-      const at = stops.indexOf(document.activeElement as HTMLElement);
-      if (e.shiftKey ? at <= 0 : at === -1 || at === stops.length - 1) {
-        e.preventDefault();
-        stops[e.shiftKey ? stops.length - 1 : 0]?.focus();
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      if (opener instanceof HTMLElement) opener.focus();
-    };
-  }, []);
+  useDialogKeys(panelRef, onClose);
 
   return (
     <div

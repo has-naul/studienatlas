@@ -1,12 +1,12 @@
 import { ProgramName } from '../../components/ProgramName';
 import { ExternalLink, X } from 'lucide-react';
-import type { CheckedField, Program } from '../../types';
-import { feeWarning, NEEDS_CHECKING, summaryLine, termText, UNKNOWN } from '../../rules/text';
-import { formatEuro, intakeSeason, ranksText, shortDegree } from '../../utils/programs';
-
-/** The value, with the words "not confirmed" if no recent check confirms it. */
-const known = (p: Program, field: CheckedField, value: string | 0 | null, missing = UNKNOWN) =>
-  !value ? missing : p.unconfirmed.has(field) ? `${value} (not confirmed)` : value;
+import { useRef } from 'react';
+import { useDialogKeys } from '../../hooks/useDialogKeys';
+import type { Program } from '../../types';
+import { feeWarning, NEEDS_CHECKING, summaryLine, termText } from '../../rules/text';
+import {
+  creditsText, formatEuro, gradeText, intakeSeason, known, ranksText, shortDegree,
+} from '../../utils/programs';
 
 interface CompareModalProps {
   programs: Program[];
@@ -14,7 +14,8 @@ interface CompareModalProps {
 }
 
 export function CompareModal({ programs, onClose }: CompareModalProps) {
-  if (programs.length < 2) return null;
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogKeys(panelRef, onClose);
 
   const rows: Array<{ label: string; render: (p: Program) => string }> = [
     { label: 'City', render: (p) => p.city },
@@ -25,9 +26,11 @@ export function CompareModal({ programs, onClose }: CompareModalProps) {
     { label: 'Portal', render: (p) => p.portal_name },
     { label: 'VPD required', render: (p) => known(p, 'vpd', p.vpd_required, NEEDS_CHECKING) },
     { label: 'Restricted', render: (p) => known(p, 'restricted', p.restricted) },
+    { label: 'Minimum grade (German scale)', render: gradeText },
+    { label: 'Subject credits (ECTS)', render: creditsText },
     { label: 'IELTS', render: (p) => known(p, 'ielts', p.ielts?.toFixed(1) ?? null) },
     { label: 'GRE', render: (p) => known(p, 'gre', p.gre) },
-    { label: 'Exam / interview', render: (p) => `${known(p, 'exam', p.exam_interview)}${p.exam_interview_detail ? ` — ${p.exam_interview_detail}` : ''}` },
+    { label: 'Exam / interview', render: (p) => `${known(p, 'exam', p.exam_interview)}${p.exam_interview_detail ? ` · ${p.exam_interview_detail} (not confirmed)` : ''}` },
     {
       label: 'Tuition per semester',
       render: (p) => [
@@ -40,17 +43,20 @@ export function CompareModal({ programs, onClose }: CompareModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
       onClick={onClose}
-      role="dialog"
-      aria-modal="true"
     >
       <div
-        className="max-h-[88vh] w-full max-w-6xl overflow-auto rounded-2xl border border-[#E2E7F0] bg-white p-6 shadow-2xl dark:border-[#263549] dark:bg-[#151F2E]"
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="compare-title"
+        tabIndex={-1}
+        className="max-h-[88vh] w-full max-w-6xl overflow-auto rounded-2xl border border-[#E2E7F0] bg-white p-6 shadow-2xl focus:outline-none dark:border-[#263549] dark:bg-[#151F2E]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between gap-4">
-          <h2 className="font-editorial text-2xl font-semibold">
+          <h2 id="compare-title" className="font-editorial text-2xl font-semibold">
             Side-by-side comparison ({programs.length} programs)
           </h2>
           <button
@@ -101,7 +107,7 @@ export function CompareModal({ programs, onClose }: CompareModalProps) {
             <tbody className="divide-y divide-[#E2E7F0] dark:divide-[#263549]">
               {rows.map((row) => (
                 <tr key={row.label}>
-                  <th className="sticky left-0 bg-[#F8F9FC] px-3 py-2.5 font-semibold text-[#526075] dark:bg-[#111927] dark:text-[#96A5BA]">
+                  <th scope="row" className="sticky left-0 bg-[#F8F9FC] px-3 py-2.5 font-semibold text-[#526075] dark:bg-[#111927] dark:text-[#96A5BA]">
                     {row.label}
                   </th>
                   {programs.map((p) => (

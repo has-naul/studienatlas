@@ -1,7 +1,13 @@
-import { feeWarning, NEEDS_CHECKING, UNKNOWN, openingText, summarize, termText } from '../rules/text';
-import type { CheckedField, Program, UniversityRank } from '../types';
+import type { ResolvedDeadline } from '../rules/deadlines';
+import type { FeeResult } from '../rules/fees';
+import {
+  closingText, confidenceText, conflictText, dayText, feeWarning, limitedToText, NEEDS_CHECKING, noteText,
+  openingText, statusOf, summarize, termText, UNKNOWN,
+} from '../rules/text';
+import type { Program, UniversityRank } from '../types';
 import { triggerDownload } from './download';
-import { intakeSeason } from './programs';
+import { programLink } from './programLink';
+import { creditsText, gradeText, intakeSeason, known } from './programs';
 
 /** What a spreadsheet reader must know about the date. */
 function deadlineNote({ next, group }: Program): string {
@@ -15,84 +21,91 @@ function deadlineNote({ next, group }: Program): string {
   ].filter(Boolean).join('; ');
 }
 
+/** One deadline with everything that belongs to it, on one line. */
+export function roundText(deadline: ResolvedDeadline): string {
+  const { record, term, opensOn, closesTime, conflicts } = deadline;
+  return [
+    `${record.intake === 'winter' ? 'Winter' : 'Summer'} intake`,
+    term ? `${termText(term)} start` : 'start year not clear',
+    opensOn && openingText(deadline),
+    `Closes: ${closingText(deadline)}, ${closesTime} in Germany`,
+    statusOf(deadline),
+    limitedToText(record),
+    ...conflicts.map((c) => [conflictText(c), c.others.map(({ day }) => dayText(day)).join(', ')].filter(Boolean).join(' ')),
+    noteText(deadline),
+  ].filter(Boolean).join('; ');
+}
+
+const roundsText = (deadlines: ResolvedDeadline[]) => deadlines.map(roundText).join(' | ');
+
+const feeCell = ({ amount, confidence }: FeeResult) =>
+  amount === null ? UNKNOWN : confidence === 'not_confirmed' ? `${amount} (not confirmed)` : amount;
+
+const COLUMNS: [name: string, value: (p: Program, note: string) => string | number | null | undefined][] = [
+  ['University', (p) => p.university],
+  ['City', (p) => p.city],
+  ['Course', (p) => p.name],
+  ['Degree', (p) => p.degree],
+  ['ECTS', (p) => known(p, 'ects', p.ects)],
+  ['Duration (sem)', (p) => known(p, 'duration', p.duration)],
+  ['Intake', intakeSeason],
+  ['Applicant Group', (p) => (p.group === 'eu' ? 'EU' : 'Non-EU')],
+  ['Deadline', (p) => p.deadline],
+  ['Deadline Time (Germany)', (p) => p.next.deadline?.closesTime],
+  ['Deadline Status', (p) => summarize(p.next, p.group).status],
+  ['Deadline Year', ({ next: { deadline } }) => deadline && (deadline.expected ? 'Expected' : 'Given by the university')],
+  ['Deadline Disputed', (p) => p.next.deadline && (summarize(p.next, p.group).conflict ? 'Yes' : 'No')],
+  ['Deadline Confidence', ({ next: { deadline } }) => deadline && confidenceText[deadline.record.confidence]],
+  ['Deadline Note', deadlineNote],
+  ['Applications Open', (p) => p.next.deadline?.opensOn],
+  ['Start of Studies', (p) => p.next.deadline?.term && termText(p.next.deadline.term)],
+  ['All Deadlines', (p) => roundsText(p.deadlines)],
+  ['Deadlines for Some Applicants', (p) => roundsText(p.extraDeadlines)],
+  ['Application Route', (p) => known(p, 'route', p.application_route, NEEDS_CHECKING)],
+  ['Portal Name', (p) => p.portal_name],
+  ['Portal URL', (p) => p.portal_url],
+  ['VPD Required', (p) => known(p, 'vpd', p.vpd_required, NEEDS_CHECKING)],
+  ['Restricted', (p) => known(p, 'restricted', p.restricted)],
+  ['Minimum Grade', gradeText],
+  ['Subject Credits', creditsText],
+  ['IELTS', (p) => known(p, 'ielts', p.ielts)],
+  ['GRE', (p) => known(p, 'gre', p.gre)],
+  ['Exam / Interview', (p) => known(p, 'exam', p.exam_interview)],
+  ['Exam Details', (p) => p.exam_interview_detail && `${p.exam_interview_detail} (not confirmed)`],
+  ['Tuition / Sem (EUR)', (p) => known(p, 'tuition', p.tuition_semester)],
+  ['Annual Tuition (EUR)', (p) => known(p, 'tuition', p.tuition)],
+  ['Tuition for Start', (p) => termText(p.tuitionFee.term)],
+  ['Tuition Note', (p) => feeWarning(p.tuitionFee)],
+  ['Semester Contribution (EUR)', (p) => feeCell(p.contribution)],
+  ['Semester Contribution Note', (p) => feeWarning(p.contribution)],
+  ['Application Fee (EUR)', (p) => known(p, 'fee', p.fee)],
+  ['QS Rank', (p) => p.qs_rank],
+  ['THE Rank', (p) => p.the_rank],
+  ['Course URL', (p) => p.url],
+  ['DAAD URL', (p) => p.daad_url],
+  ['Sources', (p) => p.record.sources.join(' ')],
+  ['Last Checked', (p) => p.record.last_checked],
+  ['Studienatlas Link', (p) => programLink(p.id)],
+  ['Personal Notes', (_, note) => note],
+];
+
+/** Excel runs text that starts like this as a formula. The apostrophe stops that. Plain negative numbers stay. */
+function safeCell(value: string): string {
+  const isFormula = /^\s*[=+\-@＝＋－＠]|^[\t\r\n]/.test(value) && !/^-\d+([.,]\d+)?$/.test(value);
+  return isFormula ? `'${value}` : value;
+}
+
+const csvCell = (value: unknown) => `"${safeCell(String(value ?? '')).replaceAll('"', '""')}"`;
+
 export function exportProgramsCSV(
   programs: Program[],
   notes: Record<string, string>,
   filename: string
 ) {
-  const headers = [
-    'University',
-    'City',
-    'Course',
-    'Degree',
-    'ECTS',
-    'Duration (sem)',
-    'Intake',
-    'Applicant Group',
-    'Deadline',
-    'Deadline Status',
-    'Deadline Note',
-    'Start of Studies',
-    'Application Route',
-    'Portal Name',
-    'Portal URL',
-    'VPD Required',
-    'Restricted',
-    'IELTS',
-    'GRE',
-    'Exam / Interview',
-    'Exam Details',
-    'Tuition / Sem (EUR)',
-    'Annual Tuition (EUR)',
-    'Tuition Note',
-    'Application Fee (EUR)',
-    'QS Rank',
-    'THE Rank',
-    'Course URL',
-    'DAAD URL',
-    'Personal Notes',
-  ];
-
-  /** The value, the word for a missing value, or the value with the words "not confirmed". */
-  const known = (p: Program, field: CheckedField, value: string | number | null, missing = UNKNOWN) =>
-    value === null ? missing : p.unconfirmed.has(field) ? `${value} (not confirmed)` : value;
-
-  const rows = programs.map((p) => [
-    p.university,
-    p.city,
-    p.name,
-    p.degree,
-    known(p, 'ects', p.ects),
-    known(p, 'duration', p.duration),
-    intakeSeason(p),
-    p.group === 'eu' ? 'EU' : 'Non-EU',
-    p.deadline ?? '',
-    summarize(p.next, p.group).status,
-    deadlineNote(p),
-    p.next.deadline?.term ? termText(p.next.deadline.term) : '',
-    known(p, 'route', p.application_route, NEEDS_CHECKING),
-    p.portal_name,
-    p.portal_url,
-    known(p, 'vpd', p.vpd_required, NEEDS_CHECKING),
-    known(p, 'restricted', p.restricted),
-    known(p, 'ielts', p.ielts),
-    known(p, 'gre', p.gre),
-    known(p, 'exam', p.exam_interview),
-    p.exam_interview_detail ?? '',
-    known(p, 'tuition', p.tuition_semester),
-    known(p, 'tuition', p.tuition),
-    feeWarning(p.tuitionFee) ?? '',
-    known(p, 'fee', p.fee),
-    p.qs_rank ?? '',
-    p.the_rank ?? '',
-    p.url,
-    p.daad_url ?? '',
-    notes[p.id] ?? '',
-  ]);
-
-  const csv = [headers, ...rows]
-    .map((r) => r.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(','))
-    .join('\r\n');
+  const csv = [
+    COLUMNS.map(([name]) => name),
+    ...programs.map((p) => COLUMNS.map(([, value]) => value(p, notes[p.id] ?? ''))),
+  ].map((row) => row.map(csvCell).join(',')).join('\r\n');
 
   triggerDownload(
     new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }),
