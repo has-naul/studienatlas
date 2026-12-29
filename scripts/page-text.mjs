@@ -7,7 +7,7 @@
 
 import { createHash } from 'node:crypto';
 
-export const RULES = 5;
+export const RULES = 6;
 /** Below this many characters a page is taken as empty (for example built in the browser by a script). */
 export const THIN = 100;
 const MAX_LINE = 400;
@@ -68,7 +68,7 @@ const RAW = new Set(['script', 'style', 'textarea', 'title', 'noscript', 'iframe
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 const INLINE = new Set([
   'a', 'abbr', 'b', 'bdi', 'bdo', 'cite', 'code', 'data', 'del', 'dfn', 'em', 'font', 'i', 'img', 'input', 'ins', 'kbd',
-  'label', 'mark', 'q', 's', 'small', 'span', 'strong', 'sub', 'sup', 'time', 'tt', 'u', 'var', 'wbr',
+  'label', 'mark', 'q', 's', 'strike', 'small', 'span', 'strong', 'sub', 'sup', 'time', 'tt', 'u', 'var', 'wbr',
 ]);
 const CELL = new Set(['td', 'th']);
 const SKIP = new Set(['nav', 'footer', 'dialog', 'select', 'object', 'canvas', 'video', 'audio']);
@@ -216,6 +216,8 @@ function walk(html, strict) {
     const { attrs, end } = readTag(html, nameAt.lastIndex);
     i = end;
 
+    // A date that is struck out is no longer valid, so moving the line through it is a change.
+    if (['s', 'del', 'strike'].includes(tag)) text('~');
     if (closing) {
       if (!INLINE.has(tag)) { if (CELL.has(tag)) text(' '); else flush(); }
       if (skip) {
@@ -307,8 +309,8 @@ function walk(html, strict) {
   }
   closeBoxes(0);
   // A menu that is still open at the end has lost its end tag and may have swallowed content.
-  // In other menus and footers only a deadline or fee with its number is listed, on one line or two. It is no finding.
-  const isStated = (l, i) => /\d/.test(l.text) && [l, all[i - 1]].some((x) => x?.unread === l.unread && HAS_WORD.test(x.text));
+  // Of other menus and footers only what is about deadlines or fees is listed, on one line or two. It is no finding.
+  const isStated = (l, i) => hasFee(l.text) || [l, all[i - 1]].some((x) => x?.unread === l.unread && NEAR.test(x.text));
   const lines = all.filter((l, i) => !l.unread || l.unread === skip || isStated(l, i));
   const main = lines.filter((l) => l.main && !l.part && !l.unread);
   const size = (list) => list.reduce((sum, l) => sum + (l.button ? 0 : l.text.length), 0);
@@ -357,6 +359,8 @@ const HAS_EURO = new RegExp(EURO, 'iu');
 // The currency stands in a heading and the amount below it: "Fee (EUR) > Non-EU 1500".
 // The currency stands in the line, away from the amount: "Tuition fee (EUR): 1,500".
 const HAS_FEE_BESIDE = new RegExp(`${EURO}[)\\]]?[^\\d]{0,60}\\d`, 'iu');
+const FEE_WORD = /gebühr|beitrag|(?<!\p{L})(?:fees?|costs?|kosten|tuition)(?!\p{L})/iu;
+const IS_FREE = /kostenlos|gebührenfrei|keine (?:studien)?gebühr|free of charge|no (?:tuition|fees?)/iu;
 const HAS_FEE_BELOW = new RegExp(`${EURO}[^>]{0,150} > .{0,500}\\d`, 'iu');
 const EURO_HEADING = new RegExp(`[(\\[/] ?${EURO}|(?<!\\p{L})in ${EURO}`, 'iu');
 const isEuroHeading = (line) => HAS_EURO.test(line) && (!/\d/.test(line) || EURO_HEADING.test(line));
@@ -378,7 +382,8 @@ const SPAN = `(?<![\\d.,])\\d{1,4} ${UNIT}(?:,? (?:and |und )?\\d{1,4} ${UNIT}){
 const COUNT = '(?<![\\d.,])\\d{1,9}(?:[.,]\\d{3}){0,3}(?![.,]?\\d)';
 const VIEWS = '(?:page ?views?|views?|visits|visitors?|seitenaufrufe|aufrufe|besucher(?:innen)?)';
 const COUNTER = new RegExp([
-  `${SPAN} (?:left|remaining|to go|until|till|bis|ago)(?!\\p{L})`,
+  // Not "3 months until the start of the semester", which is a rule.
+  `${SPAN} (?:left|remaining|to go|until|till|bis|ago)(?!\\p{L})(?! (?:(?:the|zum|zu) )?(?:start|begin|semester|vorlesung|studien|lecture))`,
   `(?<!\\p{L})(?:noch|vor) ${SPAN}(?! nach)`,
   `(?<!\\p{L})(?:closes?|closing|ends?|ending|starts?|opens?|expires?|endet|schließt|beginnt|startet|öffnet) in ${SPAN}`,
   `${COUNT} ${VIEWS}(?!\\p{L})`,
@@ -386,6 +391,7 @@ const COUNTER = new RegExp([
   `(?<!\\p{L})viewed ${COUNT} times`,
   `${COUNT} ?(?:mal|x) (?:gelesen|aufgerufen|angesehen)`,
 ].join('|'), 'giu');
+const IS_VIEWS = new RegExp(`${VIEWS}|viewed|gelesen|aufgerufen|angesehen`, 'iu');
 const COPYRIGHT = /(?:©|copyright) ?(?:\d{4}(?: ?- ?\d{4})?)?/giu;
 const ALL_DATES = new RegExp(DATE, 'giu');
 
@@ -401,7 +407,8 @@ function steady(line, isBelow) {
   // A counter must not take a year or an amount with it.
   if (hasFee(short)) return short;
   const dates = (text) => (text.match(ALL_DATES) ?? []).join('|');
-  const bare = short.replace(COUNTER, '');
+  // "Fee for visitors: 150" is no counter.
+  const bare = short.replace(COUNTER, (all) => (FEE_WORD.test(short) && IS_VIEWS.test(all) ? all : ''));
   return dates(bare) === dates(short) ? bare : short;
 }
 
@@ -479,13 +486,16 @@ function keyLines(parts) {
     if (isListed) { if (isFirst) minor.push(...cut(raw)); continue; }
     // Something was taken out of this line. If that held a date or a number about a deadline, a change of it still
     // has to show somewhere.
-    if (raw !== part && isFirst && (isAside || HAS_DATE.test(raw) || (/\d/.test(raw) && NEAR.test(raw)))) minor.push(...cut(raw));
+    if (raw !== part && isFirst && (HAS_DATE.test(raw) || (/\d/.test(raw) && (NEAR.test(raw) || (isAside && !IS_VIEWS.test(raw)))))) minor.push(...cut(raw));
     if (isAside) { if (raw === part) minor.push(named(raw, before)); }
     else if (heading && /\d/.test(part) && !hasDateOrFee(part)) keys.push(`${heading.length <= 150 ? heading : '(EUR)'} > ${part}`);
     else if (group === 'text' ? isKey(part) || (near && isLoose)
-      : hasFee(part) || (near && (HAS_DATE.test(part) || isLoose)) || (HAS_WORD.test(part) && /\d/.test(part))) {
+      : hasFee(part) || (near && (HAS_DATE.test(part) || isLoose)) 
+        || (HAS_WORD.test(part) && (/\d/.test(part) || HAS_MONTH.test(part) || IS_FREE.test(part)))
+        // The amount or period stands alone below its label: "Semesterbeitrag > 312,50".
+        || (before && HAS_WORD.test(before) && part.length < 60 && /\d/.test(part))) {
       keys.push(named(part, before));
-    } else if (raw === part && (HAS_DATE.test(raw) || isLoose || (group !== 'text' && /\d/.test(part) && (near || HAS_MONTH.test(part))))) {
+    } else if (raw === part && (HAS_DATE.test(raw) || isLoose || (group !== 'text' && (near || NEAR.test(part) || HAS_MONTH.test(part))))) {
       minor.push(named(raw, before));
     }
   }

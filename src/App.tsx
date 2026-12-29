@@ -83,8 +83,9 @@ export default function App() {
       <SavedDataPanel backup={backup} />
 
       <main
+        tabIndex={-1}
         // The shortlist has its own page for printing.
-        className={`mx-auto w-full px-4 py-3 sm:px-6 sm:py-5 lg:px-8 ${tab === 'shortlist' ? 'no-print' : ''}`}
+        className={`mx-auto w-full px-4 py-3 focus:outline-none sm:px-6 sm:py-5 lg:px-8 ${tab === 'shortlist' ? 'no-print' : ''}`}
       >
         <Hero tab={tab} programCount={student.programs.length}>
           {tab !== 'calendar' && <IntakeSwitch filters={filters} setFilters={setFilters} />}

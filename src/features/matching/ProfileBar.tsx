@@ -92,7 +92,8 @@ export function ProfileBar({
           <SlidersHorizontal className="h-4 w-4" />
           <span>My profile eligibility matcher</span>
           <span className="font-sans text-xs font-semibold text-[#17162E]/75 dark:text-[#C3CFDF]">
-            {open ? '(hide)' : '(set GPA, IELTS, GRE, or budget to highlight matching programs)'}
+            {open ? '(hide)' : active ? profileSummary(profile, canHide)
+              : '(set GPA, IELTS, GRE, or budget to highlight matching programs)'}
           </span>
           {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
         </button>

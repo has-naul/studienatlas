@@ -35,7 +35,9 @@ export function useDialogKeys(panelRef: RefObject<HTMLElement | null>, onClose: 
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
-      if (opener instanceof HTMLElement) opener.focus();
+      // The row with the button can be gone, for example after a program was taken off the shortlist.
+      const target = opener?.isConnected ? opener : document.querySelector('main');
+      if (target instanceof HTMLElement) target.focus();
     };
   }, [panelRef]);
 }

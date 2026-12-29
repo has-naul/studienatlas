@@ -685,4 +685,44 @@ describe('nothing about a deadline or fee vanishes without a word', () => {
     if (!key) expect(new Set(minor).size).toBeGreaterThan(1);
     expect(seen(html, html)).toEqual({ key: false, minor: [] });
   });
+
+  // Every wording in every place of a page: a change has to be a finding, or at least be listed.
+  const places: Record<string, (html: string) => string> = {
+    main, 'a facts box': side,
+    'the page header': (html) => `<header class="hero">${html}</header>${main('')}`,
+    'a news box': (html) => main(`<div class="news">${html}</div>`),
+    'a side box': (html) => `${main('')}<aside>${html}</aside>`,
+    'the footer': (html) => `${main('')}<footer>${html}</footer>`,
+    'the menu': (html) => `<nav>${html}</nav>${main('')}`,
+  };
+  const wordings: [before: string, after: string][] = [
+    ['<p>Bewerbungszeitraum: Mai bis Juli</p>', '<p>Bewerbungszeitraum: April bis Juni</p>'],
+    ['<p>Application deadline: July</p>', '<p>Application deadline: May</p>'],
+    ['<p>Applications close on 15 July 2027.</p>', '<p>Applications close on 31 May 2027.</p>'],
+    ['<p>Bewerbung bis 15. Juli 2027</p>', '<p>Bewerbung bis 31. Mai 2027</p>'],
+    ['<p>Costs per semester: 1,500 €</p>', '<p>Costs per semester: 3,000 €</p>'],
+    ['<h3>Tuition fees</h3><p>1,500 per semester</p>', '<h3>Tuition fees</h3><p>3,000 per semester</p>'],
+    ['<dl><dt>Semesterbeitrag</dt><dd>312,50</dd></dl>', '<dl><dt>Semesterbeitrag</dt><dd>342,50</dd></dl>'],
+    ['<p>Bewerbungsfrist: 3 Monate bis Semesterbeginn</p>', '<p>Bewerbungsfrist: 5 Monate bis Semesterbeginn</p>'],
+    ['<p>Fee for visitors: 150 per semester</p>', '<p>Fee for visitors: 300 per semester</p>'],
+    ['<dl><dt>Bewerbungsfrist</dt><dd>sechs Wochen vor Semesterbeginn</dd></dl>', '<dl><dt>Bewerbungsfrist</dt><dd>acht Wochen vor Semesterbeginn</dd></dl>'],
+    ['<p>Deadline: <s>15 July</s> 31 July</p>', '<p>Deadline: 15 July <s>31 July</s></p>'],
+    ['<table><tr><th>Non-EU deadline</th><td>15.07.</td></tr></table>', '<table><tr><th>Non-EU deadline</th><td>31.05.</td></tr></table>'],
+    ['<p>Apply by mid-July</p>', '<p>Apply by mid-May</p>'],
+    ['<p>Tuition is free of charge.</p>', '<p>Tuition is no longer free of charge.</p>'],
+  ];
+  describe.each(Object.entries(places))('in %s', (place, at) => {
+    it.each(wordings)('%s', (before, after) => {
+      const { key, minor } = seen(at(before), at(after));
+      expect(key || new Set(minor).size > 1).toBe(true);
+      const needsIssue = !['the footer', 'the menu'].includes(place) && !before.includes('sechs');
+      if (needsIssue) expect(key).toBe(true);
+      expect(seen(at(before), at(before))).toEqual({ key: false, minor: [] });
+    });
+  });
+
+  it('does not list a view counter', () => {
+    const page = (n: number) => side(`<p>${n} views</p>`);
+    expect(seen(page(120), page(260))).toEqual({ key: false, minor: [] });
+  });
 });
