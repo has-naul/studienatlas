@@ -74,10 +74,15 @@ describe('closed programs', () => {
 });
 
 describe('unknown values', () => {
+  it('meets a program without a minimum grade, and leaves a points system open', () => {
+    expect(stateOf({ ...easy, min_gpa: null, gpa_type: 'No fixed min' }, strong, 'German grade')).toBe('met');
+    expect(stateOf({ ...easy, min_gpa: null, gpa_type: 'Points / Aptitude' }, strong, 'German grade')).toBe('check');
+  });
+
   it('needs every value on both sides for a match', () => {
     expect(evaluateEligibility(easy, strong).status).toBe('eligible');
     const cases: [string, Partial<Program>, Partial<StudentProfile>][] = [
-      ['German grade', { min_gpa: null, gpa_type: 'No fixed min' }, {}],
+      ['German grade', { min_gpa: null, gpa_type: 'Check site' }, {}],
       ['German grade', {}, { germanGpa: '' }],
       ['IELTS', { ielts: null }, {}],
       ['IELTS', {}, { ielts: '' }],

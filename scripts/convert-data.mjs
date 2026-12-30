@@ -11,6 +11,7 @@
 //   2026-12-29-second-check/contrib_res.jsonl                the same for semester contributions
 //   2026-12-29-second-check/categories.jsonl, categories-second-opinion.jsonl
 //   2026-12-30-selection-check/*.jsonl                       interview, GRE, NC, credits, route and VPD
+//   2026-12-30-gap-check/ and its second-reading/            the other fields that no check had confirmed, world ranks
 //   2026-12-30-selection-check/second-reading/*.jsonl        a second agent on these answers
 //
 // --report writes counts, conflicts and all changes against the old data.
@@ -22,7 +23,8 @@ import { parseArgs } from 'node:util';
 import {
   CLOSING_TIMES, CONTRIBUTION_NOTES, FEE_NOTES, INTAKES, LIMITED, NEWER_CONTRIBUTION, REWORDED,
   SPLIT_BY_DEGREE, SRH_PROGRAMS, START_TERMS, UNSETTLED,
-  COMING_CONTRIBUTION, EARLIER_EU, EARLIER_FOR_ALL, KEPT_AS_RELATED, LMU_PROGRAMS, MERGED, ONE_TIME, ONE_TIME_OPENING, REMOVED, SELECTION_FIXES, SRH_MAYBE, TUITION_NOTES,
+  COMING_CONTRIBUTION, EARLIER_EU, EARLIER_FOR_ALL, KEPT_AS_RELATED, LMU_PROGRAMS, MERGED, ONE_TIME, ONE_TIME_OPENING, REMOVED, SELECTION_FIXES, SRH_MAYBE,
+  CITIES, HEILBRONN_FEE, SRH_DEADLINES, TUITION_NOTES,
 } from './convert-decisions.mjs';
 
 const { values: args } = parseArgs({
@@ -582,6 +584,8 @@ function buildProgram(first, second, old) {
     german_level: kept.german_level,
     min_gpa: kept.min_gpa,
     gpa_note: text('gpa_note'),
+    grade_rule: fact(null),
+    english_proof: carried(old.english_requirement_detail),
     subject_credits: carried(old.subject_ects),
     gre: kept.gre,
     restricted: kept.restricted,
@@ -592,6 +596,10 @@ function buildProgram(first, second, old) {
     vpd: kept.vpd,
     route_eu: fact(null),
     vpd_eu: fact(null),
+
+    portal: fact(first.portal_url ?? null, 'not_confirmed', null, old.portal_name ?? null),
+    contact: carried(old.contact_email),
+    ranks: null,
 
     sources: [...new Set([...first.sources, ...second.sources])],
     notes: plain(sentences(first.notes, second.notes)),
@@ -637,9 +645,99 @@ for (const [from, to] of Object.entries(MERGED)) {
 }
 const programs = allPrograms.filter((p) => !REMOVED.includes(String(p.id)) && !Object.hasOwn(MERGED, p.id));
 applySelectionCheck();
+applyGapCheck();
 const removed = allPrograms.filter((p) => REMOVED.includes(String(p.id)))
   .map(({ id, name, university, review }) => ({ id, name, university, reason: review.reason }));
 for (const key of unused) console.warn(`Not used, please check: "${key}"`);
+
+function readCheck(folder) {
+  const rowsIn = (path) => readdirSync(path).filter((name) => /^[0-9A-Z]+\.jsonl$/.test(name)).sort()
+    .flatMap((name) => readFileSync(join(path, name), 'utf8').split('\n').filter((line) => line.trim()).map((line) => JSON.parse(line)));
+  const path = join(args.data, folder);
+  return {
+    answers: byId(rowsIn(path)),
+    reviews: new Map(rowsIn(join(path, 'second-reading')).map((r) => [`${r.id} ${r.field}`, r])),
+  };
+}
+
+/** The words of the checks of 30 December 2026 for the routes. */
+function routeName(value) {
+  return {
+  'University portal': 'Uni portal without VPD',
+  'Uni-assist': 'Uni-assist',
+  'VPD, then university portal': 'VPD + Uni own portal',
+  'University portal, uni-assist for some': 'Uni portal + conditional uni-assist',
+  }[value];
+}
+
+/** The other fields that no check had confirmed. Values that were confirmed before stay as they are. */
+function applyGapCheck() {
+  const { answers, reviews } = readCheck('2026-12-30-gap-check');
+  const ranks = new Map(readFileSync(join(args.data, '2026-12-30-gap-check', 'rank.jsonl'), 'utf8')
+    .split('\n').filter((line) => line.trim()).map((line) => JSON.parse(line)).map((r) => [r.university, r]));
+
+  for (const p of programs) {
+    const { facts } = answers.get(p.id);
+    const result = (field) => {
+      const found = facts[field];
+      const review = reviews.get(`${p.id} ${field}`);
+      if (!found || review?.verdict === 'unsupported') return fact(null);
+      const isWrong = review?.verdict === 'wrong';
+      if (isWrong && review.correct_value === null) throw new Error(`No correct value for ${p.id} ${field}`);
+      return fact(isWrong ? review.correct_value : found.value, review && !isWrong ? 'checked_twice' : 'checked_once',
+        isWrong ? review.url : found.url, review?.correct_detail ?? found.detail);
+    };
+    const take = (field, next) => {
+      if (next.value !== null && p[field].confidence === 'not_confirmed') p[field] = next;
+    };
+
+    take('portal', result('portal'));
+    if (p.portal.confidence !== 'not_confirmed') p.portal_url = p.portal.value;
+    take('contact', result('contact_email'));
+    take('english_proof', result('english_tests'));
+    for (const field of ['ielts', 'english_level', 'german_level', 'ects', 'duration_semesters', 'vpd_eu']) take(field, result(field));
+    const routeEu = result('route_eu');
+    take('route_eu', { ...routeEu, value: routeName(routeEu.value) ?? null });
+
+    const grade = result('min_gpa');
+    if (typeof grade.value === 'number') take('min_gpa', grade);
+    else if (grade.value && p.min_gpa.confidence === 'not_confirmed') {
+      p.grade_rule = grade;
+      p.min_gpa = fact(null);
+    }
+
+    const isHeilbronn = HEILBRONN_FEE.ids.includes(p.id);
+    const setFee = (list, group, field) => {
+      const found = result(field);
+      const at = list.findIndex((f) => f.group === group && (f.amount_eur === null || f.confidence === 'not_confirmed') && !f.valid_from);
+      if (at < 0) return;
+      if (isHeilbronn && field.startsWith('application_fee')) list[at] = fee(group, null, 'not_confirmed', { note: HEILBRONN_FEE.note });
+      else if (found.value !== null) list[at] = { ...list[at], amount_eur: found.value, note: found.note ?? null, source_url: found.source_url, confidence: found.confidence };
+    };
+    setFee(p.application_fee, 'non_eu', 'application_fee');
+    setFee(p.application_fee, 'eu', 'application_fee_eu');
+    setFee(p.semester_contribution, 'all', 'semester_contribution');
+    setFee(p.tuition, 'non_eu', 'tuition_non_eu');
+    setFee(p.tuition, 'eu', 'tuition_eu');
+
+    // The portal shows its dates by citizenship; they were read as an applicant from outside the EU.
+    if (SRH_DEADLINES.ids.includes(p.id)) {
+      const { url } = facts.deadlines;
+      const last = { limited_to: null, opens_md: null, opens_date: null, basis: 'stated', note: SRH_DEADLINES.note, source_url: url, confidence: 'checked_twice' };
+      p.deadlines = [
+        { intake: 'summer', group: 'non_eu', ...last, closes_md: '03-31', closes_date: '2027-03-31', start_term: '2027-summer' },
+        { intake: 'winter', group: 'non_eu', ...last, closes_md: '09-30', closes_date: '2027-09-30', start_term: '2027-winter' },
+      ];
+    }
+    p.cities = CITIES[p.id] ?? p.cities;
+    const rank = ranks.get(p.university);
+    if (!rank) throw new Error(`No ranks for ${p.university}`);
+    p.ranks = { qs: rank.qs, the: rank.the, qs_url: rank.qs_url, the_url: rank.the_url };
+
+    p.sources = [...new Set([...p.sources, ...['portal', 'contact', 'english_proof', 'min_gpa', 'grade_rule', 'ielts', 'english_level',
+      'german_level', 'ects', 'duration_semesters', 'route_eu', 'vpd_eu'].map((field) => p[field].source_url).filter(Boolean)])];
+  }
+}
 
 /**
  * How applicants are selected and where they apply, from the check of 30 December 2026.
@@ -648,17 +746,7 @@ for (const key of unused) console.warn(`Not used, please check: "${key}"`);
  * old warning (an interview, NC, a conditional GRE) stays, marked as not confirmed.
  */
 function applySelectionCheck() {
-  const folder = join(args.data, '2026-12-30-selection-check');
-  const rowsIn = (path) => readdirSync(path).filter((name) => name.endsWith('.jsonl')).sort()
-    .flatMap((name) => readFileSync(join(path, name), 'utf8').split('\n').filter((line) => line.trim()).map((line) => JSON.parse(line)));
-  const answers = byId(rowsIn(folder));
-  const reviews = new Map(rowsIn(join(folder, 'second-reading')).map((r) => [`${r.id} ${r.field}`, r]));
-  const ROUTES = {
-    'University portal': 'Uni portal without VPD',
-    'Uni-assist': 'Uni-assist',
-    'VPD, then university portal': 'VPD + Uni own portal',
-    'University portal, uni-assist for some': 'Uni portal + conditional uni-assist',
-  };
+  const { answers, reviews } = readCheck('2026-12-30-selection-check');
   const CALMING = { interview: 'None', gre: 'Not required', restricted: 'No-NC', vpd: 'No' };
 
   const answerFor = (id, field, found) => {
@@ -671,7 +759,7 @@ function applySelectionCheck() {
     if (isWrong && !review.correct_value) throw new Error(`No correct value for ${key}`);
     const value = isWrong ? review.correct_value : found.value;
     return fact(
-      field.startsWith('route') ? ROUTES[value] : value,
+      field.startsWith('route') ? routeName(value) : value,
       review && !isWrong ? 'checked_twice' : 'checked_once',
       isWrong ? review.url : found.url,
       review?.correct_detail ?? found.detail,

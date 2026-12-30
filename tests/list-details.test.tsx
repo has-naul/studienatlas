@@ -153,7 +153,7 @@ describe('details', () => {
   it('says unknown when no page gives the German level', () => {
     const { id } = basePrograms.find((p) => p.record.german_level.value === null)!;
     openApp(`/?program=${id}`);
-    expect(dialog()!.textContent).toContain('German level neededUnknown. Ask the university.');
+    expect(dialog()!.textContent).toContain('German level neededNot stated. Ask the university.');
   });
 });
 

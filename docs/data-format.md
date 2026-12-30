@@ -10,9 +10,10 @@
    - `checked_once`: read once on an official page, or official pages disagree and this is the earlier date.
    - `not_confirmed`: unknown, or carried over from the old data. Never show it as a fact. An old value that would calm a student ("None", "Not required", "No-NC") is dropped instead of being kept as `not_confirmed`.
 3. **Sources.** `source_url` is the page a value was read on. If it is `null`, the page is one of those in the program's `sources`.
-4. **Old texts** are in `old_data`. No recent check confirms any of them.
-5. **An interview or test that only some applicants get counts.** The value is then "Interview" or a test, and the note says who gets it. "None" needs a page that describes the whole selection or rules an interview out.
-6. **A value can have a `note`.** Show it with the value, for example "A2 must be proven by the start of the fourth semester".
+4. **Where to apply** is `portal` (address, with the name as its note), and `contact` is the e-mail address for applicants. `ranks` holds QS and THE 2027; `null` inside it means not ranked. `grade_rule` says how the grade counts where `min_gpa` is `null`.
+5. **Old texts** are in `old_data`. No recent check confirms any of them.
+6. **An interview or test that only some applicants get counts.** The value is then "Interview" or a test, and the note says who gets it. "None" needs a page that describes the whole selection or rules an interview out.
+7. **A value can have a `note`.** Show it with the value, for example "A2 must be proven by the start of the fourth semester".
 
 The file starts with `format_version`, `checked_on` and `source_commit`, followed by `programs`. A program's `id` never changes, because saved shortlists depend on it.
 
@@ -128,6 +129,8 @@ Shortened: `old_data` has more texts, and long links are cut.
   "german_level": { "value": null, "confidence": "not_confirmed", "source_url": null },
   "min_gpa": { "value": null, "confidence": "not_confirmed", "source_url": null },
   "gpa_note": { "value": "GRE or GATE required for B.Sc. from …", "confidence": "checked_once", "source_url": null },
+  "grade_rule": { "value": "Points", "confidence": "checked_twice", "source_url": "https://…" },
+  "english_proof": { "value": "IELTS 6.5 or TOEFL iBT 88", "confidence": "checked_once", "source_url": "https://…" },
   "subject_credits": { "value": "…", "confidence": "checked_once", "source_url": "https://…" },
   "gre": { "value": "Conditional", "confidence": "checked_twice", "source_url": null },
   "restricted": { "value": "No-NC", "confidence": "checked_once", "source_url": null },

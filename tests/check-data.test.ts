@@ -39,10 +39,12 @@ const program = (over: Partial<Program> = {}): Program => ({
   application_fee: [fee({ amount_eur: null, confidence: 'not_confirmed' })],
   intakes: fact<Intake[]>(['winter']), duration_semesters: fact(4), ects: fact(120), languages: fact('English'),
   english_level: fact<CefrLevel>('C1'), ielts: fact(6.5), german_level: fact<CefrLevel | 'none'>('none'),
-  min_gpa: fact(2.5), gpa_note: fact<string>(null), subject_credits: fact<string>(null),
+  min_gpa: fact(2.5), gpa_note: fact<string>(null), grade_rule: fact<'Points'>('Points'),
+  english_proof: fact<string>(null), subject_credits: fact<string>(null),
   gre: fact<'Required'>('Required'), restricted: fact<'NC'>('NC'), interview: fact<'None'>('None'),
   route: fact<ApplicationRoute>('Uni-assist'), route_note: fact<string>(null), vpd: fact<VpdStatus>('No'),
   route_eu: fact<ApplicationRoute>(null), vpd_eu: fact<VpdStatus>(null),
+  portal: fact(PAGE), contact: fact<string>(null), ranks: null,
   sources: [PAGE], notes: null, conflicts: [], old_data: oldData, ...over,
 });
 const file = (...programs: unknown[]): ProgramsFile => ({
@@ -158,7 +160,7 @@ describe('data check', () => {
 
   // `npm run typecheck` fails here when a value is added to or removed from the schema.
   it('knows the same allowed values as src/data/schema.ts', () => {
-    type Value<K extends 'gre' | 'restricted' | 'interview'> = NonNullable<Program[K]['value']>;
+    type Value<K extends 'gre' | 'restricted' | 'interview' | 'grade_rule'> = NonNullable<Program[K]['value']>;
     const schema = {
       confidence: { checked_twice: 1, checked_once: 1, not_confirmed: 1 } satisfies Record<Confidence, 1>,
       intake: { winter: 1, summer: 1 } satisfies Record<Intake, 1>,
@@ -181,6 +183,7 @@ describe('data check', () => {
       proposal: { keep: 1, relabel: 1, remove: 1 } satisfies Record<ReviewProposal, 1>,
       gre: { 'Not required': 1, Conditional: 1, Required: 1 } satisfies Record<Value<'gre'>, 1>,
       restricted: { NC: 1, 'No-NC': 1 } satisfies Record<Value<'restricted'>, 1>,
+      gradeRule: { Points: 1, 'No minimum': 1 } satisfies Record<Value<'grade_rule'>, 1>,
       interview: {
         None: 1, Interview: 1, 'Written / Online test': 1, 'Test + Interview': 1,
       } satisfies Record<Value<'interview'>, 1>,

@@ -483,7 +483,7 @@ export function ProgramTable({
                       >
                         <span
                           className={`inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold ${
-                            p.unconfirmed.has('gpa')
+                            p.unconfirmed.has('gpa') || (p.min_gpa == null && p.gpa_type === 'Check site')
                               ? GREY_CHIP
                               : p.min_gpa != null
                               ? 'bg-[#EEF3FF] text-[#1E40AF] dark:border dark:border-[#4B42A3] dark:bg-[#231F4D] dark:text-[#C4BDFF]'
@@ -501,7 +501,7 @@ export function ProgramTable({
                             : p.gpa_type === 'Points / Aptitude'
                               ? 'Points'
                               : p.gpa_type === 'Check site'
-                                ? UNKNOWN
+                                ? NOT_STATED
                                 : 'No min'}
                         </span>
                         <NotConfirmed program={p} field="gpa" />
@@ -551,7 +551,7 @@ export function ProgramTable({
                   {showQsThe && (
                     <td
                       className="whitespace-nowrap px-3 py-3 text-[12.5px]"
-                      title={`2027 World Ranks — QS: ${p.qs_rank || UNKNOWN}, THE: ${p.the_rank || UNKNOWN}`}
+                      title={`2027 World Ranks, QS / THE: ${ranksText(p)}`}
                     >
                       {ranksText(p)}
                     </td>

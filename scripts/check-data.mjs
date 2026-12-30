@@ -32,6 +32,7 @@ export const CHOICES = {
   proposal: ['keep', 'relabel', 'remove'],
   gre: ['Not required', 'Conditional', 'Required'],
   restricted: ['NC', 'No-NC'],
+  gradeRule: ['Points', 'No minimum'],
   interview: ['None', 'Interview', 'Written / Online test', 'Test + Interview'],
   gpaType: ['Fixed cutoff', 'Points / Aptitude', 'No fixed min', 'Check site'],
   gpaFlexibility: ['strict', 'alternative_route', 'tiered'],
@@ -279,6 +280,8 @@ const program = record({
   german_level: fact(oneOf([...CHOICES.cefr, 'none'])),
   min_gpa: fact(gpa),
   gpa_note: fact(text),
+  grade_rule: fact(oneOf(CHOICES.gradeRule)),
+  english_proof: fact(text),
   subject_credits: fact(text),
   gre: fact(oneOf(CHOICES.gre)),
   restricted: fact(oneOf(CHOICES.restricted)),
@@ -288,6 +291,10 @@ const program = record({
   vpd: fact(oneOf(CHOICES.vpd)),
   route_eu: fact(oneOf(CHOICES.route)),
   vpd_eu: fact(oneOf(CHOICES.vpd)),
+
+  portal: fact(url),
+  contact: fact(text),
+  ranks: orNull(record({ qs: nullableText, the: nullableText, qs_url: orNull(url), the_url: orNull(url) })),
 
   sources: listOf(url),
   notes: nullableText,

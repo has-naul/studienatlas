@@ -45,11 +45,10 @@ function gradeRequirement(p: Program, profile: StudentProfile): Omit<Requirement
   const yours = grade?.toFixed(1) ?? NOT_SET;
   const note = p.gpa_detail && `${p.gpa_detail}${p.unconfirmed.has('gpa_detail') ? NOT_CONFIRMED : ''}`;
   if (p.min_gpa == null) {
-    // "No fixed min" is from the old data, and official pages often name a condition instead.
     const program = p.gpa_type === 'Points / Aptitude'
-      ? 'Minimum unknown, graded together with other criteria'
-      : p.gpa_type === 'No fixed min' ? 'Minimum unknown, no fixed one found' : UNKNOWN;
-    return { state: 'unknown', yours, program, note };
+      ? 'No fixed limit, the grade counts together with other criteria'
+      : p.gpa_type === 'No fixed min' ? 'No minimum grade' : NOT_STATED;
+    return { state: p.gpa_type === 'No fixed min' ? 'met' : p.gpa_type === 'Points / Aptitude' ? 'check' : 'unknown', yours, program, note };
   }
   const limit = p.min_gpa.toFixed(1);
   const direct = p.gpa_flexibility === 'tiered' ? (p.min_gpa_direct ?? p.min_gpa) : p.min_gpa;
@@ -96,9 +95,8 @@ export function evaluateEligibility(p: Program, profile: StudentProfile): Eligib
     state: ielts === null || p.ielts == null ? 'unknown' : metIf(ielts >= p.ielts),
     yours: ielts?.toFixed(1) ?? NOT_SET,
     program: p.ielts == null ? UNKNOWN : `${p.ielts.toFixed(1)} or higher`,
-    // This text is from the old data.
     note: p.ielts == null && p.english_requirement_detail
-      ? p.english_requirement_detail + NOT_CONFIRMED
+      ? p.english_requirement_detail + (p.record.english_proof.confidence === 'not_confirmed' ? NOT_CONFIRMED : '')
       : null,
   }, 'ielts');
 

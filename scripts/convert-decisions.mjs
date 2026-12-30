@@ -188,3 +188,16 @@ export const SELECTION_FIXES = {
   '5367 interview': PASSAU_EXAM,
   '7784 interview': PASSAU_EXAM,
 };
+
+/** SRH: its pages say that applications are open all year. The portal names a last day for each start. */
+export const SRH_DEADLINES = {
+  ids: [3981, 4886, 6362, 9077, 9691, 10502],
+  note: 'You can apply all year; this is the last day that the portal names. If you need a visa, SRH advises to apply at least four months before the start.',
+};
+/** The page names another city than the old data. */
+export const CITIES = { 4886: ['Heidelberg'] };
+/** Heilbronn: only the recognition of the degree through Konstanz is stated as free, not the application. */
+export const HEILBRONN_FEE = {
+  ids: [3960, 10372, 10374],
+  note: 'Recognition of a foreign degree is free through Studienkolleg Konstanz and costs 75 EUR through uni-assist. No page names an application fee.',
+};

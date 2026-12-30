@@ -193,6 +193,10 @@ export interface Program {
   /** German scale: 1.0 is best, 4.0 is a pass. */
   min_gpa: Fact<number>;
   gpa_note: Fact<string>;
+  /** How the grade counts where no fixed limit is known (min_gpa is then null). */
+  grade_rule: Fact<'Points' | 'No minimum'>;
+  /** Accepted proof of English with scores. */
+  english_proof: Fact<string>;
   subject_credits: Fact<string>;
   gre: Fact<'Not required' | 'Conditional' | 'Required'>;
   restricted: Fact<'NC' | 'No-NC'>;
@@ -205,6 +209,13 @@ export interface Program {
   /** The same for EU applicants. Null = not checked separately: show "Needs checking". */
   route_eu: Fact<ApplicationRoute>;
   vpd_eu: Fact<VpdStatus>;
+
+  /** Where to apply: the address, with the name of the portal as its note. */
+  portal: Fact<string>;
+  /** E-mail address for questions about applying. */
+  contact: Fact<string>;
+  /** World ranks of the edition 2027. Null as a rank: not in the ranking. Null as a whole: not checked. */
+  ranks: { qs: string | null; the: string | null; qs_url: string | null; the_url: string | null } | null;
 
   sources: string[];
   notes: string | null;

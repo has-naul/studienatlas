@@ -14,6 +14,21 @@ export const recordById = new Map(programRecords.map((record) => [String(record.
 
 const INTAKE_MONTHS = { winter: 10, summer: 4 };
 
+/** The name alone, from a note such as "PRIMUSS; a VPD from uni-assist must be uploaded". */
+function portalName(record: ProgramRecord): string {
+  const { portal, old_data: old } = record;
+  if (portal.confidence === 'not_confirmed') return old.portal_name ?? 'University portal';
+  const name = (portal.note ?? '').replaceAll('"', '').split(/[;.,:]| \(|: /)[0].trim();
+  if (/^uni-assist/i.test(name) || /uni-assist\.de/.test(portal.value ?? '')) return 'my.uni-assist';
+  return name === '' || name.length > 45 || /^(page|link)\b/i.test(name) ? 'University portal' : name;
+}
+
+const GRADE_RULES = { Points: 'Points / Aptitude', 'No minimum': 'No fixed min' } as const;
+
+/** The value and its note as two sentences. */
+export const withNote = ({ value, note }: Fact<string>) =>
+  value && (note ? `${value.replace(/\.$/, '')}. ${note}` : value);
+
 /** The program with the deadline, fees and route for one student at one moment. */
 export function forStudent(record: ProgramRecord, situation: Situation, now: Date): Program {
   const { group } = situation;
@@ -46,11 +61,12 @@ export function forStudent(record: ProgramRecord, situation: Situation, now: Dat
   mark('duration', record.duration_semesters);
   mark('tuition', { value: tuitionFee.amount, confidence: tuitionFee.confidence });
   mark('fee', { value: applicationFee.amount, confidence: applicationFee.confidence });
-  // Without a minimum, or with a special rule, the text comes from the old data.
-  if (record.min_gpa.confidence === 'not_confirmed' || (old.gpa_flexibility ?? 'strict') !== 'strict') {
-    unconfirmed.add('gpa');
-  }
-  if (!gpaNote) unconfirmed.add('gpa_detail');
+  // A special rule, such as another way in, comes from the old data.
+  const { min_gpa: minimum, grade_rule: gradeRule } = record;
+  const isOldMinimum = minimum.value !== null && minimum.confidence === 'not_confirmed';
+  if (isOldMinimum || (minimum.value !== null && (old.gpa_flexibility ?? 'strict') !== 'strict')) unconfirmed.add('gpa');
+  const gpaDetail = minimum.note ?? gradeRule.note ?? gpaNote ?? (isOldMinimum ? old.gpa_details : null);
+  if (isOldMinimum && !gpaNote) unconfirmed.add('gpa_detail');
 
   return {
     id: String(record.id),
@@ -80,14 +96,14 @@ export function forStudent(record: ProgramRecord, situation: Situation, now: Dat
     fee: applicationFee.amount,
 
     ielts: record.ielts.value,
-    english_requirement_detail: old.english_details,
+    english_requirement_detail: withNote(record.english_proof),
     gre: record.gre.value,
     application_route: route.value,
     // The checks looked at the route of non-EU applicants only.
     route_note: group === 'non_eu' && record.route_note.value
       ? { text: record.route_note.value, confidence: record.route_note.confidence }
       : null,
-    portal_name: old.portal_name ?? 'University portal',
+    portal_name: portalName(record),
     portal_url: record.portal_url ?? record.url,
     vpd_required: vpd.value,
     vpd_detail: group === 'non_eu' && vpd.value ? old.vpd_details : null,
@@ -102,16 +118,17 @@ export function forStudent(record: ProgramRecord, situation: Situation, now: Dat
       old.min_gpa_direct !== null && old.min_gpa_direct < (record.min_gpa.value ?? 0)
         ? old.min_gpa_direct
         : null,
-    gpa_type: old.gpa_type ?? 'Check site',
+    gpa_type: minimum.value !== null ? 'Fixed cutoff' : gradeRule.value ? GRADE_RULES[gradeRule.value] : 'Check site',
     gpa_flexibility: old.gpa_flexibility ?? 'strict',
-    gpa_detail: gpaNote ?? old.gpa_details,
+    gpa_detail: gpaDetail,
     subject_ects: record.subject_credits.value,
-    academic_requirements: old.academic_requirements,
-    qs_rank: old.qs_rank,
-    the_rank: old.the_rank,
+    // The checked fields replace this old text.
+    academic_requirements: record.subject_credits.confidence === 'not_confirmed' ? old.academic_requirements : null,
+    qs_rank: record.ranks ? record.ranks.qs : old.qs_rank,
+    the_rank: record.ranks ? record.ranks.the : old.the_rank,
     url: record.url,
     daad_url: old.daad_url,
-    contact_email: old.contact_email,
+    contact_email: record.contact.value,
 
     unconfirmed,
     group,

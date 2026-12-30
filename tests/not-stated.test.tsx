@@ -5,6 +5,7 @@ import { expect, it } from 'vitest';
 import type { Program as ProgramRecord } from '../src/data/schema';
 import { FactOrigin } from '../src/features/details/FactOrigin';
 import { forStudent, programRecords } from '../src/utils/programs/data';
+import { gradeText, ranksText } from '../src/utils/programs/format';
 import { NOW } from './setup';
 
 const base = programRecords[0];
@@ -52,4 +53,28 @@ it('has no unconfirmed "None", "Not required" or "No-NC" left in the data', () =
   const calming = programs.flatMap((p) => [p.interview, p.gre, p.restricted, p.vpd])
     .filter((f) => f.confidence === 'not_confirmed' && ['None', 'Not required', 'No-NC', 'No'].includes(String(f.value)));
   expect(calming).toEqual([]);
+});
+
+const PAGE = 'https://example.org/page';
+const checked = <T,>(value: T, note?: string) => ({ value, confidence: 'checked_once' as const, source_url: PAGE, ...(note && { note }) });
+
+it('shows the checked grade rule, English proof, contact and ranks instead of the old data', () => {
+  const p = shown({
+    min_gpa: silent, grade_rule: checked('Points', '60 of 100 points needed'), english_proof: checked('IELTS 6.5', 'Or a degree in English'),
+    contact: checked('new@example.org'), ranks: { qs: '=97', the: null, qs_url: PAGE, the_url: null }, subject_credits: checked('180 ECTS'),
+  });
+  expect(p).toMatchObject({
+    gpa_type: 'Points / Aptitude', gpa_detail: '60 of 100 points needed', english_requirement_detail: 'IELTS 6.5. Or a degree in English',
+    contact_email: 'new@example.org', academic_requirements: null,
+  });
+  expect(p.unconfirmed.has('gpa')).toBe(false);
+  expect(ranksText(p)).toBe('=97 / Not ranked');
+  expect(gradeText(shown({ min_gpa: silent, grade_rule: silent, gpa_note: silent }))).toBe('Not stated');
+});
+
+it('takes a short portal name from the note', () => {
+  const name = (note: string, value = PAGE) => shown({ portal: checked(value, note) }).portal_name;
+  expect(name('PRIMUSS; a VPD from uni-assist must be uploaded')).toBe('PRIMUSS');
+  expect(name('uni-assist, for degrees from outside the EU', 'https://my.uni-assist.de/')).toBe('my.uni-assist');
+  expect(name('Page that links the forms')).toBe('University portal');
 });

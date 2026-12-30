@@ -79,7 +79,9 @@ export function DetailDrawer({
   const elig = hasActiveProfile(profile) ? evaluateEligibility(program, profile) : null;
 
   // The portal is named above, so only a longer text, such as who needs uni-assist, is worth a paragraph.
-  const routeNote = program.group === 'non_eu' ? program.record.route.note : null;
+  const routeFact = program.group === 'eu' ? program.record.route_eu : program.record.route;
+  const routeNote = routeFact.note;
+  const applicationFee = program.record.application_fee.find((fee) => fee.group === program.group);
   const routeDetail = routeNote && routeNote.length > 60 ? routeNote : null;
 
   return (
@@ -252,9 +254,19 @@ export function DetailDrawer({
           {routeDetail && (
             <div>
               <h3 className="text-xs font-semibold text-[#526075] dark:text-[#96A5BA]">
-                Where to apply<FactOrigin fact={program.record.route} text={routeDetail} />
+                Where to apply<FactOrigin fact={routeFact} text={routeDetail} />
               </h3>
               <p className="mt-0.5 text-[#101828] dark:text-[#EEF2F7]">{routeDetail}</p>
+            </div>
+          )}
+
+          {applicationFee?.note && applicationFee.source_url && (
+            <div>
+              <h3 className="text-xs font-semibold text-[#526075] dark:text-[#96A5BA]">
+                Application fee details ({confidenceText[applicationFee.confidence].toLowerCase()},{' '}
+                <a href={applicationFee.source_url} target="_blank" rel="noopener noreferrer" className="underline">source</a>)
+              </h3>
+              <p className="mt-0.5 text-[#101828] dark:text-[#EEF2F7]">{applicationFee.note}</p>
             </div>
           )}
 
@@ -315,7 +327,7 @@ export function DetailDrawer({
           {program.english_requirement_detail && (
             <div>
               <h3 className="text-xs font-semibold text-[#526075] dark:text-[#96A5BA]">
-                English language requirements<span className="font-normal"> (from older data, not confirmed)</span>
+                English language requirements<FactOrigin fact={program.record.english_proof} />
               </h3>
               <p className="mt-0.5 text-[#101828] dark:text-[#EEF2F7]">
                 {program.english_requirement_detail}
@@ -333,6 +345,9 @@ export function DetailDrawer({
               >
                 {program.contact_email}
               </a>
+              {program.record.contact.confidence === 'not_confirmed' && (
+                <span className="text-[#526075] dark:text-[#96A5BA]">(not confirmed)</span>
+              )}
             </div>
           )}
         </div>

@@ -1,4 +1,4 @@
-import { UNKNOWN, confidenceText, dateText } from '../../rules/text';
+import { NOT_STATED, UNKNOWN, confidenceText, dateText } from '../../rules/text';
 import type { Program } from '../../types';
 
 const heading = 'text-xs font-semibold text-[#526075] dark:text-[#96A5BA]';
@@ -21,7 +21,7 @@ export function SourcesAndLanguage({ program: { record } }: { program: Program }
       <div>
         <h3 className={heading}>German level needed</h3>
         <p className={text}>
-          {level === null ? `${UNKNOWN}. Ask the university.` : `${level} · ${confidenceText[german.confidence]}`}
+          {level === null ? `${NOT_STATED}. Ask the university.` : `${level} · ${confidenceText[german.confidence]}`}
           {german.note && ` · ${german.note}`}
           {german.source_url && (
             <>

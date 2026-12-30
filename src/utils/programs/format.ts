@@ -1,4 +1,4 @@
-import { UNKNOWN } from '../../rules/text';
+import { NOT_STATED, UNKNOWN } from '../../rules/text';
 import type { CheckedField, Program } from '../../types';
 
 const euroFmt = new Intl.NumberFormat('en-IE', {
@@ -66,14 +66,15 @@ export function matchesIntake(p: Program, intake: 'all' | 'winter' | 'summer'): 
 }
 
 /** The world ranks, QS first. */
-export function ranksText({ qs_rank, the_rank }: Program): string {
-  return !qs_rank && !the_rank ? UNKNOWN : `${qs_rank || UNKNOWN} / ${the_rank || UNKNOWN}`;
+export function ranksText({ qs_rank, the_rank, record: { ranks } }: Program): string {
+  const missing = ranks ? 'Not ranked' : UNKNOWN;
+  return !qs_rank && !the_rank ? missing : `${qs_rank || missing} / ${the_rank || missing}`;
 }
 
 /** The minimum GPA, or how the university judges grades. */
 export function gpaText(p: Program): string {
   if (p.min_gpa == null) {
-    return !p.gpa_type || p.gpa_type === 'Check site' ? UNKNOWN : p.gpa_type;
+    return !p.gpa_type || p.gpa_type === 'Check site' ? NOT_STATED : p.gpa_type;
   }
   const limit = p.min_gpa.toFixed(1);
   if (p.gpa_flexibility === 'tiered' && p.min_gpa_direct != null) return `≤ ${p.min_gpa_direct.toFixed(1)}–${limit}`;
@@ -87,7 +88,7 @@ export function known(p: Program, field: CheckedField, value: string | number | 
 }
 
 /** The minimum grade with its trust. */
-export const gradeText = (p: Program) => (gpaText(p) === UNKNOWN ? UNKNOWN : known(p, 'gpa', gpaText(p)));
+export const gradeText = (p: Program) => (gpaText(p) === NOT_STATED ? NOT_STATED : known(p, 'gpa', gpaText(p)));
 
 /** The degree and credits by subject that are asked for, with their trust. */
 export function creditsText({ record: { subject_credits: credits } }: Program): string {

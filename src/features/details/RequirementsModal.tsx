@@ -1,4 +1,5 @@
 import { NotConfirmed } from '../../components/NotConfirmed';
+import { withNote } from '../../utils/programs/data';
 import { FactOrigin } from './FactOrigin';
 import { ProgramName } from '../../components/ProgramName';
 import { feeWarning, NOT_STATED, summaryLine, UNKNOWN } from '../../rules/text';
@@ -100,8 +101,7 @@ export function RequirementsModal({
               Required Bachelor’s &amp; Subject ECTS{program.subject_ects && <FactOrigin fact={program.record.subject_credits} text={program.subject_ects} />}
             </div>
             <p className="mt-1.5 text-sm leading-relaxed text-[#101828] dark:text-[#EEF2F7]">
-              {program.subject_ects || 'Check official admission regulations for subject credit details.'}
-              {program.record.subject_credits.note && ` ${program.record.subject_credits.note}`}
+              {withNote(program.record.subject_credits) || 'Check official admission regulations for subject credit details.'}
             </p>
           </div>
         </div>
@@ -152,7 +152,7 @@ export function RequirementsModal({
           {program.english_requirement_detail && (
             <div>
               <h3 className="text-xs font-semibold text-[#526075] dark:text-[#96A5BA]">
-                English language proof<span className="font-normal"> (from older data, not confirmed)</span>
+                English language proof<FactOrigin fact={program.record.english_proof} />
               </h3>
               <p className="mt-0.5 text-[13.5px] text-[#101828] dark:text-[#EEF2F7]">
                 {program.english_requirement_detail}
