@@ -270,8 +270,9 @@ describe('reading pages', () => {
       readHtml(`<main>${part.repeat(50_000)}`);
     }
     for (const part of ['1', '1,', 'Stand 1.1. ', 'updated by a ', '3 days ', '<h2>', '<button>', '<nav>', '<header>', '<a b="', '<div ', '<', "<a '", '<!-', '<title>', '&', '1. ', '<a ' + ' '.repeat(50)]) readHtml(part.repeat(100_000));
-    expect(performance.now() - start).toBeLessThan(5000);
-  });
+    // About 3 s alone and 10 s on a busy computer. Text that is read again for every tag would take minutes.
+    expect(performance.now() - start).toBeLessThan(25_000);
+  }, 30_000);
 
   it('ranks changes', () => {
     const of = (body: string) => readHtml(`<main>${FILLER}${body}</main>`).content;
