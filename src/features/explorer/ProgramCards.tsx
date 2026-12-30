@@ -1,6 +1,6 @@
 import { NotConfirmed } from '../../components/NotConfirmed';
 import { ProgramName } from '../../components/ProgramName';
-import { NEEDS_CHECKING, UNKNOWN } from '../../rules/text';
+import { NEEDS_CHECKING, NOT_STATED, UNKNOWN } from '../../rules/text';
 import { Bookmark, ExternalLink } from 'lucide-react';
 import { DeadlineText } from '../deadlines/DeadlineText';
 import { CardTuition } from '../fees/Tuition';
@@ -92,11 +92,11 @@ export function ProgramCards({
                       : 'bg-[#E9F7EF] text-[#157347] dark:bg-[#12352A] dark:text-[#6EE7B7]'
                   }`}
                 >
-                  {p.restricted ?? `NC: ${UNKNOWN}`}
+                  {p.restricted ?? `NC: ${NOT_STATED.toLowerCase()}`}
                   <NotConfirmed program={p} field="restricted" inline />
                 </span>
                 <span className="rounded-md bg-[#F1F4F9] px-2 py-0.5 text-[#526075] dark:bg-[#1E2B3E] dark:text-[#96A5BA]">
-                  VPD: {p.vpd_required ?? NEEDS_CHECKING}
+                  VPD: {p.vpd_required ?? p.vpd_missing}
                   <NotConfirmed program={p} field="vpd" inline />
                 </span>
                 <span className="rounded-md bg-[#F1F4F9] px-2 py-0.5 text-[#526075] dark:bg-[#1E2B3E] dark:text-[#96A5BA]">
@@ -125,7 +125,7 @@ export function ProgramCards({
                   <dd className="mt-0.5 font-semibold">
                     {p.ielts != null ? p.ielts.toFixed(1) : UNKNOWN}
                     <NotConfirmed program={p} field="ielts" inline /> /{' '}
-                    {p.gre === 'Not required' ? 'No GRE' : p.gre ?? UNKNOWN}
+                    {p.gre === 'Not required' ? 'No GRE' : p.gre ?? `GRE ${NOT_STATED.toLowerCase()}`}
                     <NotConfirmed program={p} field="gre" inline />
                   </dd>
                 </div>

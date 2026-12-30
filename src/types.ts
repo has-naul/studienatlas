@@ -76,6 +76,8 @@ export interface Program {
   portal_url: string;
   vpd_required: VpdStatus | null;
   vpd_detail?: string | null;
+  /** What to show without a VPD value. */
+  vpd_missing: string;
   restricted: RestrictionStatus | null;
   restriction_detail?: string | null;
   exam_interview: ExamInterviewType | null;

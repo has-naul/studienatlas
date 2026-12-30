@@ -3,7 +3,7 @@ import { ExternalLink, X } from 'lucide-react';
 import { useRef } from 'react';
 import { useDialogKeys } from '../../hooks/useDialogKeys';
 import type { Program } from '../../types';
-import { feeWarning, NEEDS_CHECKING, summaryLine, termText } from '../../rules/text';
+import { feeWarning, NEEDS_CHECKING, NOT_STATED, summaryLine, termText } from '../../rules/text';
 import {
   creditsText, formatEuro, gradeText, intakeSeason, known, ranksText, shortDegree,
 } from '../../utils/programs';
@@ -24,13 +24,13 @@ export function CompareModal({ programs, onClose }: CompareModalProps) {
     { label: 'Deadline', render: (p) => summaryLine(p.next, p.group) },
     { label: 'Application route', render: (p) => known(p, 'route', p.application_route, NEEDS_CHECKING) },
     { label: 'Portal', render: (p) => p.portal_name },
-    { label: 'VPD required', render: (p) => known(p, 'vpd', p.vpd_required, NEEDS_CHECKING) },
-    { label: 'Restricted', render: (p) => known(p, 'restricted', p.restricted) },
+    { label: 'VPD required', render: (p) => known(p, 'vpd', p.vpd_required, p.vpd_missing) },
+    { label: 'Restricted', render: (p) => known(p, 'restricted', p.restricted, NOT_STATED) },
     { label: 'Minimum grade (German scale)', render: gradeText },
     { label: 'Subject credits (ECTS)', render: creditsText },
     { label: 'IELTS', render: (p) => known(p, 'ielts', p.ielts?.toFixed(1) ?? null) },
-    { label: 'GRE', render: (p) => known(p, 'gre', p.gre) },
-    { label: 'Exam / interview', render: (p) => `${known(p, 'exam', p.exam_interview)}${p.exam_interview_detail ? ` · ${p.exam_interview_detail} (not confirmed)` : ''}` },
+    { label: 'GRE', render: (p) => known(p, 'gre', p.gre, NOT_STATED) },
+    { label: 'Exam / interview', render: (p) => [known(p, 'exam', p.exam_interview, NOT_STATED), known(p, 'exam', p.exam_interview_detail ?? null, '')].filter(Boolean).join(' · ') },
     {
       label: 'Tuition per semester',
       render: (p) => [

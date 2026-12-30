@@ -1,11 +1,12 @@
 import { NotConfirmed } from '../../components/NotConfirmed';
 import { ProgramName } from '../../components/ProgramName';
-import { NEEDS_CHECKING, UNKNOWN, confidenceText } from '../../rules/text';
+import { NEEDS_CHECKING, NOT_STATED, UNKNOWN, confidenceText } from '../../rules/text';
 import { Bookmark, ExternalLink, Flag, Link, Mail, Pencil, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { trapTab } from '../../hooks/useDialogKeys';
 import { DeadlineSchedule, DeadlineText } from '../deadlines/DeadlineText';
 import { DetailsTuition, FeeDetails } from '../fees/Tuition';
+import { FactOrigin } from './FactOrigin';
 import { SourcesAndLanguage } from './SourcesAndLanguage';
 import { MatchNotice } from '../matching/MatchBadge';
 import type { Program, StudentProfile } from '../../types';
@@ -76,6 +77,10 @@ export function DetailDrawer({
   };
 
   const elig = hasActiveProfile(profile) ? evaluateEligibility(program, profile) : null;
+
+  // The portal is named above, so only a longer text, such as who needs uni-assist, is worth a paragraph.
+  const routeNote = program.group === 'non_eu' ? program.record.route.note : null;
+  const routeDetail = routeNote && routeNote.length > 60 ? routeNote : null;
 
   return (
     <div
@@ -217,7 +222,7 @@ export function DetailDrawer({
             <dt className="text-[#526075] dark:text-[#96A5BA]">IELTS / GRE</dt>
             <dd className="mt-0.5 font-semibold">
               {program.ielts != null ? program.ielts.toFixed(1) : UNKNOWN}
-              <NotConfirmed program={program} field="ielts" inline /> / {program.gre ?? UNKNOWN}
+              <NotConfirmed program={program} field="ielts" inline /> / {program.gre ?? NOT_STATED}
               <NotConfirmed program={program} field="gre" inline />
             </dd>
           </div>
@@ -227,15 +232,15 @@ export function DetailDrawer({
           </div>
           <div>
             <dt className="text-[#526075] dark:text-[#96A5BA]">VPD required</dt>
-            <dd className="mt-0.5 font-semibold">{program.vpd_required ?? NEEDS_CHECKING}<NotConfirmed program={program} field="vpd" /></dd>
+            <dd className="mt-0.5 font-semibold">{program.vpd_required ?? program.vpd_missing}<NotConfirmed program={program} field="vpd" /></dd>
           </div>
           <div>
             <dt className="text-[#526075] dark:text-[#96A5BA]">Restricted</dt>
-            <dd className="mt-0.5 font-semibold">{program.restricted ?? UNKNOWN}<NotConfirmed program={program} field="restricted" /></dd>
+            <dd className="mt-0.5 font-semibold">{program.restricted ?? NOT_STATED}<NotConfirmed program={program} field="restricted" /></dd>
           </div>
           <div>
             <dt className="text-[#526075] dark:text-[#96A5BA]">Exam / interview</dt>
-            <dd className="mt-0.5 font-semibold">{program.exam_interview ?? UNKNOWN}<NotConfirmed program={program} field="exam" /></dd>
+            <dd className="mt-0.5 font-semibold">{program.exam_interview ?? NOT_STATED}<NotConfirmed program={program} field="exam" /></dd>
           </div>
         </dl>
 
@@ -243,6 +248,24 @@ export function DetailDrawer({
           <DeadlineSchedule program={program} />
           <FeeDetails program={program} />
           <SourcesAndLanguage program={program} />
+
+          {routeDetail && (
+            <div>
+              <h3 className="text-xs font-semibold text-[#526075] dark:text-[#96A5BA]">
+                Where to apply<FactOrigin fact={program.record.route} text={routeDetail} />
+              </h3>
+              <p className="mt-0.5 text-[#101828] dark:text-[#EEF2F7]">{routeDetail}</p>
+            </div>
+          )}
+
+          {program.gre && program.record.gre.note && (
+            <div>
+              <h3 className="text-xs font-semibold text-[#526075] dark:text-[#96A5BA]">
+                GRE details<FactOrigin fact={program.record.gre} text={program.record.gre.note} />
+              </h3>
+              <p className="mt-0.5 text-[#101828] dark:text-[#EEF2F7]">{program.record.gre.note}</p>
+            </div>
+          )}
 
           {program.route_note && (
             <div>
@@ -270,7 +293,7 @@ export function DetailDrawer({
           {program.restriction_detail && (
             <div>
               <h3 className="text-xs font-semibold text-[#526075] dark:text-[#96A5BA]">
-                Admission restriction details<span className="font-normal"> (from older data, not confirmed)</span>
+                Admission restriction details<FactOrigin fact={program.record.restricted} text={program.restriction_detail} />
               </h3>
               <p className="mt-0.5 text-[#101828] dark:text-[#EEF2F7]">
                 {program.restriction_detail}
@@ -281,7 +304,7 @@ export function DetailDrawer({
           {program.exam_interview_detail && (
             <div>
               <h3 className="text-xs font-semibold text-[#526075] dark:text-[#96A5BA]">
-                Entrance exam / interview details<span className="font-normal"> (from older data, not confirmed)</span>
+                Entrance exam / interview details<FactOrigin fact={program.record.interview} text={program.exam_interview_detail} />
               </h3>
               <p className="mt-0.5 text-[#101828] dark:text-[#EEF2F7]">
                 {program.exam_interview_detail}

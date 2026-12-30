@@ -1,6 +1,6 @@
 import { NotConfirmed } from '../../components/NotConfirmed';
 import { ProgramName } from '../../components/ProgramName';
-import { NEEDS_CHECKING, UNKNOWN } from '../../rules/text';
+import { NEEDS_CHECKING, NOT_STATED, UNKNOWN } from '../../rules/text';
 import { ArrowDown, ArrowUp, ArrowUpDown, Bookmark, ExternalLink, FileText } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { DeadlineText } from '../deadlines/DeadlineText';
@@ -424,7 +424,7 @@ export function ProgramTable({
                               : GREY_CHIP
                         }`}
                       >
-                        {p.vpd_required ?? NEEDS_CHECKING}
+                        {p.vpd_required ?? p.vpd_missing}
                       </span>
                       <NotConfirmed program={p} field="vpd" />
                     </td>
@@ -441,7 +441,7 @@ export function ProgramTable({
                             : 'bg-[#E9F7EF] text-[#157347] dark:border dark:border-[#1E6B53] dark:bg-[#0F3329] dark:text-[#6EE7B7]'
                         }`}
                       >
-                        {p.restricted ?? UNKNOWN}
+                        {p.restricted ?? NOT_STATED}
                       </span>
                       <NotConfirmed program={p} field="restricted" />
                     </td>
@@ -467,7 +467,7 @@ export function ProgramTable({
                               : GREY_CHIP
                         }`}
                       >
-                        {p.gre ?? UNKNOWN}
+                        {p.gre ?? NOT_STATED}
                       </span>
                       <NotConfirmed program={p} field="gre" />
                     </td>
@@ -524,11 +524,11 @@ export function ProgramTable({
                             : 'bg-[#FEF3E2] text-[#9A4D09] dark:border dark:border-[#785515] dark:bg-[#3A280B] dark:text-[#FDE047]'
                         }`}
                       >
-                        {p.exam_interview ?? UNKNOWN}
+                        {p.exam_interview ?? NOT_STATED}
                       </span>
                       <NotConfirmed program={p} field="exam" />
                       {p.exam_interview !== 'None' && p.exam_interview_detail && (
-                        <div className="mt-1 line-clamp-2 max-w-[190px] text-[11px] leading-tight text-[#526075] dark:text-[#C3CFDF]">
+                        <div title={p.exam_interview_detail} className="mt-1 line-clamp-2 max-w-[190px] text-[11px] leading-tight text-[#526075] dark:text-[#C3CFDF]">
                           {p.exam_interview_detail}
                         </div>
                       )}

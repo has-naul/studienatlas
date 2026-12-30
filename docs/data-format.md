@@ -4,14 +4,15 @@
 
 ## Rules
 
-1. **`null` means unknown.** Show "Unknown", or "Needs checking" for a rule of the student's group. Both words are in `src/rules/text.ts`. Never replace it with a default.
+1. **`null` means unknown.** Show "Unknown", or "Needs checking" for a rule of the student's group. For interview, GRE, NC and VPD, `null` means that the official pages were read and do not say it: show "Not stated". The words are in `src/rules/text.ts`. Never replace it with a default.
 2. **Every important value has a confidence.**
    - `checked_twice`: two independent checks of official pages agree, or they differed and a third reading confirmed one of them.
    - `checked_once`: read once on an official page, or official pages disagree and this is the earlier date.
-   - `not_confirmed`: unknown, or carried over from the old data. Never show it as a fact.
+   - `not_confirmed`: unknown, or carried over from the old data. Never show it as a fact. An old value that would calm a student ("None", "Not required", "No-NC") is dropped instead of being kept as `not_confirmed`.
 3. **Sources.** `source_url` is the page a value was read on. If it is `null`, the page is one of those in the program's `sources`.
 4. **Old texts** are in `old_data`. No recent check confirms any of them.
-5. **A value can have a `note`.** Show it with the value, for example "A2 must be proven by the start of the fourth semester".
+5. **An interview or test that only some applicants get counts.** The value is then "Interview" or a test, and the note says who gets it. "None" needs a page that describes the whole selection or rules an interview out.
+6. **A value can have a `note`.** Show it with the value, for example "A2 must be proven by the start of the fourth semester".
 
 The file starts with `format_version`, `checked_on` and `source_commit`, followed by `programs`. A program's `id` never changes, because saved shortlists depend on it.
 
@@ -127,10 +128,10 @@ Shortened: `old_data` has more texts, and long links are cut.
   "german_level": { "value": null, "confidence": "not_confirmed", "source_url": null },
   "min_gpa": { "value": null, "confidence": "not_confirmed", "source_url": null },
   "gpa_note": { "value": "GRE or GATE required for B.Sc. from …", "confidence": "checked_once", "source_url": null },
-  "subject_credits": { "value": "…", "confidence": "not_confirmed", "source_url": null },
+  "subject_credits": { "value": "…", "confidence": "checked_once", "source_url": "https://…" },
   "gre": { "value": "Conditional", "confidence": "checked_twice", "source_url": null },
   "restricted": { "value": "No-NC", "confidence": "checked_once", "source_url": null },
-  "interview": { "value": "Written / Online test", "confidence": "not_confirmed", "source_url": null },
+  "interview": { "value": "Interview", "confidence": "checked_twice", "source_url": "https://…", "note": "Only applicants with 65 to 74 points." },
   "route": { "value": "VPD + Uni own portal", "confidence": "not_confirmed", "source_url": null },
   "route_note": { "value": "VPD from uni-assist required if …", "confidence": "checked_once", "source_url": null },
   "vpd": { "value": "Conditional", "confidence": "checked_twice", "source_url": null },

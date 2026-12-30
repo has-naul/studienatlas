@@ -10,17 +10,19 @@
 //   2026-12-29-second-check/resolutions.jsonl                third reading where the two disagreed
 //   2026-12-29-second-check/contrib_res.jsonl                the same for semester contributions
 //   2026-12-29-second-check/categories.jsonl, categories-second-opinion.jsonl
+//   2026-12-30-selection-check/*.jsonl                       interview, GRE, NC, credits, route and VPD
+//   2026-12-30-selection-check/second-reading/*.jsonl        a second agent on these answers
 //
 // --report writes counts, conflicts and all changes against the old data.
 // Decisions made by hand are in convert-decisions.mjs.
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
   CLOSING_TIMES, CONTRIBUTION_NOTES, FEE_NOTES, INTAKES, LIMITED, NEWER_CONTRIBUTION, REWORDED,
   SPLIT_BY_DEGREE, SRH_PROGRAMS, START_TERMS, UNSETTLED,
-  COMING_CONTRIBUTION, EARLIER_EU, EARLIER_FOR_ALL, KEPT_AS_RELATED, LMU_PROGRAMS, MERGED, ONE_TIME, ONE_TIME_OPENING, REMOVED, SRH_MAYBE, TUITION_NOTES,
+  COMING_CONTRIBUTION, EARLIER_EU, EARLIER_FOR_ALL, KEPT_AS_RELATED, LMU_PROGRAMS, MERGED, ONE_TIME, ONE_TIME_OPENING, REMOVED, SELECTION_FIXES, SRH_MAYBE, TUITION_NOTES,
 } from './convert-decisions.mjs';
 
 const { values: args } = parseArgs({
@@ -634,9 +636,61 @@ for (const [from, to] of Object.entries(MERGED)) {
   kept.cities = [...new Set([...kept.cities, ...gone.cities])];
 }
 const programs = allPrograms.filter((p) => !REMOVED.includes(String(p.id)) && !Object.hasOwn(MERGED, p.id));
+applySelectionCheck();
 const removed = allPrograms.filter((p) => REMOVED.includes(String(p.id)))
   .map(({ id, name, university, review }) => ({ id, name, university, reason: review.reason }));
 for (const key of unused) console.warn(`Not used, please check: "${key}"`);
+
+/**
+ * How applicants are selected and where they apply, from the check of 30 December 2026.
+ * Fields that the first two checks had confirmed stay as they are. Where the official pages say nothing,
+ * an old value that would calm the student ("None", "Not required", "No-NC", VPD "No") is dropped, and an
+ * old warning (an interview, NC, a conditional GRE) stays, marked as not confirmed.
+ */
+function applySelectionCheck() {
+  const folder = join(args.data, '2026-12-30-selection-check');
+  const rowsIn = (path) => readdirSync(path).filter((name) => name.endsWith('.jsonl')).sort()
+    .flatMap((name) => readFileSync(join(path, name), 'utf8').split('\n').filter((line) => line.trim()).map((line) => JSON.parse(line)));
+  const answers = byId(rowsIn(folder));
+  const reviews = new Map(rowsIn(join(folder, 'second-reading')).map((r) => [`${r.id} ${r.field}`, r]));
+  const ROUTES = {
+    'University portal': 'Uni portal without VPD',
+    'Uni-assist': 'Uni-assist',
+    'VPD, then university portal': 'VPD + Uni own portal',
+    'University portal, uni-assist for some': 'Uni portal + conditional uni-assist',
+  };
+  const CALMING = { interview: 'None', gre: 'Not required', restricted: 'No-NC', vpd: 'No' };
+
+  const answerFor = (id, field, found) => {
+    const key = `${id} ${field}`;
+    const review = reviews.get(key);
+    const fix = SELECTION_FIXES[key];
+    if (fix) return fact(fix.value, 'checked_once', review?.url ?? found?.url, fix.detail);
+    if (!found || review?.verdict === 'unsupported') return fact(null);
+    const isWrong = review?.verdict === 'wrong';
+    if (isWrong && !review.correct_value) throw new Error(`No correct value for ${key}`);
+    const value = isWrong ? review.correct_value : found.value;
+    return fact(
+      field.startsWith('route') ? ROUTES[value] : value,
+      review && !isWrong ? 'checked_twice' : 'checked_once',
+      isWrong ? review.url : found.url,
+      review?.correct_detail ?? found.detail,
+    );
+  };
+
+  for (const p of programs) {
+    const answer = answers.get(p.id);
+    if (!answer) throw new Error(`Program ${p.id} is missing in the selection check`);
+    for (const [field, found] of Object.entries(answer.facts)) {
+      if (p[field].confidence !== 'not_confirmed') continue;
+      const next = answerFor(p.id, field, found);
+      const isWarning = p[field].value !== null && p[field].value !== CALMING[field];
+      if (next.value !== null || !isWarning) p[field] = next;
+    }
+    p.sources = [...new Set([...p.sources, ...['interview', 'gre', 'restricted', 'subject_credits', 'route', 'vpd', 'route_eu', 'vpd_eu']
+      .map((field) => p[field].source_url).filter(Boolean)])];
+  }
+}
 
 /** Indented JSON, with each small record on one line so that changes are easy to review. */
 function format(value, indent = '') {

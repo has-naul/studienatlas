@@ -1,7 +1,7 @@
 import { ShieldCheck, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useDialogKeys } from '../hooks/useDialogKeys';
-import { groupName, termText } from '../rules/text';
+import { groupName, NOT_STATED, termText } from '../rules/text';
 import type {
   ApplicationRoute,
   ExamInterviewType,
@@ -54,12 +54,12 @@ export function SuggestProgramModal({
   );
   const [portalName, setPortalName] = useState(initial?.portal_name ?? '');
   const [portalUrl, setPortalUrl] = useState(initial?.portal_url ?? '');
-  const [vpd, setVpd] = useState<VpdStatus>(initial?.vpd_required ?? initial?.record.vpd.value ?? 'No');
-  const [restricted, setRestricted] = useState<RestrictionStatus>(initial?.restricted ?? 'No-NC');
+  const [vpd, setVpd] = useState<VpdStatus | typeof NOT_STATED>(initial?.vpd_required ?? initial?.record.vpd.value ?? (initial ? NOT_STATED : 'No'));
+  const [restricted, setRestricted] = useState<RestrictionStatus | typeof NOT_STATED>(initial?.restricted ?? (initial ? NOT_STATED : 'No-NC'));
   const [minGpa, setMinGpa] = useState(initial?.min_gpa != null ? String(initial.min_gpa) : '');
   const [ielts, setIelts] = useState(initial?.ielts != null ? String(initial.ielts) : '6.5');
-  const [gre, setGre] = useState<GreStatus>(initial?.gre ?? 'Not required');
-  const [exam, setExam] = useState<ExamInterviewType>(initial?.exam_interview ?? 'None');
+  const [gre, setGre] = useState<GreStatus | typeof NOT_STATED>(initial?.gre ?? (initial ? NOT_STATED : 'Not required'));
+  const [exam, setExam] = useState<ExamInterviewType | typeof NOT_STATED>(initial?.exam_interview ?? (initial ? NOT_STATED : 'None'));
   const [tuitionSem, setTuitionSem] = useState(
     initial ? String(initial.tuition_semester ?? '') : '0'
   );
@@ -334,7 +334,8 @@ export function SuggestProgramModal({
 
               <label className="grid gap-1 text-xs font-semibold">
                 VPD required
-                <select value={vpd} onChange={(e) => setVpd(e.target.value as VpdStatus)} className={cls}>
+                <select value={vpd} onChange={(e) => setVpd(e.target.value as typeof vpd)} className={cls}>
+                  {vpd === NOT_STATED && <option>{NOT_STATED}</option>}
                   <option value="No">No</option>
                   <option value="Yes">Yes</option>
                   <option value="Conditional">Conditional</option>
@@ -344,9 +345,10 @@ export function SuggestProgramModal({
                 Restricted
                 <select
                   value={restricted}
-                  onChange={(e) => setRestricted(e.target.value as RestrictionStatus)}
+                  onChange={(e) => setRestricted(e.target.value as typeof restricted)}
                   className={cls}
                 >
+                  {restricted === NOT_STATED && <option>{NOT_STATED}</option>}
                   <option value="No-NC">No-NC (Unrestricted)</option>
                   <option value="NC">NC (Restricted)</option>
                 </select>
@@ -370,7 +372,8 @@ export function SuggestProgramModal({
 
               <label className="grid gap-1 text-xs font-semibold">
                 GRE requirement
-                <select value={gre} onChange={(e) => setGre(e.target.value as GreStatus)} className={cls}>
+                <select value={gre} onChange={(e) => setGre(e.target.value as typeof gre)} className={cls}>
+                  {gre === NOT_STATED && <option>{NOT_STATED}</option>}
                   <option value="Not required">Not required</option>
                   <option value="Conditional">Conditional</option>
                   <option value="Required">Required</option>
@@ -378,7 +381,8 @@ export function SuggestProgramModal({
               </label>
               <label className="grid gap-1 text-xs font-semibold">
                 Exam / interview
-                <select value={exam} onChange={(e) => setExam(e.target.value as ExamInterviewType)} className={cls}>
+                <select value={exam} onChange={(e) => setExam(e.target.value as typeof exam)} className={cls}>
+                  {exam === NOT_STATED && <option>{NOT_STATED}</option>}
                   <option value="None">None</option>
                   <option value="Interview">Interview</option>
                   <option value="Written / Online test">Written / Online test</option>

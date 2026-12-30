@@ -177,3 +177,14 @@ export const MERGED = { 9954: '9953' };
 
 /** Borderline programs that stay as related. Approved by Hasnaul on 29 December 2026. */
 export const KEPT_AS_RELATED = ['7944', '8406', '8911', '11051', '3613', '4415', '11087', '4162', '11284', '5206', '8336'];
+
+/** Corrections to the check of 30 December 2026, where its second reading left the value open. */
+const PASSAU_EXAM = {
+  value: 'Written / Online test',
+  detail: 'Only in individual cases: the board may ask an applicant for additional exams. The rules do not say in which form.',
+};
+export const SELECTION_FIXES = {
+  '4455 interview': PASSAU_EXAM,
+  '5367 interview': PASSAU_EXAM,
+  '7784 interview': PASSAU_EXAM,
+};

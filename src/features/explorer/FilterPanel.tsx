@@ -1,5 +1,5 @@
 import { ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
-import { NEEDS_CHECKING, UNKNOWN } from '../../rules/text';
+import { NEEDS_CHECKING, NOT_STATED, UNKNOWN } from '../../rules/text';
 import type { FilterState } from '../../types';
 import { CATEGORIES, feeBands, tuitionBands } from '../../utils/programs';
 import { MultiSelectFilter } from './MultiSelectFilter';
@@ -15,7 +15,7 @@ const routes = [
 /** For programs whose rule for the student's group is not known. */
 const needsChecking = { value: 'unknown', label: NEEDS_CHECKING };
 
-const unknown = { value: 'unknown', label: UNKNOWN };
+const notStated = { value: 'unknown', label: NOT_STATED };
 
 interface FilterPanelProps {
   filters: FilterState;
@@ -122,7 +122,7 @@ export function FilterPanel({
             options={[
               { value: 'No-NC', label: 'No-NC (Unrestricted)' },
               { value: 'NC', label: 'NC (Restricted)' },
-              unknown,
+              notStated,
             ]}
             value={filters.restricted}
             onChange={(value) => set('restricted', value)}
@@ -136,7 +136,7 @@ export function FilterPanel({
               { value: 'No', label: 'No' },
               { value: 'Yes', label: 'Yes' },
               { value: 'Conditional', label: 'Conditional' },
-              needsChecking,
+              { value: 'unknown', label: `${NOT_STATED} or ${NEEDS_CHECKING.toLowerCase()}` },
             ]}
             value={filters.vpd}
             onChange={(value) => set('vpd', value)}
@@ -151,7 +151,7 @@ export function FilterPanel({
               { value: 'Interview', label: 'Interview' },
               { value: 'Written / Online test', label: 'Written / Online test' },
               { value: 'Test + Interview', label: 'Test + Interview' },
-              unknown,
+              notStated,
             ]}
             value={filters.exam}
             onChange={(value) => set('exam', value)}
@@ -207,7 +207,7 @@ export function FilterPanel({
               { value: 'Not required', label: 'Not required' },
               { value: 'Conditional', label: 'Conditional' },
               { value: 'Required', label: 'Required' },
-              unknown,
+              notStated,
             ]}
             value={filters.gre}
             onChange={(value) => set('gre', value)}

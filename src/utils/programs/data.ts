@@ -3,6 +3,7 @@ import type { Fact, Program as ProgramRecord, ProgramsFile } from '../../data/sc
 import { deadlinesFor, nextDeadline, type Situation } from '../../rules/deadlines';
 import { feeFor, feeTerm } from '../../rules/fees';
 import { germanMoment } from '../../rules/germanTime';
+import { NEEDS_CHECKING, NOT_STATED } from '../../rules/text';
 import type { CheckedField, Program } from '../../types';
 
 // JSON has no literal types, so the shape is checked by `npm run check-data` instead.
@@ -25,6 +26,10 @@ export function forStudent(record: ProgramRecord, situation: Situation, now: Dat
   const route = group === 'eu' ? record.route_eu : record.route;
   const vpd = group === 'eu' ? record.vpd_eu : record.vpd;
   const old = record.old_data;
+  // A text from the old data only stands beside the same value from the old data or a check.
+  const { interview, restricted } = record;
+  const oldRestriction = old.restriction_details?.startsWith(`${restricted.value} `) || old.restriction_details === restricted.value
+    ? old.restriction_details : null;
   const gpaNote = record.gpa_note.confidence === 'not_confirmed' ? null : record.gpa_note.value;
 
   const unconfirmed = new Set<CheckedField>();
@@ -85,11 +90,13 @@ export function forStudent(record: ProgramRecord, situation: Situation, now: Dat
     portal_name: old.portal_name ?? 'University portal',
     portal_url: record.portal_url ?? record.url,
     vpd_required: vpd.value,
-    vpd_detail: group === 'non_eu' ? old.vpd_details : null,
+    vpd_detail: group === 'non_eu' && vpd.value ? old.vpd_details : null,
+    vpd_missing: group === 'eu' ? NEEDS_CHECKING : NOT_STATED,
     restricted: record.restricted.value,
-    restriction_detail: old.restriction_details,
+    restriction_detail: restricted.note ?? oldRestriction,
     exam_interview: record.interview.value,
-    exam_interview_detail: old.interview_details,
+    exam_interview_detail: interview.confidence === 'not_confirmed'
+      ? interview.value && old.interview_details : interview.note ?? null,
     min_gpa: record.min_gpa.value,
     min_gpa_direct:
       old.min_gpa_direct !== null && old.min_gpa_direct < (record.min_gpa.value ?? 0)

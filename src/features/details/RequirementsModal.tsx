@@ -1,6 +1,7 @@
 import { NotConfirmed } from '../../components/NotConfirmed';
+import { FactOrigin } from './FactOrigin';
 import { ProgramName } from '../../components/ProgramName';
-import { feeWarning, summaryLine, UNKNOWN } from '../../rules/text';
+import { feeWarning, NOT_STATED, summaryLine, UNKNOWN } from '../../rules/text';
 import { Bookmark, ExternalLink, GraduationCap, X } from 'lucide-react';
 import { useRef } from 'react';
 import { useDialogKeys } from '../../hooks/useDialogKeys';
@@ -96,10 +97,11 @@ export function RequirementsModal({
 
           <div className="rounded-xl border border-[#E2E7F0] bg-[#F8F9FC] p-4 dark:border-[#263549] dark:bg-[#0E1520]">
             <div className="text-xs font-semibold text-[#526075] dark:text-[#96A5BA]">
-              Required Bachelor’s &amp; Subject ECTS{program.subject_ects && ' (not confirmed)'}
+              Required Bachelor’s &amp; Subject ECTS{program.subject_ects && <FactOrigin fact={program.record.subject_credits} text={program.subject_ects} />}
             </div>
             <p className="mt-1.5 text-sm leading-relaxed text-[#101828] dark:text-[#EEF2F7]">
               {program.subject_ects || 'Check official admission regulations for subject credit details.'}
+              {program.record.subject_credits.note && ` ${program.record.subject_credits.note}`}
             </p>
           </div>
         </div>
@@ -115,11 +117,11 @@ export function RequirementsModal({
           </div>
           <div>
             <dt className="text-[#526075] dark:text-[#96A5BA]">GRE</dt>
-            <dd className="mt-0.5 font-semibold">{program.gre ?? UNKNOWN}<NotConfirmed program={program} field="gre" /></dd>
+            <dd className="mt-0.5 font-semibold">{program.gre ?? NOT_STATED}<NotConfirmed program={program} field="gre" /></dd>
           </div>
           <div>
             <dt className="text-[#526075] dark:text-[#96A5BA]">Exam / interview</dt>
-            <dd className="mt-0.5 font-semibold">{program.exam_interview ?? UNKNOWN}<NotConfirmed program={program} field="exam" /></dd>
+            <dd className="mt-0.5 font-semibold">{program.exam_interview ?? NOT_STATED}<NotConfirmed program={program} field="exam" /></dd>
           </div>
           <div>
             <dt className="text-[#526075] dark:text-[#96A5BA]">Tuition per semester / App fee</dt>
@@ -158,10 +160,10 @@ export function RequirementsModal({
             </div>
           )}
 
-          {program.exam_interview_detail && program.exam_interview !== 'None' && (
+          {program.exam_interview_detail && (
             <div>
               <h3 className="text-xs font-semibold text-[#526075] dark:text-[#96A5BA]">
-                Aptitude / exam / interview<span className="font-normal"> (from older data, not confirmed)</span>
+                Aptitude / exam / interview<FactOrigin fact={program.record.interview} text={program.exam_interview_detail} />
               </h3>
               <p className="mt-0.5 text-[13.5px] text-[#101828] dark:text-[#EEF2F7]">
                 {program.exam_interview_detail}

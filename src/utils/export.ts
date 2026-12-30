@@ -1,7 +1,7 @@
 import type { ResolvedDeadline } from '../rules/deadlines';
 import type { FeeResult } from '../rules/fees';
 import {
-  closingText, confidenceText, conflictText, dayText, feeWarning, limitedToText, NEEDS_CHECKING, noteText,
+  closingText, confidenceText, conflictText, dayText, feeWarning, limitedToText, NEEDS_CHECKING, NOT_STATED, noteText,
   openingText, passedText, statusOf, summarize, termText, UNKNOWN,
 } from '../rules/text';
 import type { Program, UniversityRank } from '../types';
@@ -66,14 +66,14 @@ const COLUMNS: [name: string, value: (p: Program, note: string) => string | numb
   ['Application Route', (p) => known(p, 'route', p.application_route, NEEDS_CHECKING)],
   ['Portal Name', (p) => p.portal_name],
   ['Portal URL', (p) => p.portal_url],
-  ['VPD Required', (p) => known(p, 'vpd', p.vpd_required, NEEDS_CHECKING)],
-  ['Restricted', (p) => known(p, 'restricted', p.restricted)],
+  ['VPD Required', (p) => known(p, 'vpd', p.vpd_required, p.vpd_missing)],
+  ['Restricted', (p) => known(p, 'restricted', p.restricted, NOT_STATED)],
   ['Minimum Grade', gradeText],
   ['Subject Credits', creditsText],
   ['IELTS', (p) => known(p, 'ielts', p.ielts)],
-  ['GRE', (p) => known(p, 'gre', p.gre)],
-  ['Exam / Interview', (p) => known(p, 'exam', p.exam_interview)],
-  ['Exam Details', (p) => p.exam_interview_detail && `${p.exam_interview_detail} (not confirmed)`],
+  ['GRE', (p) => known(p, 'gre', p.gre, NOT_STATED)],
+  ['Exam / Interview', (p) => known(p, 'exam', p.exam_interview, NOT_STATED)],
+  ['Exam Details', (p) => known(p, 'exam', p.exam_interview_detail ?? null, '')],
   ['Tuition / Sem (EUR)', (p) => known(p, 'tuition', p.tuition_semester)],
   ['Annual Tuition (EUR)', (p) => known(p, 'tuition', p.tuition)],
   ['Tuition for Start', (p) => termText(p.tuitionFee.term)],

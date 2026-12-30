@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Situation } from '../../rules/deadlines';
 import { germanMoment } from '../../rules/germanTime';
-import { dateText, feeWarning, groupName, NEEDS_CHECKING, passedText, summaryLine, termText } from '../../rules/text';
+import { dateText, feeWarning, groupName, NEEDS_CHECKING, NOT_STATED, passedText, summaryLine, termText } from '../../rules/text';
 import type { Program } from '../../types';
 import { roundText } from '../../utils/export';
 import { creditsText, formatEuro, gradeText, intakeSeason, known, shortDegree } from '../../utils/programs';
@@ -33,7 +33,7 @@ function PrintedProgram({ program: p, note }: { program: Program; note?: string 
       )}
       <Line label="How to apply">
         {known(p, 'route', p.application_route, NEEDS_CHECKING)} · {p.portal_name} · VPD:{' '}
-        {known(p, 'vpd', p.vpd_required, NEEDS_CHECKING)}
+        {known(p, 'vpd', p.vpd_required, p.vpd_missing)}
       </Line>
       <Line label="Costs">
         Tuition per semester {known(p, 'tuition', formatEuro(p.tuition_semester))} ({termText(p.tuitionFee.term)} start)
@@ -41,8 +41,8 @@ function PrintedProgram({ program: p, note }: { program: Program; note?: string 
         Application fee {known(p, 'fee', formatEuro(p.fee))}
       </Line>
       <Line label="Requirements">
-        Minimum grade {gradeText(p)} · IELTS {known(p, 'ielts', p.ielts)} · GRE {known(p, 'gre', p.gre)} ·{' '}
-        Restricted {known(p, 'restricted', p.restricted)} · Exam / interview {known(p, 'exam', p.exam_interview)}
+        Minimum grade {gradeText(p)} · IELTS {known(p, 'ielts', p.ielts)} · GRE {known(p, 'gre', p.gre, NOT_STATED)} ·{' '}
+        Restricted {known(p, 'restricted', p.restricted, NOT_STATED)} · Exam / interview {known(p, 'exam', p.exam_interview, NOT_STATED)}
       </Line>
       <Line label="Subject credits">{creditsText(p)}</Line>
       <p className="break-all">{p.url}</p>

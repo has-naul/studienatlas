@@ -11,6 +11,8 @@ const dayFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long',
 
 /** The word for every value that is missing. */
 export const UNKNOWN = 'Unknown';
+/** For how applicants are selected: the official pages were read, and they do not say it. */
+export const NOT_STATED = 'Not stated';
 /** For a rule that is not known for the student's group, though it may be for the other group. */
 export const NEEDS_CHECKING = 'Needs checking';
 

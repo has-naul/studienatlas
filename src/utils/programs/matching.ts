@@ -1,4 +1,4 @@
-import { feeWarning, groupName, summaryLine } from '../../rules/text';
+import { feeWarning, groupName, NOT_STATED, summaryLine } from '../../rules/text';
 import type { CheckedField, EligibilityResult, Program, Requirement, StudentProfile } from '../../types';
 import { isSurelyClosed } from './deadlines';
 import { formatEuro, intakeSeason, matchesIntake } from './format';
@@ -117,7 +117,7 @@ export function evaluateEligibility(p: Program, profile: StudentProfile): Eligib
   add('GRE', {
     state: gre,
     yours: { any: NOT_SET, yes: 'I have a GRE score', no: 'No GRE score' }[profile.hasGre],
-    program: p.gre === 'Conditional' ? 'Required for some applicants' : (p.gre ?? UNKNOWN),
+    program: p.gre === 'Conditional' ? 'Required for some applicants' : (p.gre ?? NOT_STATED),
   }, 'gre');
 
   const budget = numberOf(profile.maxTuition);
@@ -134,7 +134,7 @@ export function evaluateEligibility(p: Program, profile: StudentProfile): Eligib
     add('Admission limit (NC)', {
       state: p.restricted == null ? 'unknown' : metIf(p.restricted === 'No-NC'),
       yours: 'No NC',
-      program: p.restricted == null ? UNKNOWN : p.restricted === 'NC' ? 'NC' : 'No NC',
+      program: p.restricted == null ? NOT_STATED : p.restricted === 'NC' ? 'NC' : 'No NC',
     }, 'restricted');
   }
 
@@ -143,7 +143,7 @@ export function evaluateEligibility(p: Program, profile: StudentProfile): Eligib
       state: p.vpd_required == null ? 'unknown'
         : p.vpd_required === 'Conditional' ? 'check' : metIf(p.vpd_required === 'No'),
       yours: 'No VPD',
-      program: p.vpd_required == null ? UNKNOWN
+      program: p.vpd_required == null ? p.vpd_missing
         : { Yes: 'Required', No: 'Not required', Conditional: 'Required for some applicants' }[p.vpd_required],
     }, 'vpd');
   }
